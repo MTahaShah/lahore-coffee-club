@@ -964,7 +964,7 @@
       const here = S.cafeBalance(m.id, c.id);
       if (here.type === "pass") {
         const t = S.passToday();
-        const pct = Math.round(S.planConfig().pass.discount * 100);
+        const pct = S.memberOffer(c.id).percent;
         return html`<p class="t-small t-muted num" data-here-line>${t.used
           ? html`<strong>Today’s member coffee is used.</strong> Back tomorrow; this one is full price.`
           : html`<strong>${t.limit > 1 ? `${t.left} of ${t.limit} member coffees left today.` : "Today’s member coffee: available."}</strong> ${pct}% off any drink here.`}</p>`;
@@ -1012,7 +1012,7 @@
 
             <section class="app-section" aria-labelledby="drinks-h">
               <h2 class="eyebrow app-section__title" id="drinks-h">Drinks</h2>
-              <p class="t-small t-muted">Menu prices. With ${S.passTier().name}: ${Math.round(S.planConfig().pass.discount * 100)}% off ${S.passTier().dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}.</p>
+              <p class="t-small t-muted">Menu prices. With ${S.passTier().name}: ${S.memberOffer(c.id).percent}% off ${S.passTier().dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}.</p>
               <ul role="list">
                 ${(matchaMode() ? [...c.drinks.filter(isMatcha), ...c.drinks.filter((d) => !isMatcha(d))] : c.drinks).map((d) => html`<li>
                   <button type="button" class="row drink-row" data-start-order="${c.id}" data-drink="${d.id}" aria-label="${d.name}, ${fmt.rs(d.price)}, ${bandLabel(c, d)}. Order for pickup">

@@ -134,6 +134,7 @@
     notices: [],       // in-app notifications: { id, memberId, kind: "pass-used", entryId, cafeId, at, text, read }
     flags: [],         // "Not you?" on a pass sale: { id, memberId, cafeId, entryId, at, reason: "member reported", flaggedAt }
     availability: {},  // branchId -> { day: "2026-11-12", off: { drinkId: true } } ("Available today" switches)
+    hostRequests: [],  // "Host a gathering here" from the dashboard (demo): { id, brandId, branchId, slot, capacity, at }
     // This device as a counter: locked to one branch once set up; who is on shift
     counter: { branchId: null, staffId: null, managerUntil: 0 },
   };
@@ -226,13 +227,14 @@
       executivePin: c.executivePin || null, payouts: state.partner[c.id]?.payouts || [],
       ...(c.added ? { price: c.price, tags: c.tags, blurb: c.blurb, distanceKm: c.distanceKm, busyByHour: c.busyByHour, avgDailyCups: c.avgDailyCups, status: c.status, statusUpdatedAt: c.statusUpdatedAt } : {}),
     }));
-    return { brandId, at: b.configAt, rules: b.rules, priceChanges: b.priceChanges, menu: b.menu, executive: b.executive || null, branches };
+    return { brandId, at: b.configAt, rules: b.rules, priceChanges: b.priceChanges, menu: b.menu, executive: b.executive || null, memberOffer: b.memberOffer || null, branches };
   }
   function applyBrandConfig(cfg, opts) {
     const b = state.brands[cfg?.brandId];
     if (!b || (cfg.at || 0) <= (b.configAt || 0)) return;
     Object.assign(b, { rules: clone(cfg.rules), priceChanges: clone(cfg.priceChanges || {}), menu: clone(cfg.menu || b.menu), configAt: cfg.at });
     if (cfg.executive) b.executive = clone(cfg.executive);
+    if (cfg.memberOffer) b.memberOffer = clone(cfg.memberOffer);
     (cfg.branches || []).forEach((x) => {
       let c = state.cafes[x.id];
       if (!c) {
@@ -380,6 +382,7 @@
      ------------------------------------------------------------------- */
   const ledgerIds = new Set(state.ledger.map((e) => e.id));
   const byMember = new Map(); // memberId -> entries (an index, rebuilt from the ledger)
+  let ticketCache = { len: -1 }; // select.ticketIndex(): tickets per gathering, check-ins per ticket
   state.ledger.forEach((e) => { if (!byMember.has(e.memberId)) byMember.set(e.memberId, []); byMember.get(e.memberId).push(e); });
 
   /** Cups held right now: open single orders, drinks at open tables, and tables still gathering. */
@@ -884,8 +887,41 @@
     planConfig: () => state.planConfig,
     isPass: (memberId = state.memberId) => state.members[memberId]?.plan?.type === "pass",
     isPack: (plan) => plan?.type === "explorer",
-    /** What a Pass member pays the café for a drink at this list price. */
-    memberPrice: (listPrice) => Math.round(listPrice * (1 - state.planConfig.pass.discount)),
+    /** What a Pass member pays the café for a drink at this list price. With a
+        branch (and drink), the café's own member offer applies: its percent if
+        the drink and the hour are in the offer, else the menu price. */
+    memberPrice: (listPrice, branchId = null, drinkId = null, at = Date.now()) =>
+      Math.round(listPrice * (1 - (branchId ? select.offerDiscount(branchId, drinkId, at) : state.planConfig.pass.discount))),
+
+    /* ---------------- Member offer (Community-first pass) ----------------
+       Each café sets its own: brand.memberOffer { percent, appliesTo: "all" |
+       [drinkIds], hours: "all day" | { from: "16:00", to: "19:00" } }. A brand
+       without one gets planConfig.pass.discount, every drink, all day.     */
+    memberOffer(id) {
+      const b = state.brands[id] || select.brandFor(id);
+      const own = b?.memberOffer;
+      const o = own ? clone(own) : { percent: Math.round(state.planConfig.pass.discount * 100), appliesTo: "all", hours: "all day" };
+      const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
+      const hoursText = o.hours === "all day" || !o.hours ? "all day" : `${fmt.clock(toMin(o.hours.from))} – ${fmt.clock(toMin(o.hours.to))}`;
+      const some = Array.isArray(o.appliesTo);
+      const what = some ? (o.appliesTo.length === 1 ? (b?.menu.find((d) => d.id === o.appliesTo[0])?.name || "one drink") : `${o.appliesTo.length} drinks`) : "coffee";
+      return { ...o, brandId: b?.id || null, custom: !!own, hoursText, what, discount: o.percent / 100,
+        text: `${o.percent}% off ${what}${hoursText === "all day" ? ", all day" : `, ${hoursText}`}`, short: `${o.percent}% off ${what}` };
+    },
+    /** The share off this drink at this branch right now (0 when the offer doesn't cover it). */
+    offerDiscount(branchId, drinkId = null, at = Date.now()) {
+      const o = select.memberOffer(branchId);
+      if (drinkId && Array.isArray(o.appliesTo) && !o.appliesTo.includes(drinkId)) return 0;
+      if (o.hours && o.hours !== "all day") {
+        const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
+        const d = new Date(at);
+        const nowMin = d.getHours() * 60 + d.getMinutes();
+        const from = toMin(o.hours.from), to = toMin(o.hours.to);
+        const inside = from <= to ? nowMin >= from && nowMin < to : nowMin >= from || nowMin < to;
+        if (!inside) return 0;
+      }
+      return o.discount;
+    },
     /** The Pass tier for a member id, a member or a plan: planConfig.pass or planConfig.plus. */
     passTier(x = state.memberId) {
       const plan = typeof x === "string" ? state.members[x]?.plan : x?.type ? x : x?.plan;
@@ -1239,6 +1275,99 @@
         canRsvp: !past && !going && left > 0 && (openToAll || priority),
       };
     },
+    /* ---------------- Café gatherings (Community-first pass) ----------------
+       Ticketed workshops, cuppings and Circles that a café hosts
+       (brand.gatherings). Tickets and check-ins are ledger entries: ticket
+       (cups 0, price, gatheringId) and event-cup (cups 0, value: what The
+       Round pays the café for the included coffee). Seats left come from
+       the ticket entries.                                                */
+    ticketIndex() {
+      if (ticketCache.len === state.ledger.length) return ticketCache;
+      const byGathering = new Map(), checkIn = new Map();
+      state.ledger.forEach((e) => {
+        if (e.type === "ticket") { if (!byGathering.has(e.gatheringId)) byGathering.set(e.gatheringId, []); byGathering.get(e.gatheringId).push(e); }
+        else if (e.type === "event-cup") checkIn.set(e.ticketId, e);
+      });
+      ticketCache = { len: state.ledger.length, byGathering, checkIn };
+      return ticketCache;
+    },
+    /** One café gathering as this member sees it. */
+    brandGathering(id, memberId = state.memberId, at = Date.now()) {
+      let g = null;
+      for (const b of Object.values(state.brands)) { g = (b.gatherings || []).find((x) => x.id === id); if (g) break; }
+      if (!g) return null;
+      const ix = select.ticketIndex();
+      const tickets = ix.byGathering.get(id) || [];
+      const cafe = state.cafes[g.cafeId];
+      const mine = tickets.find((t) => t.memberId === memberId) || null;
+      const endsAt = g.at + (g.durationMin || 90) * MIN;
+      const taken = tickets.length;
+      return {
+        ...g, cafe, brand: state.brands[g.brandId], area: state.areas.find((a) => a.id === cafe?.area), tickets, taken, left: Math.max(0, g.seats - taken),
+        endsAt, past: endsAt < at, started: g.at <= at, today: startOfDay(g.at) === startOfDay(at), mine, checkedIn: mine ? ix.checkIn.get(mine.id) || null : null,
+        canBook: !mine && endsAt > at && taken < g.seats,
+        place: cafe ? select.pickupPlace(cafe.id) : "",
+        typeLabel: { workshop: "Workshop", cupping: "Cupping", circle: "Circle" }[g.type] || "Gathering",
+      };
+    },
+    /** Café gatherings, soonest first. upcoming: not finished yet. */
+    brandGatherings({ brandId = null, branchId = null, upcoming = true, at = Date.now() } = {}) {
+      return Object.values(state.brands).filter((b) => !brandId || b.id === brandId).flatMap((b) => b.gatherings || [])
+        .filter((g) => !branchId || g.cafeId === branchId)
+        .map((g) => select.brandGathering(g.id, state.memberId, at))
+        .filter((g) => g && (upcoming ? !g.past : true))
+        .sort((a, b) => a.at - b.at);
+    },
+    /** This member's tickets, soonest first: { ticket, gathering, checkIn }. */
+    ticketsOf(memberId = state.memberId) {
+      return (byMember.get(memberId) || []).filter((e) => e.type === "ticket")
+        .map((t) => ({ ticket: t, gathering: select.brandGathering(t.gatheringId, memberId), checkIn: select.ticketIndex().checkIn.get(t.id) || null }))
+        .filter((x) => x.gathering).sort((a, b) => a.gathering.at - b.gathering.at);
+    },
+    ticket(ticketId) {
+      const t = state.ledger.find((e) => e.id === ticketId && e.type === "ticket");
+      return t ? { ticket: t, gathering: select.brandGathering(t.gatheringId, t.memberId), checkIn: select.ticketIndex().checkIn.get(t.id) || null } : null;
+    },
+    /** What a ticket's QR says, and the reference the counter reads out. */
+    ticketPayload: (t) => `LCC-TKT:${t.id}`,
+    ticketRef: (t) => select.redemptionRef(t),
+    /** The counter: today's gatherings at a branch, each with its guest list. */
+    gatheringsToday(branchId, at = Date.now()) {
+      return select.brandGatherings({ branchId, upcoming: false, at }).filter((g) => g.today).map((g) => ({
+        ...g,
+        guests: g.tickets.map((t) => ({ ticket: t, member: state.members[t.memberId], checkIn: select.ticketIndex().checkIn.get(t.id) || null }))
+          .filter((x) => x.member).sort((a, b) => (a.member.firstName || "").localeCompare(b.member.firstName || "")),
+      }));
+    },
+    /** Owner dashboard: gatherings at a brand (or one branch) this month. */
+    gatheringStats(brandId, branchId = null, at = Date.now()) {
+      const since = monthStartOf(at);
+      const until = addMonths(since, 1);
+      const all = select.brandGatherings({ brandId, branchId, upcoming: false, at });
+      const ids = new Set(all.map((g) => g.id));
+      const ix = select.ticketIndex();
+      const cups = state.ledger.filter((e) => e.type === "event-cup" && ids.has(e.gatheringId) && e.at >= since && e.at < until);
+      const upcoming = all.filter((g) => !g.past);
+      const booked = upcoming.reduce((n, g) => n + g.tickets.filter((t) => !ix.checkIn.has(t.id)).length, 0);
+      // New faces: their first coffee at this brand was the gathering's; came back: a coffee here since
+      const brandBranches = new Set(select.branches(brandId).map((c) => c.id));
+      const coffee = (e) => (e.type === "redeem" || e.type === "pass-sale" || e.type === "event-cup") && !e.undone && brandBranches.has(e.cafeId);
+      const faces = new Map();
+      cups.forEach((e) => {
+        const mine = (byMember.get(e.memberId) || []).filter(coffee);
+        const before = mine.some((x) => x.at < e.at && x.type !== "event-cup");
+        if (before || faces.has(e.memberId)) return;
+        faces.set(e.memberId, mine.some((x) => x.at > e.at && x.type !== "event-cup"));
+      });
+      return {
+        upcoming, past: all.filter((g) => g.past),
+        served: cups.length, owed: cups.reduce((n, e) => n + (e.value || 0), 0),
+        booked, guaranteed: upcoming.reduce((n, g) => n + g.tickets.filter((t) => !ix.checkIn.has(t.id)).length * (g.coffeeValue || 0), 0),
+        newFaces: faces.size, cameBack: [...faces.values()].filter(Boolean).length,
+        requests: state.hostRequests.filter((r) => r.brandId === brandId && (!branchId || r.branchId === branchId)),
+      };
+    },
+
     gatherings(at = Date.now()) {
       // Invitation-only evenings (Beans) aren't listed
       const all = state.club.gatherings.filter((g) => !g.inviteOnly).sort((a, b) => a.at - b.at);
@@ -2787,6 +2916,65 @@
       return { ok: true, gift };
     },
 
+    /** Book a seat at a café gathering: a simulated payment, then a ticket entry. */
+    bookGathering(gatheringId, { method, account = "" }) {
+      // BACKEND: POST /gatherings/:id/tickets (seat held server-side, payment through the provider)
+      const g = select.brandGathering(gatheringId);
+      if (!g) return Promise.resolve({ ok: false, message: "That gathering isn’t listed any more." });
+      if (g.mine) return Promise.resolve({ ok: true, ticket: g.mine, already: true });
+      if (!g.canBook) return Promise.resolve({ ok: false, message: g.left <= 0 ? "Every seat is taken." : "Booking has closed for this one." });
+      return simulatePayment({ method, account, amount: g.price }).then((res) => {
+        if (!res.ok) return res;
+        const again = select.brandGathering(gatheringId);
+        if (again.mine) return { ok: true, ticket: again.mine };
+        if (!again.canBook) return { ok: false, message: "The last seat went while you were paying. Nothing was taken." };
+        const m = state.members[state.memberId];
+        const t = { id: uid("tk"), type: "ticket", memberId: m.id, cafeId: g.cafeId, branchId: g.cafeId, brandId: g.brandId, gatheringId, cups: 0,
+          price: g.price, payment: res.payment, at: Date.now(), cycle: m.cycle, live: true };
+        t.ref = select.ticketRef(t);
+        appendEntries([t]);
+        return { ok: true, ticket: t };
+      });
+    },
+    /** The counter: a guest arrives. Writes the included coffee as an event-cup
+        entry (paid to the café at the gathering's coffeeValue; no cups). */
+    checkInTicket(ticketId, { staffId = state.counter?.staffId || null, at = Date.now() } = {}) {
+      // BACKEND: POST /tickets/:id/check-in -> one ledger row
+      const x = select.ticket(ticketId);
+      if (!x) return { ok: false, message: "Ticket not found." };
+      if (x.checkIn) return { ok: true, entry: x.checkIn, already: true };
+      const t = x.ticket, g = x.gathering;
+      const m = state.members[t.memberId];
+      const entry = { id: `ec_${t.id}`, type: "event-cup", memberId: t.memberId, cafeId: t.cafeId, branchId: t.cafeId, brandId: t.brandId, gatheringId: t.gatheringId,
+        ticketId: t.id, cups: 0, value: g.coffeeValue || 0, staffId, at, cycle: m?.cycle || null, live: true };
+      appendEntries([entry]);
+      return { ok: true, entry };
+    },
+    /** The owner sets the café's member offer (demo: from the dashboard). */
+    setMemberOffer(brandId, patch) {
+      // BACKEND: PATCH /brands/:id/member-offer
+      const b = state.brands[brandId];
+      if (!b) return { ok: false };
+      const cur = select.memberOffer(brandId);
+      const percent = Math.max(5, Math.min(50, Math.round(Number(patch.percent ?? cur.percent))));
+      let appliesTo = patch.appliesTo === undefined ? cur.appliesTo : patch.appliesTo;
+      appliesTo = Array.isArray(appliesTo) ? appliesTo.filter((id) => b.menu.some((d) => d.id === id)) : "all";
+      if (Array.isArray(appliesTo) && !appliesTo.length) appliesTo = "all";
+      const hours = patch.hours === undefined ? cur.hours : patch.hours;
+      b.memberOffer = { percent, appliesTo, hours };
+      touchBrand(brandId);
+      return { ok: true, offer: select.memberOffer(brandId) };
+    },
+    /** "Host a gathering here" (demo only: kept on this device, nothing is sent). */
+    requestGathering(brandId, { branchId, slot, capacity }) {
+      // BACKEND: POST /gathering-requests (The Round's team replies)
+      if (!state.cafes[branchId]) return { ok: false, message: "Pick a branch." };
+      const r = { id: uid("hr"), brandId, branchId, slot, capacity: Number(capacity), at: Date.now() };
+      state.hostRequests.push(r);
+      emit("hostRequest", { request: r });
+      return { ok: true, request: r };
+    },
+
     rsvp(gatheringId, going = true) {
       // BACKEND: POST /gatherings/:id/rsvps { going } (seats and priority checked server-side)
       const g = select.gathering(gatheringId);
@@ -3077,9 +3265,10 @@
       if (!select.isAvailable(branchId, item.id, at)) return { ok: false, reason: "unavailable", message: "Not available today." };
       const p = select.drinkPrice(b.id, item, temp); // today's menu price, price changes included
       const listPrice = p.price;
+      if (!select.offerDiscount(branchId, item.id, at)) return { ok: false, reason: "offer", message: `Not in ${b.name}’s member offer (${select.memberOffer(b.id).text}). This one is full price.` };
       const entry = {
         id: uid("ps"), type: "pass-sale", memberId, cafeId: branchId, branchId, brandId: b.id, cups: 0, drinkId: item.id, temp: p.temp,
-        listPrice, memberPrice: select.memberPrice(listPrice), discount: P.discount, tier: P.tier, cupNo: ps.cupNo, staffId, method, channel: "counter",
+        listPrice, memberPrice: select.memberPrice(listPrice, branchId, item.id, at), discount: select.offerDiscount(branchId, item.id, at), tier: P.tier, cupNo: ps.cupNo, staffId, method, channel: "counter",
         firstVisit: !(m.visits && m.visits[branchId] > 0), at, cycle: m.cycle, live: true,
         ...select.drinkChoices(b.id, p.temp, mods, extras), // extras are paid at full price, never discounted
       };

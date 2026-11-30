@@ -1591,7 +1591,7 @@ p.cv-topup { font-size: var(--fs-28); line-height: 1.15; }
 .ct-shift__exec { margin-left: auto; font-size: var(--fs-14); }
 .ct-title { font-size: var(--fs-28); font-weight: 400; line-height: 1.15; }
 
-.ct-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px; background: var(--surface-2); border-radius: var(--radius-pill); }
+.ct-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 4px; background: var(--surface-2); border-radius: var(--radius-pill); }
 .ct-tab { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: var(--radius-pill); font-size: var(--fs-16); color: var(--ink-2); }
 .ct-tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .ct-body:focus { outline: none; }
@@ -1792,6 +1792,10 @@ p.cv-topup { font-size: var(--fs-28); line-height: 1.15; }
 .ct-charge strong { font-weight: 600; }
 .cv-row__kind { flex: none; }
 
+/* Today's gathering (Community-first pass) */
+.ct-checked { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-2); }
+@media (max-width: 480px) { .ct-tab { font-size: var(--fs-14); } }
+
 /* ---- src/partner.css ---- */
 /* =====================================================================
    The Round — partner.css
@@ -1920,6 +1924,10 @@ p.cv-topup { font-size: var(--fs-28); line-height: 1.15; }
 .pd-step__count { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; margin: 0; }
 .pd-progress { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .pd-progress__fill { display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--accent); border-radius: inherit; } /* accent: the one highlight */
+
+/* Gatherings and the member offer (Community-first pass) */
+.pd-gather { margin-bottom: var(--space-2); }
+.pd-offer { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 
 /* ---- src/app.css ---- */
 /* =====================================================================
@@ -3419,6 +3427,42 @@ li:last-child > .branch-row { border-bottom: 0; }
 .invite > .disclosure { margin-bottom: calc(-1 * var(--space-2)); }
 .invite .disclosure__inner > :first-child { margin-top: 0; }
 
+/* ---------------------------------------------------------------------
+   Gatherings (Community-first pass): cards, detail, ticket, Home
+   --------------------------------------------------------------------- */
+.glist { display: grid; gap: var(--space-3); }
+.gcard { display: grid; gap: var(--space-1); color: inherit; text-decoration: none; }
+.gcard:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.gcard__when { color: var(--accent-text); }            /* accent: the eyebrow */
+.gcard__title { font-size: var(--fs-16); font-weight: 500; line-height: 1.3; color: var(--ink); }
+.gcard__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-top: var(--space-1); color: var(--ink-2); }
+.gcard--ticket { grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-4); }
+.gcard__qr { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--surface-2); color: var(--ink); }
+.gcard__main { display: grid; gap: 2px; min-width: 0; }
+.g-title--long { font-weight: 600; }
+.ghost { display: flex; gap: var(--space-4); align-items: flex-start; }
+.ghost .row__title { margin-bottom: 2px; }
+.ginc { display: grid; gap: var(--space-3); }
+.ginc li { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--fs-14); color: var(--ink-2); }
+.ginc li svg { flex: none; margin-top: 2px; color: var(--ink); }
+.gticket { display: grid; gap: var(--space-4); }
+.gticket__card { display: grid; justify-items: center; text-align: center; gap: var(--space-1); }
+.gticket__qr { width: 200px; height: 200px; padding: 12px; margin-bottom: var(--space-3); background: var(--cream); border-radius: 16px; }
+.gticket__title { font-size: var(--fs-18, 18px); font-weight: 600; color: var(--ink); }
+.gticket .btn--quiet { justify-self: center; }
+
+/* Home: Coming up, your Circle, then the member offer with a small ring */
+.home__bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3); }
+.home__all { --btn-h: 36px; font-size: var(--fs-14); color: var(--ink-2); }
+.home .home__center { flex: none; align-items: stretch; justify-content: flex-start; padding-block: 0 var(--space-6); gap: var(--space-4); text-align: left; }
+.home__label { margin-bottom: calc(var(--space-1) * -1); }
+.home__member { display: grid; justify-items: center; text-align: center; gap: var(--space-3); }
+.home__offer { color: var(--ink); }
+.home .ring--home { width: 132px; height: 132px; }
+.home .ring--home .ring__num, .phone__screen .home .ring--home .ring__num { font-size: 40px; }
+.home .ring--home[data-kind="pass"] .ring__cap { font-size: var(--fs-12); }
+.home .home__actions { justify-self: center; margin-inline: auto; margin-top: 0; }
+
 /* ---- src/history.css ---- */
 /* =====================================================================
    The Round — history.css
@@ -4757,6 +4801,14 @@ export function createContactShadow(THREE, groundY) {
       plans: [],
       chain: true,    // a chain in the member app (brand page, branch picker) without selling its own plans
       featured: true, // pitch branch: first in the Cafés list, the Counter menu and the dashboard sign-in
+      /* Member offer: each café sets its own (Community-first pass). The
+         counter and the member app read it from here (select.memberOffer),
+         never a fixed 20%. percent; appliesTo "all" or a list of drink ids;
+         hours "all day" or { from: "16:00", to: "19:00" }. A brand without
+         one gets PLAN_CONFIG.pass.discount, all drinks, all day.
+         // BACKEND: a member_offers row per brand, editable by the owner and admin */
+      memberOffer: { percent: 20, appliesTo: "all", hours: "all day" },
+      // gatherings: set below, once the dates are worked out (DEMO DATA)
       menu: [
         { id: "ex-espresso",       section: "Espresso",   name: "Espresso",              hot: 380,  iced: null },
         { id: "ex-espresso-honey", section: "Espresso",   name: "Espresso with Honey",   hot: 480,  iced: null },
@@ -4792,6 +4844,47 @@ export function createContactShadow(THREE, groundY) {
   const EX = brands.find((b) => b.id === "extraction");
   // Each menu item's band by its higher price, hot or iced (as select.itemBand reads it) (PLAN_CONFIG.bandLimits; null above Rs 1,500)
   EX.menu.forEach((d) => { d.band = bandOf(Math.max(d.hot || 0, d.iced || 0))?.id || null; });
+
+  /* DEMO DATA: Extraction's gatherings (Community-first pass). Ticketed
+     workshops, cuppings and Circles in the branches' quiet hours. Every
+     ticket includes one coffee, which The Round pays the café for at the
+     latte's menu price (coffeeValue) when the member checks in at the
+     counter (an event-cup ledger entry). seatsTaken is how many ticket
+     entries the seed writes; seats left are counted from the ledger.
+     "Latte art basics" is always today at 5 pm, so the counter's Today's
+     gathering view has something to check in; the rest fall on the next
+     Tuesday, Wednesday and Thursday. "Pour-over evening" happened earlier
+     this month (its check-ins seed the dashboard's figures).
+     // BACKEND: gatherings and tickets tables; admin edits these rows   */
+  const nextDow = (dow, h, m = 0) => { const d = new Date(now); d.setHours(0, 0, 0, 0); do d.setDate(d.getDate() + 1); while (d.getDay() !== dow); d.setHours(h, m, 0, 0); return d.getTime(); };
+  const atToday = (h, m = 0) => { const d = new Date(now); d.setHours(h, m, 0, 0); return d.getTime(); };
+  const monthFirst = (() => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(1); return d.getTime(); })();
+  // Earlier this month (5 days ago at 5 pm; on the first days of a month, the 1st)
+  const pastEventAt = Math.max(startOfDay(now - 5 * DAY), monthFirst) + 17 * 60 * MIN < now - 3 * 60 * MIN
+    ? Math.max(startOfDay(now - 5 * DAY), monthFirst) + 17 * 60 * MIN : startOfDay(now - 5 * DAY) + 17 * 60 * MIN;
+  const EX_LATTE = EX.menu.find((d) => d.id === "ex-latte").hot;
+  EX.gatherings = [
+    { id: "ex-latte-art", brandId: EX.id, type: "workshop", title: "Latte art basics", cafeId: "ex-gulberg", at: atToday(17), durationMin: 90,
+      host: { name: "Owais", bio: "Head barista at Extraction Gulberg. Pours a decent tulip on a busy Saturday." },
+      seats: 16, seatsTaken: 11, price: 2500, coffeeValue: EX_LATTE,
+      line: "Steam milk, pour a heart, then a tulip. Small group, one jug each, and your coffee of choice after.", demo: true },
+    { id: "ex-cupping", brandId: EX.id, type: "cupping", title: "Cupping: what our roastery is drinking", cafeId: "ex-gulberg", at: nextDow(2, 17), durationMin: 75,
+      host: { name: "Extraction roastery team", bio: "The people who roast Extraction’s beans, with this month’s lots on the table." },
+      seats: 20, seatsTaken: 12, price: 1800, coffeeValue: EX_LATTE,
+      line: "Five coffees side by side, slurped from spoons. No experience needed; you’ll learn to taste what’s in the cup.", demo: true },
+    { id: "ex-sketch", brandId: EX.id, type: "workshop", title: "Sketch & sip", cafeId: "ex-dha6", at: nextDow(3, 16, 30), durationMin: 120,
+      host: { name: "Hania", bio: "Illustrator who draws Lahore’s cafés in ink and watercolour." },
+      seats: 24, seatsTaken: 9, price: 2000, coffeeValue: EX_LATTE,
+      line: "Draw the room you’re sitting in. Paper, pens and a small paint set provided; bring nothing but yourself.", demo: true },
+    { id: "ex-book-circle", brandId: EX.id, type: "circle", title: "Book Circle", cafeId: "ex-legends", at: nextDow(4, 18), durationMin: 90,
+      host: { name: "Mahnoor", bio: "Runs a reading group that meets in a different café each month." },
+      seats: 30, seatsTaken: 14, price: 1500, coffeeValue: EX_LATTE,
+      line: "This month: short stories. Read one or read none; the conversation is the point.", demo: true },
+    { id: "ex-pourover", brandId: EX.id, type: "workshop", title: "Pour-over evening", cafeId: "ex-gulberg", at: pastEventAt, durationMin: 90,
+      host: { name: "Owais", bio: "Head barista at Extraction Gulberg." },
+      seats: 20, seatsTaken: 18, price: 1800, coffeeValue: EX_LATTE,
+      line: "Three brewers, one coffee, and a long argument about which was best.", demo: true },
+  ];
   // Branches read the brand menu as their drinks (one cup each; any top-up is separate)
   const brandDrinks = (b) => b.menu.map((d) => ({ id: d.id, name: d.name, price: d.hot ?? d.iced, credits: 1 }));
   // Double Shot staff per branch: the counter team (cashier PINs: branch number, then 101 / 202),
@@ -5686,6 +5779,64 @@ export function createContactShadow(THREE, groundY) {
     });
   })();
 
+  /* DEMO DATA: tickets for Extraction's gatherings (Community-first pass).
+     Background members hold the seeded seats (a ticket ledger entry each,
+     cups 0). The past Pour-over evening has every ticket checked in (an
+     event-cup entry, paid to the café at coffeeValue); 11 of its guests had
+     never had a coffee at Extraction, and a few of those (up to 4, Pass
+     members) have been back for a member coffee since. A separate PRNG keeps the rest of the seed unchanged. */
+  (function gatheringTickets() {
+    const rg = mulberry32(today.getFullYear() * 10 + today.getMonth() + 77);
+    const exIds = new Set(cafes.filter((c) => c.brandId === EX.id).map((c) => c.id));
+    const coffee = (e) => (e.type === "redeem" || e.type === "pass-sale") && !e.undone;
+    const exVisitors = new Set(ledger.filter((e) => coffee(e) && exIds.has(e.cafeId)).map((e) => e.memberId));
+    const pool = members.filter((m) => m.background && m.plan && !m.id.startsWith("m_c_"));
+    const fresh = pool.filter((m) => !exVisitors.has(m.id));
+    const known = pool.filter((m) => exVisitors.has(m.id));
+    const used = new Set();
+    const take = (list, n) => {
+      const out = [];
+      for (let guard = 0; out.length < n && guard < 5000; guard++) {
+        const m = list[Math.floor(rg() * list.length)];
+        if (m && !used.has(m.id)) { used.add(m.id); out.push(m); }
+      }
+      return out;
+    };
+    let t = 0;
+    const ticket = (g, m, at) => {
+      const id = `tk_seed_${t++}`;
+      ledger.push({ id, type: "ticket", memberId: m.id, cafeId: g.cafeId, branchId: g.cafeId, brandId: g.brandId, gatheringId: g.id, cups: 0,
+        price: g.price, payment: { method: ["JazzCash", "Easypaisa", "Card"][t % 3], last4: String(1000 + Math.floor(rg() * 8999)) }, at, cycle: m.cycle });
+      return id;
+    };
+    EX.gatherings.forEach((g) => {
+      used.clear();
+      const past = g.at < now;
+      // The past evening: 11 new faces, the rest regulars. Upcoming ones: a mix.
+      let backs = 0;
+      const guests = past ? [...take(fresh, 11), ...take(known, g.seatsTaken - 11)] : [...take(fresh, Math.ceil(g.seatsTaken / 2)), ...take(known, Math.floor(g.seatsTaken / 2))];
+      guests.forEach((m, i) => {
+        const bookedAt = Math.min(now - 30 * MIN, g.at - (2 + Math.floor(rg() * 9)) * DAY + i * 37 * MIN);
+        const tid = ticket(g, m, bookedAt);
+        if (!past) return;
+        const at = g.at - 10 * MIN + i * 2 * MIN;
+        ledger.push({ id: `ec_${tid}`, type: "event-cup", memberId: m.id, cafeId: g.cafeId, branchId: g.cafeId, brandId: g.brandId, gatheringId: g.id, ticketId: tid,
+          cups: 0, value: g.coffeeValue, staffId: cafeById[g.cafeId].staff[i % 2].id, at, cycle: m.cycle });
+        // Four of the new faces came back for a member coffee since (Pass members, one a day)
+        if (i < 11 && m.plan.type === "pass" && backs < 4) {
+          const back = Math.min(now - 60 * MIN, g.at + (1 + (i % 3)) * DAY + 3 * 60 * MIN);
+          const day = startOfDay(back);
+          if (ledger.some((e) => e.memberId === m.id && e.type === "pass-sale" && startOfDay(e.at) === day)) return;
+          const d = EX.menu.find((x) => x.id === "ex-latte");
+          const eid = `sp_ev_${i}`;
+          backs += 1;
+          ledger.push({ id: eid, type: "pass-sale", memberId: m.id, cafeId: g.cafeId, brandId: g.brandId, cups: 0, drinkId: d.id, temp: "hot", listPrice: d.hot,
+            memberPrice: Math.round(d.hot * (1 - EX.memberOffer.percent / 100)), discount: EX.memberOffer.percent / 100, at: back, cycle: m.cycle, ...served(g.cafeId, eid) });
+        }
+      });
+    });
+  })();
+
   ledger.sort((a, b) => a.at - b.at);
 
   // Mumtaz’s lifetime visits per café (café-detail loyalty), straight from her ledger
@@ -6011,6 +6162,7 @@ export function createContactShadow(THREE, groundY) {
     notices: [],       // in-app notifications: { id, memberId, kind: "pass-used", entryId, cafeId, at, text, read }
     flags: [],         // "Not you?" on a pass sale: { id, memberId, cafeId, entryId, at, reason: "member reported", flaggedAt }
     availability: {},  // branchId -> { day: "2026-11-12", off: { drinkId: true } } ("Available today" switches)
+    hostRequests: [],  // "Host a gathering here" from the dashboard (demo): { id, brandId, branchId, slot, capacity, at }
     // This device as a counter: locked to one branch once set up; who is on shift
     counter: { branchId: null, staffId: null, managerUntil: 0 },
   };
@@ -6103,13 +6255,14 @@ export function createContactShadow(THREE, groundY) {
       executivePin: c.executivePin || null, payouts: state.partner[c.id]?.payouts || [],
       ...(c.added ? { price: c.price, tags: c.tags, blurb: c.blurb, distanceKm: c.distanceKm, busyByHour: c.busyByHour, avgDailyCups: c.avgDailyCups, status: c.status, statusUpdatedAt: c.statusUpdatedAt } : {}),
     }));
-    return { brandId, at: b.configAt, rules: b.rules, priceChanges: b.priceChanges, menu: b.menu, executive: b.executive || null, branches };
+    return { brandId, at: b.configAt, rules: b.rules, priceChanges: b.priceChanges, menu: b.menu, executive: b.executive || null, memberOffer: b.memberOffer || null, branches };
   }
   function applyBrandConfig(cfg, opts) {
     const b = state.brands[cfg?.brandId];
     if (!b || (cfg.at || 0) <= (b.configAt || 0)) return;
     Object.assign(b, { rules: clone(cfg.rules), priceChanges: clone(cfg.priceChanges || {}), menu: clone(cfg.menu || b.menu), configAt: cfg.at });
     if (cfg.executive) b.executive = clone(cfg.executive);
+    if (cfg.memberOffer) b.memberOffer = clone(cfg.memberOffer);
     (cfg.branches || []).forEach((x) => {
       let c = state.cafes[x.id];
       if (!c) {
@@ -6257,6 +6410,7 @@ export function createContactShadow(THREE, groundY) {
      ------------------------------------------------------------------- */
   const ledgerIds = new Set(state.ledger.map((e) => e.id));
   const byMember = new Map(); // memberId -> entries (an index, rebuilt from the ledger)
+  let ticketCache = { len: -1 }; // select.ticketIndex(): tickets per gathering, check-ins per ticket
   state.ledger.forEach((e) => { if (!byMember.has(e.memberId)) byMember.set(e.memberId, []); byMember.get(e.memberId).push(e); });
 
   /** Cups held right now: open single orders, drinks at open tables, and tables still gathering. */
@@ -6761,8 +6915,41 @@ export function createContactShadow(THREE, groundY) {
     planConfig: () => state.planConfig,
     isPass: (memberId = state.memberId) => state.members[memberId]?.plan?.type === "pass",
     isPack: (plan) => plan?.type === "explorer",
-    /** What a Pass member pays the café for a drink at this list price. */
-    memberPrice: (listPrice) => Math.round(listPrice * (1 - state.planConfig.pass.discount)),
+    /** What a Pass member pays the café for a drink at this list price. With a
+        branch (and drink), the café's own member offer applies: its percent if
+        the drink and the hour are in the offer, else the menu price. */
+    memberPrice: (listPrice, branchId = null, drinkId = null, at = Date.now()) =>
+      Math.round(listPrice * (1 - (branchId ? select.offerDiscount(branchId, drinkId, at) : state.planConfig.pass.discount))),
+
+    /* ---------------- Member offer (Community-first pass) ----------------
+       Each café sets its own: brand.memberOffer { percent, appliesTo: "all" |
+       [drinkIds], hours: "all day" | { from: "16:00", to: "19:00" } }. A brand
+       without one gets planConfig.pass.discount, every drink, all day.     */
+    memberOffer(id) {
+      const b = state.brands[id] || select.brandFor(id);
+      const own = b?.memberOffer;
+      const o = own ? clone(own) : { percent: Math.round(state.planConfig.pass.discount * 100), appliesTo: "all", hours: "all day" };
+      const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
+      const hoursText = o.hours === "all day" || !o.hours ? "all day" : `${fmt.clock(toMin(o.hours.from))} – ${fmt.clock(toMin(o.hours.to))}`;
+      const some = Array.isArray(o.appliesTo);
+      const what = some ? (o.appliesTo.length === 1 ? (b?.menu.find((d) => d.id === o.appliesTo[0])?.name || "one drink") : `${o.appliesTo.length} drinks`) : "coffee";
+      return { ...o, brandId: b?.id || null, custom: !!own, hoursText, what, discount: o.percent / 100,
+        text: `${o.percent}% off ${what}${hoursText === "all day" ? ", all day" : `, ${hoursText}`}`, short: `${o.percent}% off ${what}` };
+    },
+    /** The share off this drink at this branch right now (0 when the offer doesn't cover it). */
+    offerDiscount(branchId, drinkId = null, at = Date.now()) {
+      const o = select.memberOffer(branchId);
+      if (drinkId && Array.isArray(o.appliesTo) && !o.appliesTo.includes(drinkId)) return 0;
+      if (o.hours && o.hours !== "all day") {
+        const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
+        const d = new Date(at);
+        const nowMin = d.getHours() * 60 + d.getMinutes();
+        const from = toMin(o.hours.from), to = toMin(o.hours.to);
+        const inside = from <= to ? nowMin >= from && nowMin < to : nowMin >= from || nowMin < to;
+        if (!inside) return 0;
+      }
+      return o.discount;
+    },
     /** The Pass tier for a member id, a member or a plan: planConfig.pass or planConfig.plus. */
     passTier(x = state.memberId) {
       const plan = typeof x === "string" ? state.members[x]?.plan : x?.type ? x : x?.plan;
@@ -7116,6 +7303,99 @@ export function createContactShadow(THREE, groundY) {
         canRsvp: !past && !going && left > 0 && (openToAll || priority),
       };
     },
+    /* ---------------- Café gatherings (Community-first pass) ----------------
+       Ticketed workshops, cuppings and Circles that a café hosts
+       (brand.gatherings). Tickets and check-ins are ledger entries: ticket
+       (cups 0, price, gatheringId) and event-cup (cups 0, value: what The
+       Round pays the café for the included coffee). Seats left come from
+       the ticket entries.                                                */
+    ticketIndex() {
+      if (ticketCache.len === state.ledger.length) return ticketCache;
+      const byGathering = new Map(), checkIn = new Map();
+      state.ledger.forEach((e) => {
+        if (e.type === "ticket") { if (!byGathering.has(e.gatheringId)) byGathering.set(e.gatheringId, []); byGathering.get(e.gatheringId).push(e); }
+        else if (e.type === "event-cup") checkIn.set(e.ticketId, e);
+      });
+      ticketCache = { len: state.ledger.length, byGathering, checkIn };
+      return ticketCache;
+    },
+    /** One café gathering as this member sees it. */
+    brandGathering(id, memberId = state.memberId, at = Date.now()) {
+      let g = null;
+      for (const b of Object.values(state.brands)) { g = (b.gatherings || []).find((x) => x.id === id); if (g) break; }
+      if (!g) return null;
+      const ix = select.ticketIndex();
+      const tickets = ix.byGathering.get(id) || [];
+      const cafe = state.cafes[g.cafeId];
+      const mine = tickets.find((t) => t.memberId === memberId) || null;
+      const endsAt = g.at + (g.durationMin || 90) * MIN;
+      const taken = tickets.length;
+      return {
+        ...g, cafe, brand: state.brands[g.brandId], area: state.areas.find((a) => a.id === cafe?.area), tickets, taken, left: Math.max(0, g.seats - taken),
+        endsAt, past: endsAt < at, started: g.at <= at, today: startOfDay(g.at) === startOfDay(at), mine, checkedIn: mine ? ix.checkIn.get(mine.id) || null : null,
+        canBook: !mine && endsAt > at && taken < g.seats,
+        place: cafe ? select.pickupPlace(cafe.id) : "",
+        typeLabel: { workshop: "Workshop", cupping: "Cupping", circle: "Circle" }[g.type] || "Gathering",
+      };
+    },
+    /** Café gatherings, soonest first. upcoming: not finished yet. */
+    brandGatherings({ brandId = null, branchId = null, upcoming = true, at = Date.now() } = {}) {
+      return Object.values(state.brands).filter((b) => !brandId || b.id === brandId).flatMap((b) => b.gatherings || [])
+        .filter((g) => !branchId || g.cafeId === branchId)
+        .map((g) => select.brandGathering(g.id, state.memberId, at))
+        .filter((g) => g && (upcoming ? !g.past : true))
+        .sort((a, b) => a.at - b.at);
+    },
+    /** This member's tickets, soonest first: { ticket, gathering, checkIn }. */
+    ticketsOf(memberId = state.memberId) {
+      return (byMember.get(memberId) || []).filter((e) => e.type === "ticket")
+        .map((t) => ({ ticket: t, gathering: select.brandGathering(t.gatheringId, memberId), checkIn: select.ticketIndex().checkIn.get(t.id) || null }))
+        .filter((x) => x.gathering).sort((a, b) => a.gathering.at - b.gathering.at);
+    },
+    ticket(ticketId) {
+      const t = state.ledger.find((e) => e.id === ticketId && e.type === "ticket");
+      return t ? { ticket: t, gathering: select.brandGathering(t.gatheringId, t.memberId), checkIn: select.ticketIndex().checkIn.get(t.id) || null } : null;
+    },
+    /** What a ticket's QR says, and the reference the counter reads out. */
+    ticketPayload: (t) => `LCC-TKT:${t.id}`,
+    ticketRef: (t) => select.redemptionRef(t),
+    /** The counter: today's gatherings at a branch, each with its guest list. */
+    gatheringsToday(branchId, at = Date.now()) {
+      return select.brandGatherings({ branchId, upcoming: false, at }).filter((g) => g.today).map((g) => ({
+        ...g,
+        guests: g.tickets.map((t) => ({ ticket: t, member: state.members[t.memberId], checkIn: select.ticketIndex().checkIn.get(t.id) || null }))
+          .filter((x) => x.member).sort((a, b) => (a.member.firstName || "").localeCompare(b.member.firstName || "")),
+      }));
+    },
+    /** Owner dashboard: gatherings at a brand (or one branch) this month. */
+    gatheringStats(brandId, branchId = null, at = Date.now()) {
+      const since = monthStartOf(at);
+      const until = addMonths(since, 1);
+      const all = select.brandGatherings({ brandId, branchId, upcoming: false, at });
+      const ids = new Set(all.map((g) => g.id));
+      const ix = select.ticketIndex();
+      const cups = state.ledger.filter((e) => e.type === "event-cup" && ids.has(e.gatheringId) && e.at >= since && e.at < until);
+      const upcoming = all.filter((g) => !g.past);
+      const booked = upcoming.reduce((n, g) => n + g.tickets.filter((t) => !ix.checkIn.has(t.id)).length, 0);
+      // New faces: their first coffee at this brand was the gathering's; came back: a coffee here since
+      const brandBranches = new Set(select.branches(brandId).map((c) => c.id));
+      const coffee = (e) => (e.type === "redeem" || e.type === "pass-sale" || e.type === "event-cup") && !e.undone && brandBranches.has(e.cafeId);
+      const faces = new Map();
+      cups.forEach((e) => {
+        const mine = (byMember.get(e.memberId) || []).filter(coffee);
+        const before = mine.some((x) => x.at < e.at && x.type !== "event-cup");
+        if (before || faces.has(e.memberId)) return;
+        faces.set(e.memberId, mine.some((x) => x.at > e.at && x.type !== "event-cup"));
+      });
+      return {
+        upcoming, past: all.filter((g) => g.past),
+        served: cups.length, owed: cups.reduce((n, e) => n + (e.value || 0), 0),
+        booked, guaranteed: upcoming.reduce((n, g) => n + g.tickets.filter((t) => !ix.checkIn.has(t.id)).length * (g.coffeeValue || 0), 0),
+        newFaces: faces.size, cameBack: [...faces.values()].filter(Boolean).length,
+        requests: state.hostRequests.filter((r) => r.brandId === brandId && (!branchId || r.branchId === branchId)),
+      };
+    },
+
     gatherings(at = Date.now()) {
       // Invitation-only evenings (Beans) aren't listed
       const all = state.club.gatherings.filter((g) => !g.inviteOnly).sort((a, b) => a.at - b.at);
@@ -8664,6 +8944,65 @@ export function createContactShadow(THREE, groundY) {
       return { ok: true, gift };
     },
 
+    /** Book a seat at a café gathering: a simulated payment, then a ticket entry. */
+    bookGathering(gatheringId, { method, account = "" }) {
+      // BACKEND: POST /gatherings/:id/tickets (seat held server-side, payment through the provider)
+      const g = select.brandGathering(gatheringId);
+      if (!g) return Promise.resolve({ ok: false, message: "That gathering isn’t listed any more." });
+      if (g.mine) return Promise.resolve({ ok: true, ticket: g.mine, already: true });
+      if (!g.canBook) return Promise.resolve({ ok: false, message: g.left <= 0 ? "Every seat is taken." : "Booking has closed for this one." });
+      return simulatePayment({ method, account, amount: g.price }).then((res) => {
+        if (!res.ok) return res;
+        const again = select.brandGathering(gatheringId);
+        if (again.mine) return { ok: true, ticket: again.mine };
+        if (!again.canBook) return { ok: false, message: "The last seat went while you were paying. Nothing was taken." };
+        const m = state.members[state.memberId];
+        const t = { id: uid("tk"), type: "ticket", memberId: m.id, cafeId: g.cafeId, branchId: g.cafeId, brandId: g.brandId, gatheringId, cups: 0,
+          price: g.price, payment: res.payment, at: Date.now(), cycle: m.cycle, live: true };
+        t.ref = select.ticketRef(t);
+        appendEntries([t]);
+        return { ok: true, ticket: t };
+      });
+    },
+    /** The counter: a guest arrives. Writes the included coffee as an event-cup
+        entry (paid to the café at the gathering's coffeeValue; no cups). */
+    checkInTicket(ticketId, { staffId = state.counter?.staffId || null, at = Date.now() } = {}) {
+      // BACKEND: POST /tickets/:id/check-in -> one ledger row
+      const x = select.ticket(ticketId);
+      if (!x) return { ok: false, message: "Ticket not found." };
+      if (x.checkIn) return { ok: true, entry: x.checkIn, already: true };
+      const t = x.ticket, g = x.gathering;
+      const m = state.members[t.memberId];
+      const entry = { id: `ec_${t.id}`, type: "event-cup", memberId: t.memberId, cafeId: t.cafeId, branchId: t.cafeId, brandId: t.brandId, gatheringId: t.gatheringId,
+        ticketId: t.id, cups: 0, value: g.coffeeValue || 0, staffId, at, cycle: m?.cycle || null, live: true };
+      appendEntries([entry]);
+      return { ok: true, entry };
+    },
+    /** The owner sets the café's member offer (demo: from the dashboard). */
+    setMemberOffer(brandId, patch) {
+      // BACKEND: PATCH /brands/:id/member-offer
+      const b = state.brands[brandId];
+      if (!b) return { ok: false };
+      const cur = select.memberOffer(brandId);
+      const percent = Math.max(5, Math.min(50, Math.round(Number(patch.percent ?? cur.percent))));
+      let appliesTo = patch.appliesTo === undefined ? cur.appliesTo : patch.appliesTo;
+      appliesTo = Array.isArray(appliesTo) ? appliesTo.filter((id) => b.menu.some((d) => d.id === id)) : "all";
+      if (Array.isArray(appliesTo) && !appliesTo.length) appliesTo = "all";
+      const hours = patch.hours === undefined ? cur.hours : patch.hours;
+      b.memberOffer = { percent, appliesTo, hours };
+      touchBrand(brandId);
+      return { ok: true, offer: select.memberOffer(brandId) };
+    },
+    /** "Host a gathering here" (demo only: kept on this device, nothing is sent). */
+    requestGathering(brandId, { branchId, slot, capacity }) {
+      // BACKEND: POST /gathering-requests (The Round's team replies)
+      if (!state.cafes[branchId]) return { ok: false, message: "Pick a branch." };
+      const r = { id: uid("hr"), brandId, branchId, slot, capacity: Number(capacity), at: Date.now() };
+      state.hostRequests.push(r);
+      emit("hostRequest", { request: r });
+      return { ok: true, request: r };
+    },
+
     rsvp(gatheringId, going = true) {
       // BACKEND: POST /gatherings/:id/rsvps { going } (seats and priority checked server-side)
       const g = select.gathering(gatheringId);
@@ -8954,9 +9293,10 @@ export function createContactShadow(THREE, groundY) {
       if (!select.isAvailable(branchId, item.id, at)) return { ok: false, reason: "unavailable", message: "Not available today." };
       const p = select.drinkPrice(b.id, item, temp); // today's menu price, price changes included
       const listPrice = p.price;
+      if (!select.offerDiscount(branchId, item.id, at)) return { ok: false, reason: "offer", message: `Not in ${b.name}’s member offer (${select.memberOffer(b.id).text}). This one is full price.` };
       const entry = {
         id: uid("ps"), type: "pass-sale", memberId, cafeId: branchId, branchId, brandId: b.id, cups: 0, drinkId: item.id, temp: p.temp,
-        listPrice, memberPrice: select.memberPrice(listPrice), discount: P.discount, tier: P.tier, cupNo: ps.cupNo, staffId, method, channel: "counter",
+        listPrice, memberPrice: select.memberPrice(listPrice, branchId, item.id, at), discount: select.offerDiscount(branchId, item.id, at), tier: P.tier, cupNo: ps.cupNo, staffId, method, channel: "counter",
         firstVisit: !(m.visits && m.visits[branchId] > 0), at, cycle: m.cycle, live: true,
         ...select.drinkChoices(b.id, p.temp, mods, extras), // extras are paid at full price, never discounted
       };
@@ -10698,6 +11038,7 @@ export function createContactShadow(THREE, groundY) {
   const TABS = [
     { id: "counter", label: "Counter" },
     { id: "orders", label: "Orders" },
+    { id: "gathering", label: "Gathering" }, // Community-first pass: today's gathering here, Check in
     { id: "today", label: "Today" },
     { id: "members", label: "Members" },
   ];
@@ -10827,6 +11168,7 @@ export function createContactShadow(THREE, groundY) {
         if (tab === "counter") { panel.innerHTML = counterHtml().s; paintPanel(); paintRecent(); paintField(); return; }
         if (tab === "orders") { panel.innerHTML = `<div class="enter">${ordersHtml().s}</div>`; return; }
         if (tab === "today") { panel.innerHTML = `<div class="enter">${todayHtml().s}</div>`; return; }
+        if (tab === "gathering") { panel.innerHTML = `<div class="enter">${gatheringHtml().s}</div>`; return; }
         panel.innerHTML = `<div class="enter">${LCC.partnerMembers ? LCC.partnerMembers.html(brand().id, membersFilter).s : ""}</div>`;
       }
       let membersFilter = { branchId: null, planType: "all", thisMonth: false, limit: 30 };
@@ -11054,8 +11396,8 @@ export function createContactShadow(THREE, groundY) {
         if (!item) return null;
         const p = S.drinkPrice(b.id, item, drink.temp);
         const extras = S.drinkChoices(b.id, p.temp, null, choices.extras).extrasPaid || 0;
-        const member = S.memberPrice(p.price);
-        return { list: p.price, member, extras, charge: member + extras };
+        const member = S.memberPrice(p.price, branch().id, item.id);
+        return { list: p.price, member, extras, charge: member + extras, covered: member < p.price };
       }
       const pricesText = (q) => `List ${fmt.rs(q.list)} · Member price ${fmt.rs(q.member)}`;
       const chargeHtml = (q) => html`Charge <strong>${fmt.rs(q.charge)}</strong>${q.extras ? html` <span class="t-small t-muted">(${fmt.rs(q.member)} + extras ${fmt.rs(q.extras)})</span>` : ""}`;
@@ -11076,7 +11418,7 @@ export function createContactShadow(THREE, groundY) {
         const item = drink ? S.menuItem(b.id, drink.drinkId) : null;
         const q = passQuote();
         return html`
-          <p class="ct-pass num">${P.name} · ${Math.round(P.discount * 100)}% off · ${P.dailyLimit} a day, any café</p>
+          <p class="ct-pass num">${P.name} · ${b.name}’s member offer: ${S.memberOffer(b.id).text} · ${P.dailyLimit} a day, any café</p>
           ${used
             ? html`<div class="ct-refuse" role="status">${icon("info", { size: 22 })}<div><p class="ct-refuse__title num">${ps.title}</p><p class="t-small t-muted">${ps.line}</p></div></div>`
             : item ? html`
@@ -11089,7 +11431,8 @@ export function createContactShadow(THREE, groundY) {
               </div>
               <div class="ct-mods" data-mods>${modsHtml()}</div>
               <p class="ct-charge num" data-charge aria-live="polite">${chargeHtml(q)}</p>
-              <button type="button" class="btn btn--primary btn--block ct-redeem" data-apply-pass aria-describedby="ct-who">${ps.state === "second" ? "Apply member price · second cup" : "Apply member price"}</button>
+              ${q.covered ? "" : html`<p class="t-small t-muted">Not in today’s member offer. Ring this one up at the menu price.</p>`}
+              <button type="button" class="btn btn--primary btn--block ct-redeem" data-apply-pass aria-describedby="ct-who" ${q.covered ? "" : raw("disabled")}>${ps.state === "second" ? "Apply member price · second cup" : "Apply member price"}</button>
               <div class="ct-picker" id="ct-picker" ${pickerOpen ? "" : raw("hidden")}>${pickerHtml()}</div>` : ""}`;
       }
       function applyPassNow() {
@@ -11207,7 +11550,7 @@ export function createContactShadow(THREE, groundY) {
             ${rows.length ? rows.map((d) => pass
               ? html`<button type="button" role="radio" class="ct-menu__row" data-drink="${d.id}" aria-checked="${drink && d.id === drink.drinkId}">
                 <span class="ct-menu__name">${d.name}${usualRow && d === usualRow ? html` <span class="badge">Usual</span>` : ""}</span>
-                <span class="ct-menu__price num"><span class="t-faint">${fmt.rs(d.price)}</span> · ${fmt.rs(S.memberPrice(d.price))}</span>
+                <span class="ct-menu__price num"><span class="t-faint">${fmt.rs(d.price)}</span> · ${fmt.rs(S.memberPrice(d.price, branch().id, d.id))}</span>
               </button>`
               : d.item.inPlan === false
               ? html`<button type="button" role="radio" class="ct-menu__row is-off" aria-checked="false" aria-disabled="true" disabled>
@@ -11563,6 +11906,39 @@ export function createContactShadow(THREE, groundY) {
           </section>
         </div>`;
       }
+      /* Today's gathering (Community-first pass): the guest list for any
+         gathering at this branch today, and Check in. Checking in writes the
+         included coffee (an event-cup entry): The Round pays the café for
+         it. No money here, as everywhere at the counter. */
+      function gatheringHtml() {
+        const gs = S.gatheringsToday(branch().id);
+        if (!gs.length) {
+          const next = S.brandGatherings({ branchId: branch().id })[0];
+          return html`<div class="cv-section">
+            <div class="cv-section__head"><h2 class="ct-title">Today’s gathering</h2></div>
+            <p class="t-body t-muted">No gathering at ${heading()} today.${next ? ` Next: ${next.title}, ${fmt.date(next.at)} at ${fmt.time(next.at)} (${next.taken} booked).` : ""}</p>
+          </div>`;
+        }
+        return html`<div class="cv-section">${gs.map((g) => {
+          const inCount = g.guests.filter((x) => x.checkIn).length;
+          return html`<section aria-labelledby="gt-${g.id}">
+            <div class="cv-section__head">
+              <h2 class="ct-title" id="gt-${g.id}">Today’s gathering: ${g.title}</h2>
+              <p class="t-small t-muted num">${fmt.time(g.at)} – ${fmt.time(g.endsAt)} · hosted by ${g.host.name} · ${inCount} of ${g.guests.length} checked in</p>
+            </div>
+            <p class="t-small">Each guest’s ticket includes one coffee. Check them in, then make it; nothing to charge.</p>
+            <ol class="cv-list" role="list">
+              ${g.guests.length ? g.guests.map((x) => html`<li class="cv-row">
+                <span class="cv-row__main">${S.fullName(x.member)} <span class="t-faint num">· ${fmt.lcc(x.member.memberNo)} · Ticket ${S.ticketRef(x.ticket)}</span></span>
+                ${x.checkIn
+                  ? html`<span class="t-small num ct-checked">${icon("check", { size: 16 })} Checked in ${fmt.time(x.checkIn.at)} · coffee included</span>`
+                  : html`<button type="button" class="btn btn--primary btn--compact" data-checkin="${x.ticket.id}" aria-label="Check in ${S.fullName(x.member)}">Check in</button>`}
+              </li>`) : html`<li class="cv-row"><span class="cv-row__main t-muted">No one has booked yet.</span></li>`}
+            </ol>
+          </section>`;
+        })}</div>`;
+      }
+      function paintGathering() { if (tab === "gathering") { const p = $("[data-tabpanel]", el); if (p) p.innerHTML = `<div>${gatheringHtml().s}</div>`; } }
       function paintToday() { if (tab === "today") { const p = $("[data-tabpanel]", el); if (p) p.innerHTML = `<div>${todayHtml().s}</div>`; } }
 
       function paintOrders({ freshId = null, focusId = null } = {}) {
@@ -11780,6 +12156,15 @@ export function createContactShadow(THREE, groundY) {
         if (t.closest("[data-lock]")) { A.lockManager(); ui.closeSheet($("#ct-mgr-sheet", el)); if (tab === "members") { tab = "counter"; renderAll(); } return ui.toast("Manager tools locked."); }
         if (t.closest("[data-forget]")) { ui.closeSheet($("#ct-mgr-sheet", el)); store.getState().counter = { branchId: null, staffId: null, managerUntil: 0 }; history.replaceState(null, "", LCC.sync ? LCC.sync.withRoom("#/cafe") : "#/cafe"); return renderAll(); }
         if (LCC.partnerMembers && tab === "members" && LCC.partnerMembers.click(t, membersFilter, () => paintTab())) return;
+        const ci = t.closest("[data-checkin]");
+        if (ci) {
+          const res = A.checkInTicket(ci.dataset.checkin, { staffId: C().staffId });
+          if (!res.ok) return ui.toast(res.message || "That didn’t go through.", { iconName: "info" });
+          paintGathering();
+          const m = S.member(res.entry.memberId);
+          ui.toast(`${m ? m.firstName : "Guest"} is checked in. Their coffee is included.`, { iconName: "check" });
+          return $("[data-checkin]", el)?.focus();
+        }
       };
 
       const onInput = (e) => {
@@ -11888,7 +12273,9 @@ export function createContactShadow(THREE, groundY) {
           paintHead();
           if (tab === "orders") ui.refreshRelativeTimes?.(el);
         }),
-        store.on("snapshot", () => { if (view === "find") renderAll(); }),
+        store.on("snapshot", () => { if (view === "find") renderAll(); paintGathering(); }),
+        // Tickets booked in the app and check-ins (this or another device)
+        store.on("ledger", ({ entries }) => { if (branch() && entries.some((e) => (e.type === "ticket" || e.type === "event-cup") && here(e.cafeId))) paintGathering(); }),
       ];
 
       /* Keep the counter awake during service when installed as the café app.
@@ -12239,12 +12626,78 @@ export function createContactShadow(THREE, groundY) {
         </div>`;
       }
 
+      /* Gatherings (Community-first pass): at the top of Live. Upcoming
+         gatherings per branch, seats booked (each a coffee The Round pays
+         for), what The Round owes for included coffees this month, new
+         faces who came through a gathering; the member offer the café
+         sets; and "Host a gathering here" (demo only).                   */
+      const SLOTS = ["Tue 4–6 pm", "Wed 4–6 pm", "Thu 5–7 pm", "Sat 9–11 am"];
+      const OFFER_HOURS = { all: "all day", quiet: { from: "16:00", to: "19:00" }, morning: { from: "7:00", to: "11:00" } };
+      const offerHoursKey = (h) => (h === "all day" || !h ? "all" : h.from === "16:00" ? "quiet" : h.from === "7:00" ? "morning" : "all");
+      const espressoIds = () => brand().menu.filter((d) => d.section === "Espresso").map((d) => d.id);
+      function gatheringsHtml() {
+        const g = S.gatheringStats(session.brandId, scope());
+        const multi = !scope() && branches().length > 1;
+        const o = S.memberOffer(session.brandId);
+        const sel = (v, cur) => (v === cur ? raw("selected") : "");
+        const appliesKey = Array.isArray(o.appliesTo) ? "espresso" : "all";
+        return html`<div class="pd-month pd-gather">
+          <div class="pd-card">
+            <h3 class="eyebrow">Gatherings</h3>
+            <p class="t-body">We bring people in during your quiet hours. Every ticket includes one coffee, paid to you by The Round. We handle tickets and tell members.</p>
+            <div class="pd-stats">
+              ${stat("Included coffees this month", fmt.num(g.served), "guests checked in at your counter")}
+              ${stat("The Round owes you", fmt.rs(g.owed), "this month, for coffees included in tickets")}
+              ${stat("Seats booked ahead", fmt.num(g.booked), `guaranteed paid cups, ${fmt.rs(g.guaranteed)} when they come`)}
+              ${stat("New faces through gatherings", fmt.num(g.newFaces), `first coffee with you was at a gathering · ${g.cameBack} back since`)}
+            </div>
+            <div class="pd-table" role="table" aria-label="Upcoming gatherings">
+              <div class="pd-table__row pd-table__row--head" role="row"><span role="columnheader">Gathering</span><span role="columnheader">${multi ? "Branch" : "Type"}</span><span role="columnheader">When</span><span role="columnheader">Seats booked</span><span role="columnheader">Included coffees</span></div>
+              ${g.upcoming.length ? g.upcoming.map((x) => html`<div class="pd-table__row" role="row">
+                <span role="cell">${x.title}</span>
+                <span role="cell">${multi ? branchShort(x.cafe) : x.typeLabel}</span>
+                <span role="cell" class="num">${new Date(x.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${fmt.time(x.at)}</span>
+                <span role="cell" class="num">${x.taken} of ${x.seats}</span>
+                <span role="cell" class="num">${x.taken} · ${fmt.rs(x.taken * (x.coffeeValue || 0))}</span>
+              </div>`) : html`<div class="pd-table__row" role="row"><span role="cell" class="t-muted">No gatherings booked here yet. Ask for one below.</span><span role="cell"></span><span role="cell"></span><span role="cell"></span><span role="cell"></span></div>`}
+            </div>
+            <p class="t-micro t-faint">Demo data: sample gatherings and bookings. Included coffees are paid at your latte’s menu price.</p>
+          </div>
+          <div class="pd-grid2">
+            <form class="pd-card" data-offer-form>
+              <h3 class="eyebrow">Your member offer</h3>
+              <p class="t-body"><strong data-offer-text>${o.text}</strong></p>
+              <p class="t-small t-muted">You set this. Members see it in the app; your counters apply it to The Round Pass members’ coffee of the day. A small offer keeps them coming back.</p>
+              <div class="pd-offer">
+                <label class="field"><span class="field__label">Off</span><span class="select"><select class="input" name="percent" data-offer ${owner() ? "" : raw("disabled")}>${[10, 15, 20, 25, 30].map((n) => html`<option value="${n}" ${sel(n, o.percent)}>${n}%</option>`)}</select></span></label>
+                <label class="field"><span class="field__label">Drinks</span><span class="select"><select class="input" name="applies" data-offer ${owner() ? "" : raw("disabled")}><option value="all" ${sel("all", appliesKey)}>Every drink</option><option value="espresso" ${sel("espresso", appliesKey)}>Espresso and milk drinks</option></select></span></label>
+                <label class="field"><span class="field__label">Hours</span><span class="select"><select class="input" name="hours" data-offer ${owner() ? "" : raw("disabled")}><option value="all" ${sel("all", offerHoursKey(o.hours))}>All day</option><option value="quiet" ${sel("quiet", offerHoursKey(o.hours))}>Quiet hours, 4–7 pm</option><option value="morning" ${sel("morning", offerHoursKey(o.hours))}>Mornings, 7–11 am</option></select></span></label>
+              </div>
+              <p class="t-micro t-faint">${owner() ? "Demo: changes apply at once on every device in this room." : "Only the owner can change it."}</p>
+            </form>
+            <form class="pd-card" data-hostreq novalidate>
+              <h3 class="eyebrow">Host a gathering here</h3>
+              <p class="t-small t-muted">Tell us when you’re quiet. We find a host, sell the tickets and send you the guest list.</p>
+              <div class="pd-offer">
+                <label class="field"><span class="field__label">Branch</span><span class="select"><select class="input" name="branch">${scopeIds().map((id) => html`<option value="${id}">${branchShort(S.branch(id))}</option>`)}</select></span></label>
+                <label class="field"><span class="field__label">Quiet slot</span><span class="select"><select class="input" name="slot">${SLOTS.map((x) => html`<option>${x}</option>`)}</select></span></label>
+                <label class="field"><span class="field__label">Capacity</span><span class="select"><select class="input" name="capacity">${[15, 20, 25, 30, 40].map((n) => html`<option value="${n}" ${sel(n, 20)}>${n} people</option>`)}</select></span></label>
+              </div>
+              <button type="submit" class="btn btn--secondary">Send request</button>
+              ${g.requests.length ? html`<ul role="list" class="t-small t-muted">${g.requests.map((r) => html`<li class="num">Requested: ${branchShort(S.branch(r.branchId))} · ${r.slot} · ${r.capacity} people · ${fmt.ago(r.at)}</li>`)}</ul>` : ""}
+              <p class="t-micro t-faint">Demo only: nothing is sent.</p>
+            </form>
+          </div>
+        </div>`;
+      }
+
       function liveHtml() {
         const t = S.brandToday(session.brandId, scope());
         const feed = S.liveFeed(session.brandId, scope()).slice(0, 40);
         const multi = !scope() && branches().length > 1;
         return html`<section class="pd-section">
           ${head("Live", `${scopeLabel()} · this month, and today as it happens.`)}
+          ${gatheringsHtml()}
           ${monthCardHtml()}
           <h3 class="eyebrow">Today</h3>
           <div class="pd-stats">
@@ -12553,6 +13006,13 @@ export function createContactShadow(THREE, groundY) {
           A.setCafeHours(id, open.replace(/^0(\d)/, "$1"), close === "00:00" ? "24:00" : close.replace(/^0(\d)/, "$1"));
           paint(); return ui.toast("Hours saved. Members see them in the app.");
         }
+        if (t.matches("[data-offer]")) {
+          const f = t.form;
+          const applies = f.elements.applies.value === "espresso" ? espressoIds() : "all";
+          const res = A.setMemberOffer(session.brandId, { percent: Number(f.elements.percent.value), appliesTo: applies, hours: OFFER_HOURS[f.elements.hours.value] });
+          const n = $("[data-offer-text]", el); if (n) n.textContent = res.offer.text;
+          return ui.toast(`Member offer saved: ${res.offer.text}. Members see it in the app.`);
+        }
         if (section === "members" && LCC.partnerMembers.change(t, membersFilter, paint)) return;
       };
       const onSubmit = (e) => {
@@ -12568,6 +13028,12 @@ export function createContactShadow(THREE, groundY) {
           return renderAll();
         }
         e.preventDefault();
+        if (f.matches("[data-offer-form]")) return;
+        if (f.matches("[data-hostreq]")) {
+          const res = A.requestGathering(session.brandId, { branchId: f.elements.branch.value, slot: f.elements.slot.value, capacity: f.elements.capacity.value });
+          if (!res.ok) return ui.toast(res.message, { iconName: "info" });
+          paint(); return ui.toast("Request noted (demo). The Round’s team would reply within two days.", { duration: 4200 });
+        }
         if (f.matches("[data-rename]")) { A.renameBranch(f.dataset.rename, f.elements.name.value); paint(); return ui.toast("Name saved."); }
         if (f.matches("[data-pinform]")) {
           const res = A.setStaffPin(f.dataset.pinform, f.dataset.staff, f.elements.pin.value.trim());
@@ -12622,6 +13088,8 @@ export function createContactShadow(THREE, groundY) {
         store.on("profile", () => repaintIf(!!session, ["members"])),
         store.on("tick", () => { if (session && section === "live") paint(); }),
         store.on("snapshot", () => { if (session) paint(); }),
+        // Tickets and check-ins (Community-first pass)
+        store.on("ledger", ({ entries }) => { if (session && section === "live" && entries.some((e) => (e.type === "ticket" || e.type === "event-cup") && mineBranch(e.cafeId)) && !el.contains(document.activeElement?.closest?.("form"))) paint(); }),
       ];
       ["pointerdown", "keydown", "input"].forEach((ev) => el.addEventListener(ev, bump));
 
@@ -12692,6 +13160,7 @@ export function createContactShadow(THREE, groundY) {
   const TYPE_LABEL = {
     purchase: "Purchase", redeem: "Redeem", hold: "Hold (pickup)", release: "Release", cancel: "Cancel", undo: "Undo",
     adjust: "Adjust", reward: "Complimentary", gift: "Gift", expire: "Expire", beans: "Beans",
+    "pass-sale": "Pass sale", ticket: "Gathering ticket", "event-cup": "Gathering coffee",
   };
   const PAGE = 100;
   const ADMIN = { id: "lcc-admin", name: "The Round Admin" };
@@ -13145,13 +13614,13 @@ export function createContactShadow(THREE, groundY) {
     { id: "home",    label: "Home",    icon: "home" },
     { id: "cafes",   label: "Cafés",   icon: "store" },
     { id: "pass",    label: "Pass",    icon: "qr" },
-    { id: "circles", label: "Circles", icon: "circles" },
+    { id: "circles", label: "Gatherings", icon: "circles" }, // Community-first pass: gatherings lead, Circles follow (#/app/gatherings)
     { id: "club",    label: "Club",    icon: "award" },
   ];
   /** The Circles tab's icon: a small brick ring (ui.brickRing), thin outlines, at 24px. */
   const tabRing = () => ui.brickRing({ total: 6, filled: 6, size: 24, radius: 8, length: 5, twist: 14, cls: "tab__ring" });
   const tabFromPath = (path) => (TABS.some((t) => t.id === path[0]) ? path[0] : "home");
-  const hrefFor = (id) => (id === "home" ? "#/app" : `#/app/${id}`);
+  const hrefFor = (id) => (id === "home" ? "#/app" : id === "circles" ? "#/app/gatherings" : `#/app/${id}`);
 
   /* -------------------------------------------------------------------
      Map geometry. data.js stores café/area positions on a 1000 x 800
@@ -13260,6 +13729,11 @@ export function createContactShadow(THREE, groundY) {
         if (a === "cafes" && REG.cafes) return { key: "cafes", tab: "cafes", make: () => REG.cafes(ctx) };
         // The busy map now sits in the Cafés tab (Map selected)
         if (a === "map") return { key: "map", tab: "cafes", make: () => { REG.cafesView?.("map"); active.on?.cafesView?.("map"); return { redirect: "#/app/cafes" }; } };
+        // Gatherings (Community-first pass): the tab is the Circles tab, with gatherings first
+        if (a === "gatherings" && b && path[2] === "book" && REG.gatheringPay) return { key: `gatherings/${b}/book`, tab: "circles", flow: true, make: () => REG.gatheringPay(ctx, b) };
+        if (a === "gatherings" && b && REG.gathering) return { key: `gatherings/${b}`, tab: "circles", make: () => REG.gathering(ctx, b) };
+        if (a === "gatherings" && REG.circles) return { key: "circles", tab: "circles", make: () => REG.circles(ctx) };
+        if (a === "tickets" && b && REG.ticket) return { key: `tickets/${b}`, tab: "circles", make: () => REG.ticket(ctx, b) };
         if (a === "circles" && b && path[2] === "join" && REG.circleJoin) return { key: `circles/${b}/join`, tab: "circles", flow: true, make: () => REG.circleJoin(ctx, b) };
         if (a === "circles" && b && REG.circle) return { key: `circles/${b}`, tab: "circles", make: () => REG.circle(ctx, b) };
         if (a === "circles" && REG.circles) return { key: "circles", tab: "circles", make: () => REG.circles(ctx) };
@@ -13423,9 +13897,22 @@ export function createContactShadow(THREE, groundY) {
               </div>
               <div class="home__pickups" data-home-pickups>${LCC.appOrder ? LCC.appOrder.cardsHtml() : ""}</div>
 
-              <div class="home__center">
-                ${ringHtml()}
-                <div class="home__lines" data-home-lines>${homeLinesHtml()}</div>
+              <section class="app-section home-up" aria-labelledby="hu-h">
+                <div class="home__bar">
+                  <h2 class="eyebrow" id="hu-h">Coming up</h2>
+                  <a class="btn btn--quiet home__all" href="#/app/gatherings">See all</a>
+                </div>
+                <div data-home-up>${comingUpHtml()}</div>
+              </section>
+              ${circleHtml()}
+
+              <section class="app-section home__center" aria-labelledby="ho-h">
+                <h2 class="eyebrow home__label" id="ho-h">${S.isPass() ? "Your member offer" : "Your cups"}</h2>
+                <div class="card home__member">
+                  ${S.isPass() ? html`<p class="t-body home__offer" data-home-offer>${offerLine()}</p>` : ""}
+                  ${ringHtml()}
+                  <div class="home__lines" data-home-lines>${homeLinesHtml()}</div>
+                </div>
                 <div class="home__actions">
                   <button type="button" class="btn btn--primary btn--block" data-start-order>Order for pickup</button>
                   <div class="home__more">
@@ -13440,10 +13927,13 @@ export function createContactShadow(THREE, groundY) {
             return () => {};
           },
           on: {
+            brand: () => { const n = $("[data-home-offer]", view); if (n) n.innerHTML = offerLine().s; },
+            circle: () => { const n = $("[data-home-circle]", view); if (n) n.innerHTML = circleCards().s; },
             pickup: ({ order }) => { if (order.memberId === member().id) paintPickups(); },
             dismissPickup: paintPickups,
             // Redemptions, gifts and free cups, from this window or another device
             ledger: ({ entries }) => {
+              if (entries.some((e) => e.type === "ticket" || e.type === "event-cup")) { const n = $("[data-home-up]", view); if (n) n.innerHTML = comingUpHtml().s; }
               if (!entries.some((e) => e.memberId === member().id)) return;
               paintRing();
               paintHomeLines();
@@ -13454,6 +13944,29 @@ export function createContactShadow(THREE, groundY) {
             },
           },
         };
+      }
+
+      /* Community-first Home: Coming up (the featured café's next gatherings),
+         your Circle, then the member offer and the ring, last.            */
+      const featuredBrand = () => Object.values(store.getState().brands).find((b) => b.featured && (b.gatherings || []).length) || null;
+      function comingUpHtml() {
+        const b = featuredBrand();
+        const list = S.brandGatherings(b ? { brandId: b.id } : {}).slice(0, 2);
+        return LCC.appGatherings ? LCC.appGatherings.listHtml(list) : "";
+      }
+      const circleCards = () => { const c = S.circlesOf()[0]; return c && LCC.appCircles ? html`<ul role="list" class="circle-list">${LCC.appCircles.cardHtml(c, { compact: true })}</ul>` : ""; };
+      function circleHtml() {
+        if (!S.circlesOf().length) return "";
+        return html`<section class="app-section" aria-labelledby="hc-h">
+          <h2 class="eyebrow app-section__title" id="hc-h">Your Circle</h2>
+          <div data-home-circle>${circleCards()}</div>
+        </section>`;
+      }
+      /** "Your member offer at Extraction Coffee: 20% off coffee" (the café sets it). */
+      function offerLine() {
+        const b = featuredBrand();
+        const o = S.memberOffer(b ? b.id : "drip");
+        return html`Your member offer at <strong>${b ? b.name : "partner cafés"}</strong>: ${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText}`}`;
       }
 
       /** Under the ring: "Double Shot · 11 cups left · any branch" on a brand plan. */
@@ -14308,7 +14821,7 @@ export function createContactShadow(THREE, groundY) {
         active.on?.dismissPickup?.();
         active.on?.pickup?.();
       }
-      const offs = ["redeem", "undo", "profile", "ledger", "member", "plan", "builder", "cafe:status", "pass", "tick", "rsvp", "order", "pickup", "group", "snapshot", "circle", "round", "ack", "privacy"].map((type) => store.on(type, dispatch(type)));
+      const offs = ["redeem", "undo", "profile", "ledger", "member", "plan", "builder", "cafe:status", "pass", "tick", "rsvp", "order", "pickup", "group", "snapshot", "circle", "round", "ack", "privacy", "brand"].map((type) => store.on(type, dispatch(type)));
 
       // Pickup orders: the café's moves get a word (the profile page repaints through active.on)
       offs.push(store.on("pickup", ({ order, prev, quiet }) => {
@@ -15370,7 +15883,7 @@ export function createContactShadow(THREE, groundY) {
       const here = S.cafeBalance(m.id, c.id);
       if (here.type === "pass") {
         const t = S.passToday();
-        const pct = Math.round(S.planConfig().pass.discount * 100);
+        const pct = S.memberOffer(c.id).percent;
         return html`<p class="t-small t-muted num" data-here-line>${t.used
           ? html`<strong>Today’s member coffee is used.</strong> Back tomorrow; this one is full price.`
           : html`<strong>${t.limit > 1 ? `${t.left} of ${t.limit} member coffees left today.` : "Today’s member coffee: available."}</strong> ${pct}% off any drink here.`}</p>`;
@@ -15418,7 +15931,7 @@ export function createContactShadow(THREE, groundY) {
 
             <section class="app-section" aria-labelledby="drinks-h">
               <h2 class="eyebrow app-section__title" id="drinks-h">Drinks</h2>
-              <p class="t-small t-muted">Menu prices. With ${S.passTier().name}: ${Math.round(S.planConfig().pass.discount * 100)}% off ${S.passTier().dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}.</p>
+              <p class="t-small t-muted">Menu prices. With ${S.passTier().name}: ${S.memberOffer(c.id).percent}% off ${S.passTier().dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}.</p>
               <ul role="list">
                 ${(matchaMode() ? [...c.drinks.filter(isMatcha), ...c.drinks.filter((d) => !isMatcha(d))] : c.drinks).map((d) => html`<li>
                   <button type="button" class="row drink-row" data-start-order="${c.id}" data-drink="${d.id}" aria-label="${d.name}, ${fmt.rs(d.price)}, ${bandLabel(c, d)}. Order for pickup">
@@ -15507,7 +16020,7 @@ export function createContactShadow(THREE, groundY) {
 
     /** What this drink costs the member: the Pass's member price, or what a cup covers. */
     const coverLine = (p) => (S.isPass()
-      ? `${Math.round(S.planConfig().pass.discount * 100)}% off with ${S.passTier().name}${S.passToday().used ? " tomorrow; today it’s full price" : ", at the counter"}.`
+      ? `Member offer: ${S.memberOffer(b.id).short} with ${S.passTier().name}${S.passToday().used ? " tomorrow; today it’s full price" : ", at the counter"}.`
       : p.included ? "Included in your cup." : `Cup + ${fmt.rs(p.topUp)}. Your cups cover up to ${fmt.rs(cover)}; you pay the difference at the till.`);
 
     /* ---------------- Your cups ---------------- */
@@ -15516,9 +16029,9 @@ export function createContactShadow(THREE, groundY) {
       const { opt, here } = cups();
       if (S.isPass()) {
         const t = S.passToday();
-        const pct = Math.round(S.planConfig().pass.discount * 100);
+        const offer = S.memberOffer(b.id);
         return html`<p class="brand-cups__line num">${t.used ? "Today’s member coffee is used" : t.limit > 1 ? `${t.left} of ${t.limit} member coffees left today` : "Today’s member coffee: available"}</p>
-          <p class="t-small t-muted">${S.planLabel(m)} · ${t.used ? "Back tomorrow; another one today is full price." : `${pct}% off any drink, at any of the ${S.branches(b.id).length} branches.`}</p>`;
+          <p class="t-small t-muted">${S.planLabel(m)} · ${t.used ? "Back tomorrow; another one today is full price." : `Your member offer here: ${offer.text}, at any of the ${S.branches(b.id).length} branches. ${b.name} sets it.`}</p>`;
       }
       if (!opt) {
         return html`<p class="brand-cups__line">${m.plan ? `No cups for ${b.name} on your plan.` : "No plan yet."}</p>
@@ -15670,6 +16183,15 @@ export function createContactShadow(THREE, groundY) {
             <p class="t-body t-muted">${b.line}</p>
             <div class="card brand-cups" data-brand-cups>${cupsHtml()}</div>
 
+            ${(() => {
+              const gs = S.brandGatherings({ brandId: b.id });
+              return gs.length && LCC.appGatherings ? html`<section class="app-section" aria-labelledby="bg-h">
+                <h2 class="eyebrow" id="bg-h">Upcoming gatherings</h2>
+                <div data-brand-gatherings>${LCC.appGatherings.listHtml(gs)}</div>
+                <p class="t-micro t-faint">Demo listings. Every ticket includes one coffee.</p>
+              </section>` : "";
+            })()}
+
             <section class="app-section" aria-labelledby="menu-h">
               <div class="brand__bar">
                 <h2 class="eyebrow" id="menu-h">Drinks</h2>
@@ -15714,7 +16236,7 @@ export function createContactShadow(THREE, groundY) {
         };
       },
       on: {
-        ledger: repaintMine,
+        ledger: (p) => { repaintMine(p); const n = $("[data-brand-gatherings]", view); if (n && LCC.appGatherings) n.innerHTML = LCC.appGatherings.listHtml(S.brandGatherings({ brandId: b.id })).s; },
         member: repaintMine,
         plan: repaintMine,
         tick: () => { const n = $("[data-branches]", view); if (n) n.innerHTML = branchesHtml().s; },
@@ -15816,16 +16338,16 @@ export function createContactShadow(THREE, groundY) {
           <input class="sr-only" type="radio" name="passtier" value="${T.tier}" ${draft.passTier === T.tier ? raw("checked") : ""}>
           <span class="eyebrow">${T.name}${cur?.type === "pass" && (cur.tier || "pass") === T.tier ? html`<span class="sr-only">, your plan</span>` : ""}</span>
           <span class="pass-offer__price"><span class="t-h1 num">${fmt.rs(T.price)}</span> <span class="t-small t-muted">a month, tax included</span></span>
-          <span class="t-body">${perDay(T)}</span>
-          ${line ? html`<span class="t-small t-muted">${line}</span>` : ""}
+          <span class="t-body">Gatherings, workshops and Circles at partner cafés</span>
+          <span class="t-small t-muted">Also included: a member offer on ${T.dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}, set by each café.${line ? ` ${line}` : ""}</span>
         </label>`;
       return html`
         <fieldset class="pass-tiers">
           <legend class="sr-only">${P.name} or ${X.name}</legend>
-          ${card(P, "Any drink, at any partner café.")}
+          ${card(P, "")}
           ${card(X, `A second coffee every day for ${fmt.rs(X.price - P.price)} more. Bring a friend.`)}
         </fieldset>
-        <p class="t-small t-muted plan-intro">Show your pass, and the barista takes ${pct}% off. You pay the café the member price. Renew from the app each month. Cancel any time.</p>`;
+        <p class="t-small t-muted plan-intro">Book gatherings and join Circles in the app. At the counter, show your pass and the café applies its member offer (most take ${pct}% off). You pay the café the member price. Renew from the app each month. Cancel any time.</p>`;
     }
 
     /* Cup packs: one list, two quiet groups --------------------------------- */
@@ -16412,7 +16934,18 @@ export function createContactShadow(THREE, groundY) {
     return res;
   }
 
-  LCC.appOrder = { startTable, start, draft, cardHtml, cardsHtml, drawerHtml, statusLine, visible, dismiss: (id) => dismissed.add(id), backLine, openTables };
+  /** Shared with gatherings (app-gatherings.js): the same simulated payment form. */
+  const payKit = {
+    state() {
+      const m = S.member();
+      pay.error = "";
+      if (pay.forMember !== m.id) { pay.forMember = m.id; pay.phone = kit() ? kit().formatPhone(String(m.phone || "").replace(/^\+92\s?/, "0")) : ""; }
+      return pay;
+    },
+    block: (prefix) => payBlock(prefix),
+    processingHtml: () => processingHtml(),
+  };
+  LCC.appOrder = { payKit, startTable, start, draft, cardHtml, cardsHtml, drawerHtml, statusLine, visible, dismiss: (id) => dismissed.add(id), backLine, openTables };
 
   /* -------------------------------------------------------------------
      Simulated payment fields, shared by the order, table and cover forms.
@@ -18549,6 +19082,8 @@ export function createContactShadow(THREE, groundY) {
         case "gift": out.push({ ...base, what: `Gift to ${e.toName || "a friend"}`, note: e.giftCode ? `Code ${e.giftCode}` : "" }); break;
         case "expire": out.push({ ...base, what: "Unused cups ended" }); break;
         case "adjust": out.push({ ...base, what: e.cups > 0 ? "Added by The Round" : "Taken off by The Round", cafe: "The Round", note: e.reason }); break;
+        case "ticket": { const g = S.brandGathering(e.gatheringId); out.push({ ...base, paid: e.price || 0, plain: true, what: `Gathering ticket, ${fmt.rs(e.price || 0)}`, drink: g ? g.title : "Gathering", note: "One coffee included" }); break; }
+        case "event-cup": { const g = S.brandGathering(e.gatheringId); out.push({ ...base, what: "Included coffee, checked in", drink: g ? g.title : "Gathering" }); break; }
         case "beans": out.push({ ...base, what: "Beans used", cafe: "The Round", note: e.title || "" }); break;
         default: break;
       }
@@ -18658,6 +19193,282 @@ export function createContactShadow(THREE, groundY) {
         return () => { view.removeEventListener("change", onChange); view.removeEventListener("click", onClick); };
       },
       on: { ledger: paint, undo: paint, pickup: paint },
+    };
+  };
+})();
+
+</script>
+<script>
+/* ---- src/app-gatherings.js ---- */
+/* =====================================================================
+   The Round — app-gatherings.js
+   Café gatherings (Community-first pass): ticketed workshops, cuppings
+   and Circles that a partner café hosts in its quiet hours. Every ticket
+   includes one coffee, paid to the café when the guest checks in at the
+   counter (an event-cup ledger entry). All listings are demo data
+   (data.js, brand.gatherings).
+
+     #/app/gatherings              the tab (app-circles.js draws it: these
+                                   cards and My tickets lead, Circles follow)
+     #/app/gatherings/:id          a gathering: host, branch, time, seats,
+                                   what's included, Book a seat
+     #/app/gatherings/:id/book     simulated payment (same as pickups)
+     #/app/tickets/:ticketId       a booked seat, with its QR
+
+   Shared: LCC.appGatherings.cardHtml / listHtml / ticketsHtml.
+   ===================================================================== */
+(function () {
+  "use strict";
+  const LCC = window.LCC;
+  const { store, fmt, ui } = LCC;
+  const { html, raw, $, icon } = ui;
+  const S = store.select;
+  const A = store.actions;
+  const REG = (LCC.appScreens = LCC.appScreens || {});
+
+  const sameDay = (a, b = Date.now()) => new Date(a).toDateString() === new Date(b).toDateString();
+  const dayLabel = (ts) => {
+    if (sameDay(ts)) return "Today";
+    if (sameDay(ts, Date.now() + 24 * 60 * 60 * 1000)) return "Tomorrow";
+    return new Date(ts).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  };
+  const when = (g) => `${dayLabel(g.at)} · ${fmt.time(g.at)}`;
+  const branchName = (g) => (g.cafe?.branch ? `${g.brand?.name || g.cafe.name} · ${g.cafe.branch.split(" · ")[0]}` : g.place);
+  const seatsLine = (g) => (g.mine ? "Your seat is booked" : g.past ? "Finished" : g.left <= 0 ? "Full" : `${g.left} of ${g.seats} seats left`);
+  // Versailles titles are five words at most (BRAND.md); longer ones are Montserrat
+  const titleCls = (t) => (t.split(/\s+/).length <= 5 ? "t-title" : "t-h2 g-title--long");
+
+  /** One gathering as a card: a link to its page. */
+  function cardHtml(g) {
+    return html`<li><a class="card gcard" href="#/app/gatherings/${g.id}">
+      <span class="eyebrow gcard__when num">${g.typeLabel} · ${when(g)}</span>
+      <span class="gcard__title">${g.title}</span>
+      <span class="t-small t-muted">${branchName(g)} · with ${g.host.name}</span>
+      <span class="gcard__foot t-small num">
+        <span>${seatsLine(g)}</span>
+        ${g.mine ? html`<span class="badge">Booked</span>` : html`<span class="t-muted">${fmt.rs(g.price)} · coffee included</span>`}
+      </span>
+    </a></li>`;
+  }
+  const listHtml = (list) => (list.length
+    ? html`<ul role="list" class="glist">${list.map(cardHtml)}</ul>`
+    : html`<p class="t-small t-muted">New gatherings are announced here first.</p>`);
+
+  /** My tickets: booked seats still to come (or today's), each a link to its QR. */
+  function ticketsHtml() {
+    const list = S.ticketsOf().filter((x) => !x.gathering.past || sameDay(x.gathering.at));
+    if (!list.length) return "";
+    return html`<ul role="list" class="glist">${list.map(({ ticket, gathering: g, checkIn }) => html`<li>
+      <a class="card gcard gcard--ticket" href="#/app/tickets/${ticket.id}">
+        <span class="gcard__qr" aria-hidden="true">${icon("qr", { size: 22 })}</span>
+        <span class="gcard__main">
+          <span class="gcard__title">${g.title}</span>
+          <span class="t-small t-muted num">${when(g)} · ${branchName(g)}</span>
+          <span class="t-small num">${checkIn ? `Checked in ${fmt.time(checkIn.at)}` : `Ticket ${S.ticketRef(ticket)} · show it at the counter`}</span>
+        </span>
+        <span class="circle-card__chev" aria-hidden="true">${icon("chevronRight", { size: 20 })}</span>
+      </a></li>`)}</ul>`;
+  }
+
+  LCC.appGatherings = { cardHtml, listHtml, ticketsHtml, when, branchName };
+
+  /* -------------------------------------------------------------------
+     #/app/gatherings/:id
+     ------------------------------------------------------------------- */
+  REG.gathering = (ctx, id) => {
+    const { view } = ctx;
+    if (!S.brandGathering(id)) return { redirect: "#/app/gatherings" };
+    const g = () => S.brandGathering(id);
+
+    function actionHtml() {
+      const x = g();
+      if (x.mine) return html`<a class="btn btn--primary btn--block" href="#/app/tickets/${x.mine.id}">See your ticket</a>
+        <p class="t-micro t-faint">${x.checkedIn ? `Checked in at ${fmt.time(x.checkedIn.at)}.` : "Show the QR, or give your name, at the counter."}</p>`;
+      if (x.past) return html`<button type="button" class="btn btn--secondary btn--block" disabled>This one has finished</button>`;
+      if (x.left <= 0) return html`<button type="button" class="btn btn--secondary btn--block" disabled>Every seat is taken</button>
+        <p class="t-micro t-faint">The next one is announced here first.</p>`;
+      return html`<a class="btn btn--primary btn--block num" href="#/app/gatherings/${x.id}/book">Book a seat · ${fmt.rs(x.price)}</a>
+        <p class="t-micro t-faint num">${x.left} of ${x.seats} seats left. One coffee included.</p>`;
+    }
+    const paint = () => { const n = $("[data-g-action]", view); if (n) n.innerHTML = actionHtml().s; const s = $("[data-g-seats]", view); if (s) s.textContent = seatsLine(g()); };
+
+    const x = g();
+    const offer = S.memberOffer(x.brandId);
+    const host = { firstName: x.host.name.split(" ")[0], lastName: x.host.name.split(" ")[1] || "" };
+    return {
+      html: html`
+        <div class="cafe-detail gathering">
+          <div class="screen-bar">
+            <button type="button" class="icon-btn" data-back="#/app/gatherings" aria-label="Back">${icon("arrowLeft")}</button>
+          </div>
+          <div class="app-screen cafe-detail__body">
+            <div class="stack" style="--stack-gap:var(--space-2)">
+              <p class="eyebrow">${x.typeLabel} · ${x.brand.name}</p>
+              <h1 class="${titleCls(x.title)}" tabindex="-1" data-g-title>${x.title}</h1>
+              <p class="t-body t-muted">${x.line}</p>
+            </div>
+            <dl class="facts">
+              <div><dt>${icon("calendar", { size: 18 })}<span class="sr-only">When</span></dt><dd class="num">${fmt.date(x.at)} · ${fmt.time(x.at)} – ${fmt.time(x.endsAt)}</dd></div>
+              <div><dt>${icon("pin", { size: 18 })}<span class="sr-only">Where</span></dt><dd>${branchName(x)}${x.cafe?.address ? html`<span class="t-faint"> · ${x.cafe.address}</span>` : ""}</dd></div>
+              <div><dt>${icon("users", { size: 18 })}<span class="sr-only">Seats</span></dt><dd class="num" data-g-seats>${seatsLine(x)}</dd></div>
+            </dl>
+
+            <section class="app-section" aria-labelledby="g-host-h">
+              <h2 class="eyebrow app-section__title" id="g-host-h">Your host</h2>
+              <div class="ghost">
+                ${ui.avatar(host, { size: 44 })}
+                <div><p class="row__title">${x.host.name}</p><p class="t-small t-muted">${x.host.bio}</p></div>
+              </div>
+            </section>
+
+            <section class="app-section" aria-labelledby="g-inc-h">
+              <h2 class="eyebrow app-section__title" id="g-inc-h">What’s included</h2>
+              <ul role="list" class="ginc">
+                <li>${icon("check", { size: 18 })}<span>One coffee included, made by ${x.brand.name}</span></li>
+                <li>${icon("check", { size: 18 })}<span>A seat for ${Math.round((x.durationMin || 90) / 15) * 15} minutes, everything you need on the table</span></li>
+                <li>${icon("check", { size: 18 })}<span>Your member offer on anything else: ${offer.short}</span></li>
+              </ul>
+            </section>
+            <p class="t-micro t-faint">Demo listing: the date, host and seats are sample data.</p>
+          </div>
+          <div class="sticky-action"><div class="stack" style="--stack-gap:var(--space-2)" data-g-action>${actionHtml()}</div></div>
+        </div>`.s,
+      mount() { return () => {}; },
+      on: { ledger: paint, tick: paint, snapshot: paint },
+    };
+  };
+
+  /* -------------------------------------------------------------------
+     #/app/gatherings/:id/book  (simulated payment)
+     ------------------------------------------------------------------- */
+  REG.gatheringPay = (ctx, id) => {
+    const { view } = ctx;
+    const g = S.brandGathering(id);
+    const kit = LCC.appOrder?.payKit;
+    if (!g || !kit) return { redirect: "#/app/gatherings" };
+    if (g.mine) return { redirect: `#/app/tickets/${g.mine.id}` };
+    if (!g.canBook) return { redirect: `#/app/gatherings/${id}` };
+    const pay = kit.state();
+    const pb = kit.block("gpay");
+    let alive = true;
+    pay.phase = "form";
+
+    function bodyHtml() {
+      if (pay.phase === "processing") return kit.processingHtml();
+      if (pay.phase === "failed") {
+        return html`<div class="pay-state" role="alert">
+          <span class="pay-state__mark" aria-hidden="true">${icon("info", { size: 28 })}</span>
+          <h2 class="t-h2">Seat not booked.</h2>
+          <p class="t-body t-muted">${/Nothing was taken/.test(pay.error) ? pay.error : `${pay.error || "The payment didn’t go through."} Nothing was taken.`}</p>
+          <div class="pay-state__actions"><button type="button" class="btn btn--primary btn--block" data-try-again>Try again</button></div>
+        </div>`;
+      }
+      return html`<form class="pay-form" data-gpay-form novalidate>
+        ${pb.html()}
+        <button type="submit" class="btn btn--primary btn--block num">Pay ${fmt.rs(g.price)} and book</button>
+      </form>`;
+    }
+    function paint() {
+      $("[data-gpay-body]", view).innerHTML = bodyHtml().s;
+      const back = $("[data-gpay-back]", view);
+      if (back) back.disabled = pay.phase === "processing";
+      if (pay.phase !== "form") $("[data-gpay-body]", view).querySelector("button, [role]")?.focus?.({ preventScroll: true });
+    }
+    const onInput = (e) => pb.onInput(e, view);
+    const onFocusOut = (e) => pb.onFocusOut(e, view);
+    const onChange = (e) => pb.onChange(e, view);
+    function onSubmit(e) {
+      if (!e.target.matches("[data-gpay-form]")) return;
+      e.preventDefault();
+      if (!pb.validate(view)) return;
+      pay.phase = "processing";
+      paint();
+      A.bookGathering(id, { method: pay.method, account: pb.account() }).then((res) => {
+        if (!res.ok) { pay.phase = "failed"; pay.error = res.message; if (alive) paint(); return; }
+        pay.phase = "form";
+        if (alive) ctx.go(`#/app/tickets/${res.ticket.id}`, { replace: true });
+        ctx.toast(`Seat booked. ${g.title}, ${dayLabel(g.at).toLowerCase() === "today" ? "today" : fmt.longDate(g.at)} at ${fmt.time(g.at)}.`, { iconName: "calendar", duration: 4200 });
+      });
+    }
+    function onClick(e) {
+      if (e.target.closest("[data-try-again]")) { pay.phase = "form"; paint(); $("[data-pf-fields] input", view)?.focus(); }
+    }
+    return {
+      html: html`
+        <div class="flow">
+          <div class="screen-bar">
+            <button type="button" class="icon-btn" data-back="#/app/gatherings/${id}" data-gpay-back aria-label="Back">${icon("arrowLeft")}</button>
+          </div>
+          <div class="app-screen flow__body">
+            <h1 class="t-title">Payment</h1>
+            <div class="card pay-summary">
+              <div class="pay-summary__row">
+                <span class="t-h3">${g.title}</span>
+                <span class="t-h3 num">${fmt.rs(g.price)}</span>
+              </div>
+              <p class="t-small t-muted num">${branchName(g)} · ${when(g)}</p>
+              <p class="t-micro t-faint">One seat, one coffee included. Your plan and cups stay as they are.</p>
+            </div>
+            <div data-gpay-body></div>
+          </div>
+        </div>`.s,
+      mount() {
+        paint();
+        view.addEventListener("input", onInput);
+        view.addEventListener("focusout", onFocusOut);
+        view.addEventListener("change", onChange);
+        view.addEventListener("submit", onSubmit);
+        view.addEventListener("click", onClick);
+        return () => {
+          alive = false;
+          view.removeEventListener("input", onInput);
+          view.removeEventListener("focusout", onFocusOut);
+          view.removeEventListener("change", onChange);
+          view.removeEventListener("submit", onSubmit);
+          view.removeEventListener("click", onClick);
+        };
+      },
+    };
+  };
+
+  /* -------------------------------------------------------------------
+     #/app/tickets/:id  (a booked seat)
+     ------------------------------------------------------------------- */
+  REG.ticket = (ctx, ticketId) => {
+    const { view } = ctx;
+    const x0 = S.ticket(ticketId);
+    if (!x0 || x0.ticket.memberId !== ctx.member().id) return { redirect: "#/app/gatherings" };
+    function statusHtml() {
+      const x = S.ticket(ticketId);
+      return x.checkIn
+        ? html`<p class="t-body"><strong>Checked in at ${fmt.time(x.checkIn.at)}.</strong></p><p class="t-small t-muted">Your coffee is included. Enjoy the evening.</p>`
+        : html`<p class="t-body">Show this at the counter when you arrive.</p><p class="t-small t-muted">Or give your name; the barista has the guest list. Your coffee is included.</p>`;
+    }
+    const paint = () => { const n = $("[data-t-status]", view); if (n) n.innerHTML = statusHtml().s; };
+    const { ticket: t, gathering: g } = x0;
+    const m = ctx.member();
+    return {
+      html: html`
+        <div class="cafe-detail">
+          <div class="screen-bar">
+            <button type="button" class="icon-btn" data-back="#/app/gatherings" aria-label="Back">${icon("arrowLeft")}</button>
+          </div>
+          <div class="app-screen gticket">
+            <p class="eyebrow">My tickets</p>
+            <h1 class="t-title" tabindex="-1">Your ticket</h1>
+            <div class="card gticket__card">
+              <div class="qr gticket__qr" role="img" aria-label="QR code for ticket ${S.ticketRef(t)}">${raw(ui.qrSvg(S.ticketPayload(t), { fallback: `Ticket ${S.ticketRef(t)}` }))}</div>
+              <p class="gticket__title">${g.title}</p>
+              <p class="t-small t-muted num">${fmt.date(g.at)} · ${fmt.time(g.at)}</p>
+              <p class="t-small t-muted">${branchName(g)}</p>
+              <p class="t-small num">${S.fullName(m)} · ${fmt.lcc(m.memberNo)} · Ticket ${S.ticketRef(t)}</p>
+            </div>
+            <div class="stack" style="--stack-gap:var(--space-1)" data-t-status>${statusHtml()}</div>
+            <a class="btn btn--quiet" href="#/app/gatherings/${g.id}">About this gathering</a>
+          </div>
+        </div>`.s,
+      mount() { return () => {}; },
+      on: { ledger: paint, snapshot: paint },
     };
   };
 })();
@@ -18844,12 +19655,12 @@ export function createContactShadow(THREE, groundY) {
       : fmt.shortDate(last.at);
     return { text: `Last met ${day}, ${S.pickupPlace(last.cafeId)}` };
   }
-  function circleCardHtml(c) {
+  function circleCardHtml(c, { compact = false } = {}) {
     const area = S.circleArea(c);
     const n = count(c);
     const line = circleLine(c);
     const mine = line.round?.answers?.[meId()];
-    const act = !line.round ? ""
+    const act = !line.round || compact ? ""
       : !mine ? html`<button type="button" class="btn btn--quiet circle-card__go" data-round-answer="${line.round.id}" data-going="1">I’ll be there</button>`
       : mine.going ? html`<p class="t-small circle-card__going">You’re going</p>` : "";
     return html`<li class="card circle-card">
@@ -18892,7 +19703,7 @@ export function createContactShadow(THREE, groundY) {
       offs.forEach((off) => off());
     };
   }
-  LCC.appCircles = { sectionHtml, bindSection, ringHtml };
+  LCC.appCircles = { sectionHtml, bindSection, ringHtml, cardHtml: circleCardHtml };
 
   /* -------------------------------------------------------------------
      #/app/circles  (the tab)
@@ -18970,9 +19781,22 @@ export function createContactShadow(THREE, groundY) {
           </div>
         </div>`;
     }
+    const G = () => LCC.appGatherings;
+    const gatheringsHtml = () => (G() ? G().listHtml(S.brandGatherings()) : "");
+    const ticketsHtml = () => (G() ? G().ticketsHtml() : "");
     function bodyHtml() {
       const has = circles().length > 0;
+      const tk = ticketsHtml();
       return html`
+        <section class="app-section" aria-labelledby="gt-h" data-gtickets-sec ${tk && tk.s ? "" : raw("hidden")}>
+          <h2 class="eyebrow app-section__title" id="gt-h">My tickets</h2>
+          <div data-gtickets>${tk}</div>
+        </section>
+        <section class="app-section" aria-labelledby="gu-h">
+          <h2 class="eyebrow app-section__title" id="gu-h">Coming up at partner cafés</h2>
+          <div data-gatherings>${gatheringsHtml()}</div>
+          <p class="t-micro t-faint">Demo listings. Every ticket includes one coffee.</p>
+        </section>
         <section class="app-section" aria-labelledby="cl-h">
           <h2 class="eyebrow app-section__title" id="cl-h">Your circles</h2>
           <div class="stack" style="--stack-gap:var(--space-4)" data-circles-list>${sectionHtml()}</div>
@@ -19019,6 +19843,14 @@ export function createContactShadow(THREE, groundY) {
       set("[data-circles-list]", sectionHtml());
       set("[data-club-events]", clubHtml());
       set("[data-cr]", recentHtml());
+      paintGatherings();
+    }
+    function paintGatherings() {
+      set("[data-gatherings]", gatheringsHtml());
+      const tk = ticketsHtml();
+      set("[data-gtickets]", tk || html``);
+      const sec = $("[data-gtickets-sec]", view);
+      if (sec) sec.hidden = !(tk && tk.s);
     }
 
     function toggleRecent(btn) {
@@ -19056,7 +19888,7 @@ export function createContactShadow(THREE, groundY) {
     let unbind = null;
     return {
       html: html`<div class="app-screen circles-tab">
-          <h1 class="t-title">Circles</h1>
+          <h1 class="t-title">Gatherings</h1>
           <div data-cbody>${bodyHtml()}</div>
         </div>`.s,
       mount() {
@@ -19081,7 +19913,7 @@ export function createContactShadow(THREE, groundY) {
         group: paint,
         rsvp: paint,
         snapshot: paint,
-        tick: () => set("[data-club-events]", clubHtml()), // RSVP windows open with the clock
+        tick: () => { set("[data-club-events]", clubHtml()); paintGatherings(); }, // RSVP windows open with the clock
       },
     };
   };

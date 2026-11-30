@@ -44,6 +44,7 @@
   const TYPE_LABEL = {
     purchase: "Purchase", redeem: "Redeem", hold: "Hold (pickup)", release: "Release", cancel: "Cancel", undo: "Undo",
     adjust: "Adjust", reward: "Complimentary", gift: "Gift", expire: "Expire", beans: "Beans",
+    "pass-sale": "Pass sale", ticket: "Gathering ticket", "event-cup": "Gathering coffee",
   };
   const PAGE = 100;
   const ADMIN = { id: "lcc-admin", name: "The Round Admin" };

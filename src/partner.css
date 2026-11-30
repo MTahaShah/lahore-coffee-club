@@ -125,3 +125,7 @@
 .pd-step__count { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; margin: 0; }
 .pd-progress { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .pd-progress__fill { display: block; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--accent); border-radius: inherit; } /* accent: the one highlight */
+
+/* Gatherings and the member offer (Community-first pass) */
+.pd-gather { margin-bottom: var(--space-2); }
+.pd-offer { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }

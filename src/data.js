@@ -260,6 +260,14 @@
       plans: [],
       chain: true,    // a chain in the member app (brand page, branch picker) without selling its own plans
       featured: true, // pitch branch: first in the Cafés list, the Counter menu and the dashboard sign-in
+      /* Member offer: each café sets its own (Community-first pass). The
+         counter and the member app read it from here (select.memberOffer),
+         never a fixed 20%. percent; appliesTo "all" or a list of drink ids;
+         hours "all day" or { from: "16:00", to: "19:00" }. A brand without
+         one gets PLAN_CONFIG.pass.discount, all drinks, all day.
+         // BACKEND: a member_offers row per brand, editable by the owner and admin */
+      memberOffer: { percent: 20, appliesTo: "all", hours: "all day" },
+      // gatherings: set below, once the dates are worked out (DEMO DATA)
       menu: [
         { id: "ex-espresso",       section: "Espresso",   name: "Espresso",              hot: 380,  iced: null },
         { id: "ex-espresso-honey", section: "Espresso",   name: "Espresso with Honey",   hot: 480,  iced: null },
@@ -295,6 +303,47 @@
   const EX = brands.find((b) => b.id === "extraction");
   // Each menu item's band by its higher price, hot or iced (as select.itemBand reads it) (PLAN_CONFIG.bandLimits; null above Rs 1,500)
   EX.menu.forEach((d) => { d.band = bandOf(Math.max(d.hot || 0, d.iced || 0))?.id || null; });
+
+  /* DEMO DATA: Extraction's gatherings (Community-first pass). Ticketed
+     workshops, cuppings and Circles in the branches' quiet hours. Every
+     ticket includes one coffee, which The Round pays the café for at the
+     latte's menu price (coffeeValue) when the member checks in at the
+     counter (an event-cup ledger entry). seatsTaken is how many ticket
+     entries the seed writes; seats left are counted from the ledger.
+     "Latte art basics" is always today at 5 pm, so the counter's Today's
+     gathering view has something to check in; the rest fall on the next
+     Tuesday, Wednesday and Thursday. "Pour-over evening" happened earlier
+     this month (its check-ins seed the dashboard's figures).
+     // BACKEND: gatherings and tickets tables; admin edits these rows   */
+  const nextDow = (dow, h, m = 0) => { const d = new Date(now); d.setHours(0, 0, 0, 0); do d.setDate(d.getDate() + 1); while (d.getDay() !== dow); d.setHours(h, m, 0, 0); return d.getTime(); };
+  const atToday = (h, m = 0) => { const d = new Date(now); d.setHours(h, m, 0, 0); return d.getTime(); };
+  const monthFirst = (() => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(1); return d.getTime(); })();
+  // Earlier this month (5 days ago at 5 pm; on the first days of a month, the 1st)
+  const pastEventAt = Math.max(startOfDay(now - 5 * DAY), monthFirst) + 17 * 60 * MIN < now - 3 * 60 * MIN
+    ? Math.max(startOfDay(now - 5 * DAY), monthFirst) + 17 * 60 * MIN : startOfDay(now - 5 * DAY) + 17 * 60 * MIN;
+  const EX_LATTE = EX.menu.find((d) => d.id === "ex-latte").hot;
+  EX.gatherings = [
+    { id: "ex-latte-art", brandId: EX.id, type: "workshop", title: "Latte art basics", cafeId: "ex-gulberg", at: atToday(17), durationMin: 90,
+      host: { name: "Owais", bio: "Head barista at Extraction Gulberg. Pours a decent tulip on a busy Saturday." },
+      seats: 16, seatsTaken: 11, price: 2500, coffeeValue: EX_LATTE,
+      line: "Steam milk, pour a heart, then a tulip. Small group, one jug each, and your coffee of choice after.", demo: true },
+    { id: "ex-cupping", brandId: EX.id, type: "cupping", title: "Cupping: what our roastery is drinking", cafeId: "ex-gulberg", at: nextDow(2, 17), durationMin: 75,
+      host: { name: "Extraction roastery team", bio: "The people who roast Extraction’s beans, with this month’s lots on the table." },
+      seats: 20, seatsTaken: 12, price: 1800, coffeeValue: EX_LATTE,
+      line: "Five coffees side by side, slurped from spoons. No experience needed; you’ll learn to taste what’s in the cup.", demo: true },
+    { id: "ex-sketch", brandId: EX.id, type: "workshop", title: "Sketch & sip", cafeId: "ex-dha6", at: nextDow(3, 16, 30), durationMin: 120,
+      host: { name: "Hania", bio: "Illustrator who draws Lahore’s cafés in ink and watercolour." },
+      seats: 24, seatsTaken: 9, price: 2000, coffeeValue: EX_LATTE,
+      line: "Draw the room you’re sitting in. Paper, pens and a small paint set provided; bring nothing but yourself.", demo: true },
+    { id: "ex-book-circle", brandId: EX.id, type: "circle", title: "Book Circle", cafeId: "ex-legends", at: nextDow(4, 18), durationMin: 90,
+      host: { name: "Mahnoor", bio: "Runs a reading group that meets in a different café each month." },
+      seats: 30, seatsTaken: 14, price: 1500, coffeeValue: EX_LATTE,
+      line: "This month: short stories. Read one or read none; the conversation is the point.", demo: true },
+    { id: "ex-pourover", brandId: EX.id, type: "workshop", title: "Pour-over evening", cafeId: "ex-gulberg", at: pastEventAt, durationMin: 90,
+      host: { name: "Owais", bio: "Head barista at Extraction Gulberg." },
+      seats: 20, seatsTaken: 18, price: 1800, coffeeValue: EX_LATTE,
+      line: "Three brewers, one coffee, and a long argument about which was best.", demo: true },
+  ];
   // Branches read the brand menu as their drinks (one cup each; any top-up is separate)
   const brandDrinks = (b) => b.menu.map((d) => ({ id: d.id, name: d.name, price: d.hot ?? d.iced, credits: 1 }));
   // Double Shot staff per branch: the counter team (cashier PINs: branch number, then 101 / 202),
@@ -1185,6 +1234,64 @@
         const common = { id: eid, memberId: id, cafeId: c.id, brandId: c.brandId, drinkId: d.id, temp, at, cycle: `${m.cycle}_prev`, firstVisit: true, ...served(c.id, eid) };
         if (m.plan.type === "pass") ledger.push({ ...common, type: "pass-sale", cups: 0, listPrice: price, memberPrice: Math.round(price * (1 - PLAN_CONFIG.pass.discount)), discount: PLAN_CONFIG.pass.discount });
         else ledger.push({ ...common, type: "redeem", cups: -1, credits: 1, price, topUp: Math.max(0, price - band("classic").maxPrice), band: "classic" });
+      });
+    });
+  })();
+
+  /* DEMO DATA: tickets for Extraction's gatherings (Community-first pass).
+     Background members hold the seeded seats (a ticket ledger entry each,
+     cups 0). The past Pour-over evening has every ticket checked in (an
+     event-cup entry, paid to the café at coffeeValue); 11 of its guests had
+     never had a coffee at Extraction, and a few of those (up to 4, Pass
+     members) have been back for a member coffee since. A separate PRNG keeps the rest of the seed unchanged. */
+  (function gatheringTickets() {
+    const rg = mulberry32(today.getFullYear() * 10 + today.getMonth() + 77);
+    const exIds = new Set(cafes.filter((c) => c.brandId === EX.id).map((c) => c.id));
+    const coffee = (e) => (e.type === "redeem" || e.type === "pass-sale") && !e.undone;
+    const exVisitors = new Set(ledger.filter((e) => coffee(e) && exIds.has(e.cafeId)).map((e) => e.memberId));
+    const pool = members.filter((m) => m.background && m.plan && !m.id.startsWith("m_c_"));
+    const fresh = pool.filter((m) => !exVisitors.has(m.id));
+    const known = pool.filter((m) => exVisitors.has(m.id));
+    const used = new Set();
+    const take = (list, n) => {
+      const out = [];
+      for (let guard = 0; out.length < n && guard < 5000; guard++) {
+        const m = list[Math.floor(rg() * list.length)];
+        if (m && !used.has(m.id)) { used.add(m.id); out.push(m); }
+      }
+      return out;
+    };
+    let t = 0;
+    const ticket = (g, m, at) => {
+      const id = `tk_seed_${t++}`;
+      ledger.push({ id, type: "ticket", memberId: m.id, cafeId: g.cafeId, branchId: g.cafeId, brandId: g.brandId, gatheringId: g.id, cups: 0,
+        price: g.price, payment: { method: ["JazzCash", "Easypaisa", "Card"][t % 3], last4: String(1000 + Math.floor(rg() * 8999)) }, at, cycle: m.cycle });
+      return id;
+    };
+    EX.gatherings.forEach((g) => {
+      used.clear();
+      const past = g.at < now;
+      // The past evening: 11 new faces, the rest regulars. Upcoming ones: a mix.
+      let backs = 0;
+      const guests = past ? [...take(fresh, 11), ...take(known, g.seatsTaken - 11)] : [...take(fresh, Math.ceil(g.seatsTaken / 2)), ...take(known, Math.floor(g.seatsTaken / 2))];
+      guests.forEach((m, i) => {
+        const bookedAt = Math.min(now - 30 * MIN, g.at - (2 + Math.floor(rg() * 9)) * DAY + i * 37 * MIN);
+        const tid = ticket(g, m, bookedAt);
+        if (!past) return;
+        const at = g.at - 10 * MIN + i * 2 * MIN;
+        ledger.push({ id: `ec_${tid}`, type: "event-cup", memberId: m.id, cafeId: g.cafeId, branchId: g.cafeId, brandId: g.brandId, gatheringId: g.id, ticketId: tid,
+          cups: 0, value: g.coffeeValue, staffId: cafeById[g.cafeId].staff[i % 2].id, at, cycle: m.cycle });
+        // Four of the new faces came back for a member coffee since (Pass members, one a day)
+        if (i < 11 && m.plan.type === "pass" && backs < 4) {
+          const back = Math.min(now - 60 * MIN, g.at + (1 + (i % 3)) * DAY + 3 * 60 * MIN);
+          const day = startOfDay(back);
+          if (ledger.some((e) => e.memberId === m.id && e.type === "pass-sale" && startOfDay(e.at) === day)) return;
+          const d = EX.menu.find((x) => x.id === "ex-latte");
+          const eid = `sp_ev_${i}`;
+          backs += 1;
+          ledger.push({ id: eid, type: "pass-sale", memberId: m.id, cafeId: g.cafeId, brandId: g.brandId, cups: 0, drinkId: d.id, temp: "hot", listPrice: d.hot,
+            memberPrice: Math.round(d.hot * (1 - EX.memberOffer.percent / 100)), discount: EX.memberOffer.percent / 100, at: back, cycle: m.cycle, ...served(g.cafeId, eid) });
+        }
       });
     });
   })();

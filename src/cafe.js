@@ -50,6 +50,7 @@
   const TABS = [
     { id: "counter", label: "Counter" },
     { id: "orders", label: "Orders" },
+    { id: "gathering", label: "Gathering" }, // Community-first pass: today's gathering here, Check in
     { id: "today", label: "Today" },
     { id: "members", label: "Members" },
   ];
@@ -179,6 +180,7 @@
         if (tab === "counter") { panel.innerHTML = counterHtml().s; paintPanel(); paintRecent(); paintField(); return; }
         if (tab === "orders") { panel.innerHTML = `<div class="enter">${ordersHtml().s}</div>`; return; }
         if (tab === "today") { panel.innerHTML = `<div class="enter">${todayHtml().s}</div>`; return; }
+        if (tab === "gathering") { panel.innerHTML = `<div class="enter">${gatheringHtml().s}</div>`; return; }
         panel.innerHTML = `<div class="enter">${LCC.partnerMembers ? LCC.partnerMembers.html(brand().id, membersFilter).s : ""}</div>`;
       }
       let membersFilter = { branchId: null, planType: "all", thisMonth: false, limit: 30 };
@@ -406,8 +408,8 @@
         if (!item) return null;
         const p = S.drinkPrice(b.id, item, drink.temp);
         const extras = S.drinkChoices(b.id, p.temp, null, choices.extras).extrasPaid || 0;
-        const member = S.memberPrice(p.price);
-        return { list: p.price, member, extras, charge: member + extras };
+        const member = S.memberPrice(p.price, branch().id, item.id);
+        return { list: p.price, member, extras, charge: member + extras, covered: member < p.price };
       }
       const pricesText = (q) => `List ${fmt.rs(q.list)} · Member price ${fmt.rs(q.member)}`;
       const chargeHtml = (q) => html`Charge <strong>${fmt.rs(q.charge)}</strong>${q.extras ? html` <span class="t-small t-muted">(${fmt.rs(q.member)} + extras ${fmt.rs(q.extras)})</span>` : ""}`;
@@ -428,7 +430,7 @@
         const item = drink ? S.menuItem(b.id, drink.drinkId) : null;
         const q = passQuote();
         return html`
-          <p class="ct-pass num">${P.name} · ${Math.round(P.discount * 100)}% off · ${P.dailyLimit} a day, any café</p>
+          <p class="ct-pass num">${P.name} · ${b.name}’s member offer: ${S.memberOffer(b.id).text} · ${P.dailyLimit} a day, any café</p>
           ${used
             ? html`<div class="ct-refuse" role="status">${icon("info", { size: 22 })}<div><p class="ct-refuse__title num">${ps.title}</p><p class="t-small t-muted">${ps.line}</p></div></div>`
             : item ? html`
@@ -441,7 +443,8 @@
               </div>
               <div class="ct-mods" data-mods>${modsHtml()}</div>
               <p class="ct-charge num" data-charge aria-live="polite">${chargeHtml(q)}</p>
-              <button type="button" class="btn btn--primary btn--block ct-redeem" data-apply-pass aria-describedby="ct-who">${ps.state === "second" ? "Apply member price · second cup" : "Apply member price"}</button>
+              ${q.covered ? "" : html`<p class="t-small t-muted">Not in today’s member offer. Ring this one up at the menu price.</p>`}
+              <button type="button" class="btn btn--primary btn--block ct-redeem" data-apply-pass aria-describedby="ct-who" ${q.covered ? "" : raw("disabled")}>${ps.state === "second" ? "Apply member price · second cup" : "Apply member price"}</button>
               <div class="ct-picker" id="ct-picker" ${pickerOpen ? "" : raw("hidden")}>${pickerHtml()}</div>` : ""}`;
       }
       function applyPassNow() {
@@ -559,7 +562,7 @@
             ${rows.length ? rows.map((d) => pass
               ? html`<button type="button" role="radio" class="ct-menu__row" data-drink="${d.id}" aria-checked="${drink && d.id === drink.drinkId}">
                 <span class="ct-menu__name">${d.name}${usualRow && d === usualRow ? html` <span class="badge">Usual</span>` : ""}</span>
-                <span class="ct-menu__price num"><span class="t-faint">${fmt.rs(d.price)}</span> · ${fmt.rs(S.memberPrice(d.price))}</span>
+                <span class="ct-menu__price num"><span class="t-faint">${fmt.rs(d.price)}</span> · ${fmt.rs(S.memberPrice(d.price, branch().id, d.id))}</span>
               </button>`
               : d.item.inPlan === false
               ? html`<button type="button" role="radio" class="ct-menu__row is-off" aria-checked="false" aria-disabled="true" disabled>
@@ -915,6 +918,39 @@
           </section>
         </div>`;
       }
+      /* Today's gathering (Community-first pass): the guest list for any
+         gathering at this branch today, and Check in. Checking in writes the
+         included coffee (an event-cup entry): The Round pays the café for
+         it. No money here, as everywhere at the counter. */
+      function gatheringHtml() {
+        const gs = S.gatheringsToday(branch().id);
+        if (!gs.length) {
+          const next = S.brandGatherings({ branchId: branch().id })[0];
+          return html`<div class="cv-section">
+            <div class="cv-section__head"><h2 class="ct-title">Today’s gathering</h2></div>
+            <p class="t-body t-muted">No gathering at ${heading()} today.${next ? ` Next: ${next.title}, ${fmt.date(next.at)} at ${fmt.time(next.at)} (${next.taken} booked).` : ""}</p>
+          </div>`;
+        }
+        return html`<div class="cv-section">${gs.map((g) => {
+          const inCount = g.guests.filter((x) => x.checkIn).length;
+          return html`<section aria-labelledby="gt-${g.id}">
+            <div class="cv-section__head">
+              <h2 class="ct-title" id="gt-${g.id}">Today’s gathering: ${g.title}</h2>
+              <p class="t-small t-muted num">${fmt.time(g.at)} – ${fmt.time(g.endsAt)} · hosted by ${g.host.name} · ${inCount} of ${g.guests.length} checked in</p>
+            </div>
+            <p class="t-small">Each guest’s ticket includes one coffee. Check them in, then make it; nothing to charge.</p>
+            <ol class="cv-list" role="list">
+              ${g.guests.length ? g.guests.map((x) => html`<li class="cv-row">
+                <span class="cv-row__main">${S.fullName(x.member)} <span class="t-faint num">· ${fmt.lcc(x.member.memberNo)} · Ticket ${S.ticketRef(x.ticket)}</span></span>
+                ${x.checkIn
+                  ? html`<span class="t-small num ct-checked">${icon("check", { size: 16 })} Checked in ${fmt.time(x.checkIn.at)} · coffee included</span>`
+                  : html`<button type="button" class="btn btn--primary btn--compact" data-checkin="${x.ticket.id}" aria-label="Check in ${S.fullName(x.member)}">Check in</button>`}
+              </li>`) : html`<li class="cv-row"><span class="cv-row__main t-muted">No one has booked yet.</span></li>`}
+            </ol>
+          </section>`;
+        })}</div>`;
+      }
+      function paintGathering() { if (tab === "gathering") { const p = $("[data-tabpanel]", el); if (p) p.innerHTML = `<div>${gatheringHtml().s}</div>`; } }
       function paintToday() { if (tab === "today") { const p = $("[data-tabpanel]", el); if (p) p.innerHTML = `<div>${todayHtml().s}</div>`; } }
 
       function paintOrders({ freshId = null, focusId = null } = {}) {
@@ -1132,6 +1168,15 @@
         if (t.closest("[data-lock]")) { A.lockManager(); ui.closeSheet($("#ct-mgr-sheet", el)); if (tab === "members") { tab = "counter"; renderAll(); } return ui.toast("Manager tools locked."); }
         if (t.closest("[data-forget]")) { ui.closeSheet($("#ct-mgr-sheet", el)); store.getState().counter = { branchId: null, staffId: null, managerUntil: 0 }; history.replaceState(null, "", LCC.sync ? LCC.sync.withRoom("#/cafe") : "#/cafe"); return renderAll(); }
         if (LCC.partnerMembers && tab === "members" && LCC.partnerMembers.click(t, membersFilter, () => paintTab())) return;
+        const ci = t.closest("[data-checkin]");
+        if (ci) {
+          const res = A.checkInTicket(ci.dataset.checkin, { staffId: C().staffId });
+          if (!res.ok) return ui.toast(res.message || "That didn’t go through.", { iconName: "info" });
+          paintGathering();
+          const m = S.member(res.entry.memberId);
+          ui.toast(`${m ? m.firstName : "Guest"} is checked in. Their coffee is included.`, { iconName: "check" });
+          return $("[data-checkin]", el)?.focus();
+        }
       };
 
       const onInput = (e) => {
@@ -1240,7 +1285,9 @@
           paintHead();
           if (tab === "orders") ui.refreshRelativeTimes?.(el);
         }),
-        store.on("snapshot", () => { if (view === "find") renderAll(); }),
+        store.on("snapshot", () => { if (view === "find") renderAll(); paintGathering(); }),
+        // Tickets booked in the app and check-ins (this or another device)
+        store.on("ledger", ({ entries }) => { if (branch() && entries.some((e) => (e.type === "ticket" || e.type === "event-cup") && here(e.cafeId))) paintGathering(); }),
       ];
 
       /* Keep the counter awake during service when installed as the café app.

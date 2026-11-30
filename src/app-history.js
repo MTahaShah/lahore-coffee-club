@@ -72,6 +72,8 @@
         case "gift": out.push({ ...base, what: `Gift to ${e.toName || "a friend"}`, note: e.giftCode ? `Code ${e.giftCode}` : "" }); break;
         case "expire": out.push({ ...base, what: "Unused cups ended" }); break;
         case "adjust": out.push({ ...base, what: e.cups > 0 ? "Added by The Round" : "Taken off by The Round", cafe: "The Round", note: e.reason }); break;
+        case "ticket": { const g = S.brandGathering(e.gatheringId); out.push({ ...base, paid: e.price || 0, plain: true, what: `Gathering ticket, ${fmt.rs(e.price || 0)}`, drink: g ? g.title : "Gathering", note: "One coffee included" }); break; }
+        case "event-cup": { const g = S.brandGathering(e.gatheringId); out.push({ ...base, what: "Included coffee, checked in", drink: g ? g.title : "Gathering" }); break; }
         case "beans": out.push({ ...base, what: "Beans used", cafe: "The Round", note: e.title || "" }); break;
         default: break;
       }

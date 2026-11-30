@@ -90,6 +90,7 @@ JS_FILES=(
   passport3d.js
   app-club.js
   app-history.js
+  app-gatherings.js
   app-circles.js
   app-welcome.js
 )

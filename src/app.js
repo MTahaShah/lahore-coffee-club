@@ -41,13 +41,13 @@
     { id: "home",    label: "Home",    icon: "home" },
     { id: "cafes",   label: "Cafés",   icon: "store" },
     { id: "pass",    label: "Pass",    icon: "qr" },
-    { id: "circles", label: "Circles", icon: "circles" },
+    { id: "circles", label: "Gatherings", icon: "circles" }, // Community-first pass: gatherings lead, Circles follow (#/app/gatherings)
     { id: "club",    label: "Club",    icon: "award" },
   ];
   /** The Circles tab's icon: a small brick ring (ui.brickRing), thin outlines, at 24px. */
   const tabRing = () => ui.brickRing({ total: 6, filled: 6, size: 24, radius: 8, length: 5, twist: 14, cls: "tab__ring" });
   const tabFromPath = (path) => (TABS.some((t) => t.id === path[0]) ? path[0] : "home");
-  const hrefFor = (id) => (id === "home" ? "#/app" : `#/app/${id}`);
+  const hrefFor = (id) => (id === "home" ? "#/app" : id === "circles" ? "#/app/gatherings" : `#/app/${id}`);
 
   /* -------------------------------------------------------------------
      Map geometry. data.js stores café/area positions on a 1000 x 800
@@ -156,6 +156,11 @@
         if (a === "cafes" && REG.cafes) return { key: "cafes", tab: "cafes", make: () => REG.cafes(ctx) };
         // The busy map now sits in the Cafés tab (Map selected)
         if (a === "map") return { key: "map", tab: "cafes", make: () => { REG.cafesView?.("map"); active.on?.cafesView?.("map"); return { redirect: "#/app/cafes" }; } };
+        // Gatherings (Community-first pass): the tab is the Circles tab, with gatherings first
+        if (a === "gatherings" && b && path[2] === "book" && REG.gatheringPay) return { key: `gatherings/${b}/book`, tab: "circles", flow: true, make: () => REG.gatheringPay(ctx, b) };
+        if (a === "gatherings" && b && REG.gathering) return { key: `gatherings/${b}`, tab: "circles", make: () => REG.gathering(ctx, b) };
+        if (a === "gatherings" && REG.circles) return { key: "circles", tab: "circles", make: () => REG.circles(ctx) };
+        if (a === "tickets" && b && REG.ticket) return { key: `tickets/${b}`, tab: "circles", make: () => REG.ticket(ctx, b) };
         if (a === "circles" && b && path[2] === "join" && REG.circleJoin) return { key: `circles/${b}/join`, tab: "circles", flow: true, make: () => REG.circleJoin(ctx, b) };
         if (a === "circles" && b && REG.circle) return { key: `circles/${b}`, tab: "circles", make: () => REG.circle(ctx, b) };
         if (a === "circles" && REG.circles) return { key: "circles", tab: "circles", make: () => REG.circles(ctx) };
@@ -319,9 +324,22 @@
               </div>
               <div class="home__pickups" data-home-pickups>${LCC.appOrder ? LCC.appOrder.cardsHtml() : ""}</div>
 
-              <div class="home__center">
-                ${ringHtml()}
-                <div class="home__lines" data-home-lines>${homeLinesHtml()}</div>
+              <section class="app-section home-up" aria-labelledby="hu-h">
+                <div class="home__bar">
+                  <h2 class="eyebrow" id="hu-h">Coming up</h2>
+                  <a class="btn btn--quiet home__all" href="#/app/gatherings">See all</a>
+                </div>
+                <div data-home-up>${comingUpHtml()}</div>
+              </section>
+              ${circleHtml()}
+
+              <section class="app-section home__center" aria-labelledby="ho-h">
+                <h2 class="eyebrow home__label" id="ho-h">${S.isPass() ? "Your member offer" : "Your cups"}</h2>
+                <div class="card home__member">
+                  ${S.isPass() ? html`<p class="t-body home__offer" data-home-offer>${offerLine()}</p>` : ""}
+                  ${ringHtml()}
+                  <div class="home__lines" data-home-lines>${homeLinesHtml()}</div>
+                </div>
                 <div class="home__actions">
                   <button type="button" class="btn btn--primary btn--block" data-start-order>Order for pickup</button>
                   <div class="home__more">
@@ -336,10 +354,13 @@
             return () => {};
           },
           on: {
+            brand: () => { const n = $("[data-home-offer]", view); if (n) n.innerHTML = offerLine().s; },
+            circle: () => { const n = $("[data-home-circle]", view); if (n) n.innerHTML = circleCards().s; },
             pickup: ({ order }) => { if (order.memberId === member().id) paintPickups(); },
             dismissPickup: paintPickups,
             // Redemptions, gifts and free cups, from this window or another device
             ledger: ({ entries }) => {
+              if (entries.some((e) => e.type === "ticket" || e.type === "event-cup")) { const n = $("[data-home-up]", view); if (n) n.innerHTML = comingUpHtml().s; }
               if (!entries.some((e) => e.memberId === member().id)) return;
               paintRing();
               paintHomeLines();
@@ -350,6 +371,29 @@
             },
           },
         };
+      }
+
+      /* Community-first Home: Coming up (the featured café's next gatherings),
+         your Circle, then the member offer and the ring, last.            */
+      const featuredBrand = () => Object.values(store.getState().brands).find((b) => b.featured && (b.gatherings || []).length) || null;
+      function comingUpHtml() {
+        const b = featuredBrand();
+        const list = S.brandGatherings(b ? { brandId: b.id } : {}).slice(0, 2);
+        return LCC.appGatherings ? LCC.appGatherings.listHtml(list) : "";
+      }
+      const circleCards = () => { const c = S.circlesOf()[0]; return c && LCC.appCircles ? html`<ul role="list" class="circle-list">${LCC.appCircles.cardHtml(c, { compact: true })}</ul>` : ""; };
+      function circleHtml() {
+        if (!S.circlesOf().length) return "";
+        return html`<section class="app-section" aria-labelledby="hc-h">
+          <h2 class="eyebrow app-section__title" id="hc-h">Your Circle</h2>
+          <div data-home-circle>${circleCards()}</div>
+        </section>`;
+      }
+      /** "Your member offer at Extraction Coffee: 20% off coffee" (the café sets it). */
+      function offerLine() {
+        const b = featuredBrand();
+        const o = S.memberOffer(b ? b.id : "drip");
+        return html`Your member offer at <strong>${b ? b.name : "partner cafés"}</strong>: ${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText}`}`;
       }
 
       /** Under the ring: "Double Shot · 11 cups left · any branch" on a brand plan. */
@@ -1204,7 +1248,7 @@
         active.on?.dismissPickup?.();
         active.on?.pickup?.();
       }
-      const offs = ["redeem", "undo", "profile", "ledger", "member", "plan", "builder", "cafe:status", "pass", "tick", "rsvp", "order", "pickup", "group", "snapshot", "circle", "round", "ack", "privacy"].map((type) => store.on(type, dispatch(type)));
+      const offs = ["redeem", "undo", "profile", "ledger", "member", "plan", "builder", "cafe:status", "pass", "tick", "rsvp", "order", "pickup", "group", "snapshot", "circle", "round", "ack", "privacy", "brand"].map((type) => store.on(type, dispatch(type)));
 
       // Pickup orders: the café's moves get a word (the profile page repaints through active.on)
       offs.push(store.on("pickup", ({ order, prev, quiet }) => {

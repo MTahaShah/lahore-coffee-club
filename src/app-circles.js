@@ -177,12 +177,12 @@
       : fmt.shortDate(last.at);
     return { text: `Last met ${day}, ${S.pickupPlace(last.cafeId)}` };
   }
-  function circleCardHtml(c) {
+  function circleCardHtml(c, { compact = false } = {}) {
     const area = S.circleArea(c);
     const n = count(c);
     const line = circleLine(c);
     const mine = line.round?.answers?.[meId()];
-    const act = !line.round ? ""
+    const act = !line.round || compact ? ""
       : !mine ? html`<button type="button" class="btn btn--quiet circle-card__go" data-round-answer="${line.round.id}" data-going="1">I’ll be there</button>`
       : mine.going ? html`<p class="t-small circle-card__going">You’re going</p>` : "";
     return html`<li class="card circle-card">
@@ -225,7 +225,7 @@
       offs.forEach((off) => off());
     };
   }
-  LCC.appCircles = { sectionHtml, bindSection, ringHtml };
+  LCC.appCircles = { sectionHtml, bindSection, ringHtml, cardHtml: circleCardHtml };
 
   /* -------------------------------------------------------------------
      #/app/circles  (the tab)
@@ -303,9 +303,22 @@
           </div>
         </div>`;
     }
+    const G = () => LCC.appGatherings;
+    const gatheringsHtml = () => (G() ? G().listHtml(S.brandGatherings()) : "");
+    const ticketsHtml = () => (G() ? G().ticketsHtml() : "");
     function bodyHtml() {
       const has = circles().length > 0;
+      const tk = ticketsHtml();
       return html`
+        <section class="app-section" aria-labelledby="gt-h" data-gtickets-sec ${tk && tk.s ? "" : raw("hidden")}>
+          <h2 class="eyebrow app-section__title" id="gt-h">My tickets</h2>
+          <div data-gtickets>${tk}</div>
+        </section>
+        <section class="app-section" aria-labelledby="gu-h">
+          <h2 class="eyebrow app-section__title" id="gu-h">Coming up at partner cafés</h2>
+          <div data-gatherings>${gatheringsHtml()}</div>
+          <p class="t-micro t-faint">Demo listings. Every ticket includes one coffee.</p>
+        </section>
         <section class="app-section" aria-labelledby="cl-h">
           <h2 class="eyebrow app-section__title" id="cl-h">Your circles</h2>
           <div class="stack" style="--stack-gap:var(--space-4)" data-circles-list>${sectionHtml()}</div>
@@ -352,6 +365,14 @@
       set("[data-circles-list]", sectionHtml());
       set("[data-club-events]", clubHtml());
       set("[data-cr]", recentHtml());
+      paintGatherings();
+    }
+    function paintGatherings() {
+      set("[data-gatherings]", gatheringsHtml());
+      const tk = ticketsHtml();
+      set("[data-gtickets]", tk || html``);
+      const sec = $("[data-gtickets-sec]", view);
+      if (sec) sec.hidden = !(tk && tk.s);
     }
 
     function toggleRecent(btn) {
@@ -389,7 +410,7 @@
     let unbind = null;
     return {
       html: html`<div class="app-screen circles-tab">
-          <h1 class="t-title">Circles</h1>
+          <h1 class="t-title">Gatherings</h1>
           <div data-cbody>${bodyHtml()}</div>
         </div>`.s,
       mount() {
@@ -414,7 +435,7 @@
         group: paint,
         rsvp: paint,
         snapshot: paint,
-        tick: () => set("[data-club-events]", clubHtml()), // RSVP windows open with the clock
+        tick: () => { set("[data-club-events]", clubHtml()); paintGatherings(); }, // RSVP windows open with the clock
       },
     };
   };

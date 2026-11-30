@@ -201,6 +201,7 @@ favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edi
 - `app-club.js` — Club tab (`#/app/club`, personal only: Beans at the top
   with their sheet, passport, member card, status, perks, badges, invite
   with statuses, Send a gift) and gifting (`#/app/gift`)
+- `app-gatherings.js` — café gatherings: detail, booking, tickets (`LCC.appGatherings`)
 - `app-circles.js` — the Circles tab (`#/app/circles`: Upcoming, today's
   rounds from all your Circles and gatherings with an RSVP, soonest first;
   Your Circles; Recent, activity from all your Circles), a Circle
@@ -265,6 +266,41 @@ The user's "Pass E" is Pass 9 here.
 
 **Rule: build one pass at a time, then stop and report. Do not start the
 next pass until asked.**
+
+## Community-first Extraction pass (demo/extraction branch only)
+
+- Gatherings: `brand.gatherings` in data.js (Extraction only; DEMO DATA):
+  id, type (workshop / cupping / circle), title, host { name, bio },
+  cafeId (branch), at, durationMin, seats, seatsTaken (seeded tickets),
+  price (Rs, one coffee included), coffeeValue (the latte's menu price),
+  line. "Latte art basics" is always today 5 pm (the counter demo); the
+  rest fall on the next Tue / Wed / Thu; "Pour-over evening" is past
+  (seeded check-ins). Selectors: `brandGathering`, `brandGatherings`,
+  `ticketsOf`, `ticket`, `gatheringsToday`, `gatheringStats`.
+- Tickets and check-ins are ledger entries (cups 0): `ticket` (price,
+  payment, gatheringId; `actions.bookGathering`, simulated payment) and
+  `event-cup` (`ec_<ticketId>`, value = what The Round pays the café;
+  `actions.checkInTicket`). They sync as ledger entries. Not in Money /
+  admin Payouts totals yet.
+- Member offer: `brand.memberOffer` { percent, appliesTo: "all" | [ids],
+  hours: "all day" | { from, to } } (Extraction 20%, all, all day; others
+  default to PLAN_CONFIG.pass.discount). `select.memberOffer`,
+  `offerDiscount`; `memberPrice(list, branchId, drinkId)` and
+  `recordPassSale` use it (refused when the offer doesn't cover the drink
+  or hour). Owner edits it on the dashboard (`actions.setMemberOffer`,
+  travels in the `brand` message).
+- Member app: the Circles tab is labelled Gatherings (`#/app/gatherings`;
+  `#/app/circles` still works): My tickets, gatherings, then Circles.
+  `#/app/gatherings/:id`, `/:id/book`, `#/app/tickets/:id` (QR
+  `LCC-TKT:<id>`) in `app-gatherings.js`. Home: Coming up, Your Circle,
+  then Your member offer with a 132px ring. Brand page lists upcoming
+  gatherings above the menu. Plan picker leads with gatherings; the offer
+  is "Also included".
+- Counter: a Gathering tab (guest list, Check in; no money). Dashboard
+  Live starts with Gatherings (stats, upcoming table), Your member offer
+  (editable by the owner) and Host a gathering here (`actions.requestGathering`,
+  demo, `state.hostRequests`).
+- The landing page stays removed (Round rebrand decision).
 
 ## Loading screen
 

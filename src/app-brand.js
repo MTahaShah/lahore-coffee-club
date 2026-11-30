@@ -45,7 +45,7 @@
 
     /** What this drink costs the member: the Pass's member price, or what a cup covers. */
     const coverLine = (p) => (S.isPass()
-      ? `${Math.round(S.planConfig().pass.discount * 100)}% off with ${S.passTier().name}${S.passToday().used ? " tomorrow; today it’s full price" : ", at the counter"}.`
+      ? `Member offer: ${S.memberOffer(b.id).short} with ${S.passTier().name}${S.passToday().used ? " tomorrow; today it’s full price" : ", at the counter"}.`
       : p.included ? "Included in your cup." : `Cup + ${fmt.rs(p.topUp)}. Your cups cover up to ${fmt.rs(cover)}; you pay the difference at the till.`);
 
     /* ---------------- Your cups ---------------- */
@@ -54,9 +54,9 @@
       const { opt, here } = cups();
       if (S.isPass()) {
         const t = S.passToday();
-        const pct = Math.round(S.planConfig().pass.discount * 100);
+        const offer = S.memberOffer(b.id);
         return html`<p class="brand-cups__line num">${t.used ? "Today’s member coffee is used" : t.limit > 1 ? `${t.left} of ${t.limit} member coffees left today` : "Today’s member coffee: available"}</p>
-          <p class="t-small t-muted">${S.planLabel(m)} · ${t.used ? "Back tomorrow; another one today is full price." : `${pct}% off any drink, at any of the ${S.branches(b.id).length} branches.`}</p>`;
+          <p class="t-small t-muted">${S.planLabel(m)} · ${t.used ? "Back tomorrow; another one today is full price." : `Your member offer here: ${offer.text}, at any of the ${S.branches(b.id).length} branches. ${b.name} sets it.`}</p>`;
       }
       if (!opt) {
         return html`<p class="brand-cups__line">${m.plan ? `No cups for ${b.name} on your plan.` : "No plan yet."}</p>
@@ -208,6 +208,15 @@
             <p class="t-body t-muted">${b.line}</p>
             <div class="card brand-cups" data-brand-cups>${cupsHtml()}</div>
 
+            ${(() => {
+              const gs = S.brandGatherings({ brandId: b.id });
+              return gs.length && LCC.appGatherings ? html`<section class="app-section" aria-labelledby="bg-h">
+                <h2 class="eyebrow" id="bg-h">Upcoming gatherings</h2>
+                <div data-brand-gatherings>${LCC.appGatherings.listHtml(gs)}</div>
+                <p class="t-micro t-faint">Demo listings. Every ticket includes one coffee.</p>
+              </section>` : "";
+            })()}
+
             <section class="app-section" aria-labelledby="menu-h">
               <div class="brand__bar">
                 <h2 class="eyebrow" id="menu-h">Drinks</h2>
@@ -252,7 +261,7 @@
         };
       },
       on: {
-        ledger: repaintMine,
+        ledger: (p) => { repaintMine(p); const n = $("[data-brand-gatherings]", view); if (n && LCC.appGatherings) n.innerHTML = LCC.appGatherings.listHtml(S.brandGatherings({ brandId: b.id })).s; },
         member: repaintMine,
         plan: repaintMine,
         tick: () => { const n = $("[data-branches]", view); if (n) n.innerHTML = branchesHtml().s; },

@@ -211,7 +211,18 @@
     return res;
   }
 
-  LCC.appOrder = { startTable, start, draft, cardHtml, cardsHtml, drawerHtml, statusLine, visible, dismiss: (id) => dismissed.add(id), backLine, openTables };
+  /** Shared with gatherings (app-gatherings.js): the same simulated payment form. */
+  const payKit = {
+    state() {
+      const m = S.member();
+      pay.error = "";
+      if (pay.forMember !== m.id) { pay.forMember = m.id; pay.phone = kit() ? kit().formatPhone(String(m.phone || "").replace(/^\+92\s?/, "0")) : ""; }
+      return pay;
+    },
+    block: (prefix) => payBlock(prefix),
+    processingHtml: () => processingHtml(),
+  };
+  LCC.appOrder = { payKit, startTable, start, draft, cardHtml, cardsHtml, drawerHtml, statusLine, visible, dismiss: (id) => dismissed.add(id), backLine, openTables };
 
   /* -------------------------------------------------------------------
      Simulated payment fields, shared by the order, table and cover forms.

@@ -88,16 +88,16 @@
           <input class="sr-only" type="radio" name="passtier" value="${T.tier}" ${draft.passTier === T.tier ? raw("checked") : ""}>
           <span class="eyebrow">${T.name}${cur?.type === "pass" && (cur.tier || "pass") === T.tier ? html`<span class="sr-only">, your plan</span>` : ""}</span>
           <span class="pass-offer__price"><span class="t-h1 num">${fmt.rs(T.price)}</span> <span class="t-small t-muted">a month, tax included</span></span>
-          <span class="t-body">${perDay(T)}</span>
-          ${line ? html`<span class="t-small t-muted">${line}</span>` : ""}
+          <span class="t-body">Gatherings, workshops and Circles at partner cafés</span>
+          <span class="t-small t-muted">Also included: a member offer on ${T.dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}, set by each café.${line ? ` ${line}` : ""}</span>
         </label>`;
       return html`
         <fieldset class="pass-tiers">
           <legend class="sr-only">${P.name} or ${X.name}</legend>
-          ${card(P, "Any drink, at any partner café.")}
+          ${card(P, "")}
           ${card(X, `A second coffee every day for ${fmt.rs(X.price - P.price)} more. Bring a friend.`)}
         </fieldset>
-        <p class="t-small t-muted plan-intro">Show your pass, and the barista takes ${pct}% off. You pay the café the member price. Renew from the app each month. Cancel any time.</p>`;
+        <p class="t-small t-muted plan-intro">Book gatherings and join Circles in the app. At the counter, show your pass and the café applies its member offer (most take ${pct}% off). You pay the café the member price. Renew from the app each month. Cancel any time.</p>`;
     }
 
     /* Cup packs: one list, two quiet groups --------------------------------- */

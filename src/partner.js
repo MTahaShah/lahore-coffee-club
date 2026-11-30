@@ -301,12 +301,78 @@
         </div>`;
       }
 
+      /* Gatherings (Community-first pass): at the top of Live. Upcoming
+         gatherings per branch, seats booked (each a coffee The Round pays
+         for), what The Round owes for included coffees this month, new
+         faces who came through a gathering; the member offer the café
+         sets; and "Host a gathering here" (demo only).                   */
+      const SLOTS = ["Tue 4–6 pm", "Wed 4–6 pm", "Thu 5–7 pm", "Sat 9–11 am"];
+      const OFFER_HOURS = { all: "all day", quiet: { from: "16:00", to: "19:00" }, morning: { from: "7:00", to: "11:00" } };
+      const offerHoursKey = (h) => (h === "all day" || !h ? "all" : h.from === "16:00" ? "quiet" : h.from === "7:00" ? "morning" : "all");
+      const espressoIds = () => brand().menu.filter((d) => d.section === "Espresso").map((d) => d.id);
+      function gatheringsHtml() {
+        const g = S.gatheringStats(session.brandId, scope());
+        const multi = !scope() && branches().length > 1;
+        const o = S.memberOffer(session.brandId);
+        const sel = (v, cur) => (v === cur ? raw("selected") : "");
+        const appliesKey = Array.isArray(o.appliesTo) ? "espresso" : "all";
+        return html`<div class="pd-month pd-gather">
+          <div class="pd-card">
+            <h3 class="eyebrow">Gatherings</h3>
+            <p class="t-body">We bring people in during your quiet hours. Every ticket includes one coffee, paid to you by The Round. We handle tickets and tell members.</p>
+            <div class="pd-stats">
+              ${stat("Included coffees this month", fmt.num(g.served), "guests checked in at your counter")}
+              ${stat("The Round owes you", fmt.rs(g.owed), "this month, for coffees included in tickets")}
+              ${stat("Seats booked ahead", fmt.num(g.booked), `guaranteed paid cups, ${fmt.rs(g.guaranteed)} when they come`)}
+              ${stat("New faces through gatherings", fmt.num(g.newFaces), `first coffee with you was at a gathering · ${g.cameBack} back since`)}
+            </div>
+            <div class="pd-table" role="table" aria-label="Upcoming gatherings">
+              <div class="pd-table__row pd-table__row--head" role="row"><span role="columnheader">Gathering</span><span role="columnheader">${multi ? "Branch" : "Type"}</span><span role="columnheader">When</span><span role="columnheader">Seats booked</span><span role="columnheader">Included coffees</span></div>
+              ${g.upcoming.length ? g.upcoming.map((x) => html`<div class="pd-table__row" role="row">
+                <span role="cell">${x.title}</span>
+                <span role="cell">${multi ? branchShort(x.cafe) : x.typeLabel}</span>
+                <span role="cell" class="num">${new Date(x.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${fmt.time(x.at)}</span>
+                <span role="cell" class="num">${x.taken} of ${x.seats}</span>
+                <span role="cell" class="num">${x.taken} · ${fmt.rs(x.taken * (x.coffeeValue || 0))}</span>
+              </div>`) : html`<div class="pd-table__row" role="row"><span role="cell" class="t-muted">No gatherings booked here yet. Ask for one below.</span><span role="cell"></span><span role="cell"></span><span role="cell"></span><span role="cell"></span></div>`}
+            </div>
+            <p class="t-micro t-faint">Demo data: sample gatherings and bookings. Included coffees are paid at your latte’s menu price.</p>
+          </div>
+          <div class="pd-grid2">
+            <form class="pd-card" data-offer-form>
+              <h3 class="eyebrow">Your member offer</h3>
+              <p class="t-body"><strong data-offer-text>${o.text}</strong></p>
+              <p class="t-small t-muted">You set this. Members see it in the app; your counters apply it to The Round Pass members’ coffee of the day. A small offer keeps them coming back.</p>
+              <div class="pd-offer">
+                <label class="field"><span class="field__label">Off</span><span class="select"><select class="input" name="percent" data-offer ${owner() ? "" : raw("disabled")}>${[10, 15, 20, 25, 30].map((n) => html`<option value="${n}" ${sel(n, o.percent)}>${n}%</option>`)}</select></span></label>
+                <label class="field"><span class="field__label">Drinks</span><span class="select"><select class="input" name="applies" data-offer ${owner() ? "" : raw("disabled")}><option value="all" ${sel("all", appliesKey)}>Every drink</option><option value="espresso" ${sel("espresso", appliesKey)}>Espresso and milk drinks</option></select></span></label>
+                <label class="field"><span class="field__label">Hours</span><span class="select"><select class="input" name="hours" data-offer ${owner() ? "" : raw("disabled")}><option value="all" ${sel("all", offerHoursKey(o.hours))}>All day</option><option value="quiet" ${sel("quiet", offerHoursKey(o.hours))}>Quiet hours, 4–7 pm</option><option value="morning" ${sel("morning", offerHoursKey(o.hours))}>Mornings, 7–11 am</option></select></span></label>
+              </div>
+              <p class="t-micro t-faint">${owner() ? "Demo: changes apply at once on every device in this room." : "Only the owner can change it."}</p>
+            </form>
+            <form class="pd-card" data-hostreq novalidate>
+              <h3 class="eyebrow">Host a gathering here</h3>
+              <p class="t-small t-muted">Tell us when you’re quiet. We find a host, sell the tickets and send you the guest list.</p>
+              <div class="pd-offer">
+                <label class="field"><span class="field__label">Branch</span><span class="select"><select class="input" name="branch">${scopeIds().map((id) => html`<option value="${id}">${branchShort(S.branch(id))}</option>`)}</select></span></label>
+                <label class="field"><span class="field__label">Quiet slot</span><span class="select"><select class="input" name="slot">${SLOTS.map((x) => html`<option>${x}</option>`)}</select></span></label>
+                <label class="field"><span class="field__label">Capacity</span><span class="select"><select class="input" name="capacity">${[15, 20, 25, 30, 40].map((n) => html`<option value="${n}" ${sel(n, 20)}>${n} people</option>`)}</select></span></label>
+              </div>
+              <button type="submit" class="btn btn--secondary">Send request</button>
+              ${g.requests.length ? html`<ul role="list" class="t-small t-muted">${g.requests.map((r) => html`<li class="num">Requested: ${branchShort(S.branch(r.branchId))} · ${r.slot} · ${r.capacity} people · ${fmt.ago(r.at)}</li>`)}</ul>` : ""}
+              <p class="t-micro t-faint">Demo only: nothing is sent.</p>
+            </form>
+          </div>
+        </div>`;
+      }
+
       function liveHtml() {
         const t = S.brandToday(session.brandId, scope());
         const feed = S.liveFeed(session.brandId, scope()).slice(0, 40);
         const multi = !scope() && branches().length > 1;
         return html`<section class="pd-section">
           ${head("Live", `${scopeLabel()} · this month, and today as it happens.`)}
+          ${gatheringsHtml()}
           ${monthCardHtml()}
           <h3 class="eyebrow">Today</h3>
           <div class="pd-stats">
@@ -615,6 +681,13 @@
           A.setCafeHours(id, open.replace(/^0(\d)/, "$1"), close === "00:00" ? "24:00" : close.replace(/^0(\d)/, "$1"));
           paint(); return ui.toast("Hours saved. Members see them in the app.");
         }
+        if (t.matches("[data-offer]")) {
+          const f = t.form;
+          const applies = f.elements.applies.value === "espresso" ? espressoIds() : "all";
+          const res = A.setMemberOffer(session.brandId, { percent: Number(f.elements.percent.value), appliesTo: applies, hours: OFFER_HOURS[f.elements.hours.value] });
+          const n = $("[data-offer-text]", el); if (n) n.textContent = res.offer.text;
+          return ui.toast(`Member offer saved: ${res.offer.text}. Members see it in the app.`);
+        }
         if (section === "members" && LCC.partnerMembers.change(t, membersFilter, paint)) return;
       };
       const onSubmit = (e) => {
@@ -630,6 +703,12 @@
           return renderAll();
         }
         e.preventDefault();
+        if (f.matches("[data-offer-form]")) return;
+        if (f.matches("[data-hostreq]")) {
+          const res = A.requestGathering(session.brandId, { branchId: f.elements.branch.value, slot: f.elements.slot.value, capacity: f.elements.capacity.value });
+          if (!res.ok) return ui.toast(res.message, { iconName: "info" });
+          paint(); return ui.toast("Request noted (demo). The Round’s team would reply within two days.", { duration: 4200 });
+        }
         if (f.matches("[data-rename]")) { A.renameBranch(f.dataset.rename, f.elements.name.value); paint(); return ui.toast("Name saved."); }
         if (f.matches("[data-pinform]")) {
           const res = A.setStaffPin(f.dataset.pinform, f.dataset.staff, f.elements.pin.value.trim());
@@ -684,6 +763,8 @@
         store.on("profile", () => repaintIf(!!session, ["members"])),
         store.on("tick", () => { if (session && section === "live") paint(); }),
         store.on("snapshot", () => { if (session) paint(); }),
+        // Tickets and check-ins (Community-first pass)
+        store.on("ledger", ({ entries }) => { if (session && section === "live" && entries.some((e) => (e.type === "ticket" || e.type === "event-cup") && mineBranch(e.cafeId)) && !el.contains(document.activeElement?.closest?.("form"))) paint(); }),
       ];
       ["pointerdown", "keydown", "input"].forEach((ev) => el.addEventListener(ev, bump));
 
