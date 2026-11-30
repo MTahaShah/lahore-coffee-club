@@ -303,97 +303,90 @@
       // open pickup order sits above the ring, which shrinks to make room.
       // Recent activity lives in My cups; plan details and help in the profile page.
       function homeScreen() {
+        // Home on one phone screen (Cleaner layout pass): greeting and number,
+        // one Coming up card, one offer line, one Circle row, See all gatherings.
+        // The ring and any open pickup live on the Pass tab now.
         const m = member();
-        const hasPickup = () => !!LCC.appOrder?.visible().length;
-        function paintPickups() {
-          const box = $("[data-home-pickups]", view);
-          if (!box) return;
-          box.innerHTML = LCC.appOrder ? LCC.appOrder.cardsHtml().s : "";
-          $(".home", view)?.classList.toggle("has-pickup", hasPickup());
-        }
+        const paint = () => { const n = $("[data-home-body]", view); if (n && !n.contains(document.activeElement)) n.innerHTML = homeBodyHtml().s; };
         return {
           html: html`
-            <div class="app-screen home${hasPickup() ? " has-pickup" : ""}">
+            <div class="app-screen home">
               <div class="app-top">
                 <div class="app-brand">${ui.logo("mark")}</div>
                 ${profileButton()}
               </div>
-              <div>
-                <p class="t-small t-muted">${fmt.date(Date.now())}</p>
+              <div class="home__hello">
                 <h1 class="t-title home__greet${`Salaam, ${m.firstName}`.length > 20 ? " is-long" : ""}">Salaam, ${m.firstName}</h1>
+                <p class="t-small t-muted num">${fmt.lcc(m.memberNo)}</p>
               </div>
-              <div class="home__pickups" data-home-pickups>${LCC.appOrder ? LCC.appOrder.cardsHtml() : ""}</div>
-
-              <section class="app-section home-up" aria-labelledby="hu-h">
-                <div class="home__bar">
-                  <h2 class="eyebrow" id="hu-h">Coming up</h2>
-                  <a class="btn btn--quiet home__all" href="#/app/gatherings">See all</a>
-                </div>
-                <div data-home-up>${comingUpHtml()}</div>
-              </section>
-              ${circleHtml()}
-
-              <section class="app-section home__center" aria-labelledby="ho-h">
-                <h2 class="eyebrow home__label" id="ho-h">${S.isPass() ? "Your member offer" : "Your cups"}</h2>
-                <div class="card home__member">
-                  ${S.isPass() ? html`<p class="t-body home__offer" data-home-offer>${offerLine()}</p>` : ""}
-                  ${ringHtml()}
-                  <div class="home__lines" data-home-lines>${homeLinesHtml()}</div>
-                </div>
-                <div class="home__actions">
-                  <button type="button" class="btn btn--primary btn--block" data-start-order>Order for pickup</button>
-                  <div class="home__more">
-                    <button type="button" class="btn btn--quiet" data-start-plan>${m.plan ? "Change plan" : "Choose a plan"}</button>
-                    <a class="btn btn--quiet" href="#/app/gift">Send a gift</a>
-                  </div>
-                </div>
-              </div>
+              <div class="home__body" data-home-body>${homeBodyHtml()}</div>
             </div>`.s,
-          mount() {
-            requestAnimationFrame(() => paintRing());
-            return () => {};
-          },
-          on: {
-            brand: () => { const n = $("[data-home-offer]", view); if (n) n.innerHTML = offerLine().s; },
-            circle: () => { const n = $("[data-home-circle]", view); if (n) n.innerHTML = circleCards().s; },
-            pickup: ({ order }) => { if (order.memberId === member().id) paintPickups(); },
-            dismissPickup: paintPickups,
-            // Redemptions, gifts and free cups, from this window or another device
-            ledger: ({ entries }) => {
-              if (entries.some((e) => e.type === "ticket" || e.type === "event-cup")) { const n = $("[data-home-up]", view); if (n) n.innerHTML = comingUpHtml().s; }
-              if (!entries.some((e) => e.memberId === member().id)) return;
-              paintRing();
-              paintHomeLines();
-            },
-            member: () => {
-              paintRing();
-              paintHomeLines();
-            },
-          },
+          mount() { return () => {}; },
+          on: { ledger: paint, member: paint, plan: paint, brand: paint, circle: paint, round: paint, snapshot: paint },
         };
       }
 
-      /* Community-first Home: Coming up (the featured café's next gatherings),
-         your Circle, then the member offer and the ring, last.            */
       const featuredBrand = () => Object.values(store.getState().brands).find((b) => b.featured && (b.gatherings || []).length) || null;
-      function comingUpHtml() {
+      /** The member's next booked seat, else the next gathering (the featured café's first). */
+      function nextUp() {
+        const mine = S.ticketsOf().find((x) => !x.gathering.past);
+        if (mine) return { g: mine.gathering, ticket: mine.ticket };
         const b = featuredBrand();
-        const list = S.brandGatherings(b ? { brandId: b.id } : {}).slice(0, 2);
-        return LCC.appGatherings ? LCC.appGatherings.listHtml(list) : "";
+        const g = S.brandGatherings(b ? { brandId: b.id } : {})[0] || S.brandGatherings()[0];
+        return g ? { g, ticket: null } : null;
       }
-      const circleCards = () => { const c = S.circlesOf()[0]; return c && LCC.appCircles ? html`<ul role="list" class="circle-list">${LCC.appCircles.cardHtml(c, { compact: true })}</ul>` : ""; };
-      function circleHtml() {
-        if (!S.circlesOf().length) return "";
-        return html`<section class="app-section" aria-labelledby="hc-h">
-          <h2 class="eyebrow app-section__title" id="hc-h">Your Circle</h2>
-          <div data-home-circle>${circleCards()}</div>
+      function comingUpHtml() {
+        const up = nextUp();
+        if (!up) return html`<div class="card home-up"><p class="t-body">New gatherings are announced here first.</p></div>`;
+        const { g, ticket } = up;
+        const G = LCC.appGatherings;
+        return html`<section class="card home-up" aria-labelledby="hu-title">
+          <p class="eyebrow">${ticket ? "Your next gathering" : "Coming up"}</p>
+          <h2 class="home-up__title" id="hu-title">${g.title}</h2>
+          <p class="t-small t-muted">${G ? G.branchName(g) : g.place}</p>
+          <p class="t-small num">${G ? G.when(g) : fmt.time(g.at)}${ticket ? "" : ` · ${g.left} seats left`}</p>
+          ${ticket
+            ? html`<a class="btn btn--primary btn--block" href="#/app/tickets/${ticket.id}">View ticket</a>`
+            : html`<a class="btn btn--primary btn--block" href="#/app/gatherings/${g.id}">Book a seat</a>`}
         </section>`;
       }
-      /** "Your member offer at Extraction Coffee: 20% off coffee" (the café sets it). */
-      function offerLine() {
-        const b = featuredBrand();
-        const o = S.memberOffer(b ? b.id : "drip");
-        return html`Your member offer at <strong>${b ? b.name : "partner cafés"}</strong>: ${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText}`}`;
+      /** One line: "Extraction Coffee · 20% off coffee today", then Show pass. */
+      function offerRowHtml() {
+        const mm = member();
+        let line, href = "#/app/pass", link = "Show pass";
+        if (!mm.plan) { line = "No plan yet"; href = "#/app/plan"; link = "Choose a plan"; }
+        else if (S.isPass()) {
+          const b = featuredBrand();
+          const o = S.memberOffer(b ? b.id : "drip");
+          const used = S.passToday().used;
+          line = html`<span class="home-row__name">${b ? b.name : "Partner cafés"}</span><span class="t-small t-muted">${o.short}${used ? " · back tomorrow" : o.hoursText === "all day" ? " today" : `, ${o.hoursText}`}</span>`;
+        } else {
+          const bal = S.balance();
+          line = html`<span class="home-row__name">${S.planLabel(mm)}</span><span class="t-small t-muted num">${fmt.cups(Math.max(0, bal.left))} left</span>`;
+        }
+        return html`<a class="home-row" href="${href}">
+          <span class="home-row__icon" aria-hidden="true">${icon(mm.plan ? "qr" : "card", { size: 20 })}</span>
+          <span class="home-row__text">${line}</span>
+          <span class="home-row__link">${link}</span>
+        </a>`;
+      }
+      function circleRowHtml() {
+        const c = S.circlesOf()[0];
+        if (!c) return html`<a class="home-row" href="#/app/gatherings"><span class="home-row__icon" aria-hidden="true">${icon("users", { size: 20 })}</span><span class="home-row__text">Start a Circle with friends</span><span class="home-row__link">Open</span></a>`;
+        const line = LCC.appCircles?.lineOf ? LCC.appCircles.lineOf(c).text : "";
+        return html`<a class="home-row" href="#/app/circles/${c.id}">
+          <span class="home-row__icon" aria-hidden="true">${icon("users", { size: 20 })}</span>
+          <span class="home-row__text"><span class="home-row__name">${c.name}</span><span class="t-small t-muted num">${line}</span></span>
+          <span class="home-row__chev" aria-hidden="true">${icon("chevronRight", { size: 20 })}</span>
+        </a>`;
+      }
+      function homeBodyHtml() {
+        return html`${comingUpHtml()}
+          <div class="home-rows">
+            ${offerRowHtml()}
+            ${circleRowHtml()}
+          </div>
+          <a class="btn btn--quiet home__all" href="#/app/gatherings">See all gatherings</a>`;
       }
 
       /** Under the ring: "Double Shot · 11 cups left · any branch" on a brand plan. */
@@ -411,7 +404,7 @@
         if (S.isPass()) {
           // Member coffees this pass month, one brick each (no savings figures: menu prices may not match the counter)
           const n = S.passMonth().coffees;
-          return { kind: "pass", filled: Math.min(N, n), num: n, cap: `member ${n === 1 ? "coffee" : "coffees"} this month`, label: `${n} member ${n === 1 ? "coffee" : "coffees"} this month` };
+          return { kind: "pass", filled: Math.min(N, n), num: n, cap: "this month", label: `${n} member ${n === 1 ? "coffee" : "coffees"} this month` };
         }
         const b = S.balance();
         const left = Math.max(0, b.left);
@@ -420,7 +413,7 @@
       function ringHtml() {
         const r = ringSpec();
         const bricks = html`<div class="ring__bricks" data-bricks data-key="${r.filled}">${ui.logoRing({ filled: r.filled, stagger: true })}</div>`;
-        return html`<div class="ring ring--home" data-ring data-kind="${r.kind}" role="img" aria-label="${r.label}">
+        return html`<div class="ring ring--home" data-ring data-kind="${r.kind}" data-digits="${String(r.num).length}" role="img" aria-label="${r.label}">
           ${bricks}
           <div class="ring__center" aria-hidden="true"><span class="ring__face ring__face--front"><span class="ring__num" data-ring-num data-value="0">0</span><span class="ring__cap" data-ring-cap>${r.cap}</span></span></div>
         </div>`;
@@ -573,7 +566,8 @@
               : html`<div class="pcard"><div class="pcard__block"><p class="t-body t-muted">No plan yet. Pick The Round Pass or a cup pack to start.</p></div></div>
                   <button type="button" class="btn btn--primary btn--block" data-start-plan>Choose a plan</button>`;
           },
-          pickups: () => html`<div class="pstack" data-profile-pickups>${LCC.appOrder ? LCC.appOrder.drawerHtml() : ""}</div>`,
+          pickups: () => html`<div class="pstack" data-profile-pickups>${LCC.appOrder ? LCC.appOrder.drawerHtml() : ""}</div>
+            <button type="button" class="btn btn--primary btn--block" data-start-order>Order for pickup</button>`,
           privacy: () => html`<div class="pcard" data-privacy-box>${privacyHtml()}</div>`,
           look: () => html`<div class="pcard">
               <div class="pcard__block plook">
@@ -767,6 +761,7 @@
         if (ring.dataset.kind !== r.kind) { ring.outerHTML = ringHtml().s; ring = $("[data-ring]", view); }
         const bricks = $("[data-bricks]", ring);
         if (bricks.dataset.key !== String(r.filled)) { bricks.innerHTML = ui.logoRing({ filled: r.filled }).s; bricks.dataset.key = String(r.filled); }
+        ring.dataset.digits = String(r.num).length;
         ui.animateNumber($("[data-ring-num]", ring), r.num, { duration: 700, format: fmt.num });
         const cap = $("[data-ring-cap]", ring); if (cap) cap.textContent = r.cap;
         ring.setAttribute("aria-label", r.label);
@@ -781,12 +776,15 @@
           html: html`
             <div class="app-screen pass">
               <h1 class="sr-only">Your pass</h1>
+              <div class="home__pickups" data-pass-pickups>${LCC.appOrder ? LCC.appOrder.cardsHtml() : ""}</div>
               <div class="pass__card" data-pass-card></div>
+              ${member().plan ? html`<div class="pass__ring">${ringHtml()}<p class="t-small t-muted">${S.isPass() ? "Member coffees this month" : "Cups left on your pack"}</p></div>` : ""}
               <p class="pass__note">${icon("sun")} Turn your brightness up if the scanner struggles.</p>
               ${LCC.sync ? LCC.sync.pill() : ""}
             </div>`.s,
           mount() {
             paintQrCard();
+            requestAnimationFrame(() => paintRing());
             timer = setInterval(tickCountdown, 250);
             const onClick = (e) => {
               const t = e.target.closest("[data-cafes-toggle]");
@@ -806,8 +804,10 @@
             passSale: ({ entry, member: who }) => { if (who.id === member().id) showPassSale(entry); },
             undo: ({ member: who }) => { if (who.id === member().id) { clearTimeout(backTimer); paintQrCard(); } },
             profile: ({ memberId }) => { if (memberId === member().id) { const w = $("[data-pass-who]", view); if (w) w.innerHTML = passWho().s; } },
-            member: () => paintMeta(),
-            ledger: () => paintMeta(),
+            member: () => { paintMeta(); paintRing(); },
+            ledger: () => { paintMeta(); paintRing(); },
+            pickup: ({ order }) => { if (order.memberId !== member().id) return; const b = $("[data-pass-pickups]", view); if (b && LCC.appOrder) b.innerHTML = LCC.appOrder.cardsHtml().s; },
+            dismissPickup: () => { const b = $("[data-pass-pickups]", view); if (b && LCC.appOrder) b.innerHTML = LCC.appOrder.cardsHtml().s; },
             order: ({ memberId }) => { if (memberId !== member().id) return; const box = $("[data-pass-order]", view); if (box) box.innerHTML = orderHtml().s; },
           },
         };
@@ -865,8 +865,8 @@
             <p class="t-body mpass__today num" data-pass-today>${passTodayLine()}</p>
             ${ended ? html`<a class="btn btn--primary" href="#/app/plan">Renew my pass</a>` : ""}
             <div class="mpass__wallets">
-              <button type="button" class="btn btn--secondary" data-wallet="google">${icon("wallet", { size: 18 })}<span>Add to Google Wallet</span></button>
-              <button type="button" class="btn btn--secondary" data-wallet="apple">${icon("wallet", { size: 18 })}<span>Add to Apple Wallet</span></button>
+              <button type="button" class="btn btn--quiet" data-wallet="google">${icon("wallet", { size: 18 })}<span>Google Wallet</span></button>
+              <button type="button" class="btn btn--quiet" data-wallet="apple">${icon("wallet", { size: 18 })}<span>Apple Wallet</span></button>
             </div>
             <p class="t-small t-muted">Show this at the counter, or tell them your membership number.</p>
             <div class="pass__stack">

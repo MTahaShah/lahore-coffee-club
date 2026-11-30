@@ -171,7 +171,7 @@
     const kMin = () => size.w / M.width; // the map is always as wide as the screen
     const kMax = () => kMin() * 4;
     const topInset = () => (root ? $(".cs-top", root).offsetHeight + 12 : 120);
-    const sheetHeight = (snap = CS.snap) => (snap === "peek" ? 196 : snap === "half" ? Math.round(size.h * 0.5) : size.h - topInset() + 4);
+    const sheetHeight = (snap = CS.snap) => (snap === "peek" ? 212 : snap === "half" ? Math.round(size.h * 0.5) : size.h - topInset() + 4);
     /** The map you can see: under the chips, above the sheet (at half when the sheet is full). */
     function visibleRect() {
       const top = topInset();

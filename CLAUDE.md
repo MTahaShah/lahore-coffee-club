@@ -267,6 +267,30 @@ The user's "Pass E" is Pass 9 here.
 **Rule: build one pass at a time, then stop and report. Do not start the
 next pass until asked.**
 
+## Cleaner layout pass (demo/extraction; overrides Type tuning, Calm and Home ring where they differ)
+
+- Member app type (end of `app.css`): body 16px, secondary 14px, micro,
+  eyebrows and tab labels 12px (`--track-caps` 0.12em); `--ink-3` darker
+  for sunlight (#6A6966 light, #9D9C99 dark). Sides 16px, 24px between
+  sections, cards 16px padding. Every tap target 44px or more (`.btn`
+  min 44px, segmented options, chips, the Cafés sheet grip, which makes
+  the peek 212px).
+- Home fits one screen: greeting and "No. 42"; one Coming up card (next
+  booked ticket, else the next gathering; "View ticket" / "Book a seat",
+  the one main button); one offer row ("Extraction Coffee", "20% off
+  coffee today", Show pass); one Circle row; "See all gatherings". Moved
+  off Home: the ring and open pickups to the Pass tab; Order for pickup
+  to Profile → Pickup orders; Change plan stays in Profile → Plan; Send a
+  gift in Club; the date line is gone.
+- The ring (`.ring`, a size container): the number is 25cqw (3 digits
+  19cqw), the label max(12px, 7.5cqw), both inside the inner circle
+  (67% of the width, ring.svg). Under 150px the label hides (the number
+  alone; the label sits under the ring and in aria-label). Labels: "this
+  month", "cups left". On the Pass tab at 168px.
+- Pass tab: wallet buttons are quiet links ("Google Wallet", "Apple
+  Wallet"). Café names wrap instead of "…". Plan cards: two short lines.
+- Versailles headings stay capitals (brand), not sentence case.
+
 ## Community-first Extraction pass (demo/extraction branch only)
 
 - Gatherings: `brand.gatherings` in data.js (Extraction only; DEMO DATA):

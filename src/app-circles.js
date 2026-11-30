@@ -225,7 +225,7 @@
       offs.forEach((off) => off());
     };
   }
-  LCC.appCircles = { sectionHtml, bindSection, ringHtml, cardHtml: circleCardHtml };
+  LCC.appCircles = { sectionHtml, bindSection, ringHtml, cardHtml: circleCardHtml, lineOf: (c) => circleLine(c) };
 
   /* -------------------------------------------------------------------
      #/app/circles  (the tab)
@@ -315,7 +315,7 @@
           <div data-gtickets>${tk}</div>
         </section>
         <section class="app-section" aria-labelledby="gu-h">
-          <h2 class="eyebrow app-section__title" id="gu-h">Coming up at partner cafés</h2>
+          <h2 class="eyebrow app-section__title" id="gu-h">Coming up</h2>
           <div data-gatherings>${gatheringsHtml()}</div>
           <p class="t-micro t-faint">Demo listings. Every ticket includes one coffee.</p>
         </section>

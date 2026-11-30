@@ -894,3 +894,80 @@ li:last-child > .branch-row { border-bottom: 0; }
 /* Rows grew with the old text: 64px one line, 68px two */
 .phone__screen .pcard .mrow:has(.mrow__line:not(:empty)) { min-height: 68px; }
 .phone__screen .pcard .switch-row { min-height: 68px; }
+
+/* =====================================================================
+   Cleaner layout pass (member app only). Overrides the Type tuning and
+   Calm numbers above where they differ: body 16px, secondary 14px, labels
+   and eyebrows 12px; secondary text darker for sunlight; 16px sides, 24px
+   between sections, 16px inside cards with 12px between lines; every
+   tap target at least 44px; one 56px main button per screen.
+   ===================================================================== */
+.phone__screen {
+  --fs-16: 16px;
+  --fs-14: 14px;
+  --fs-12: 12px;
+  --track-caps: 0.12em;
+  --ink-3: #6A6966;            /* about 5:1 on Paper and Stone */
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .phone__screen { --ink-3: #9D9C99; } }
+:root[data-theme="dark"] .phone__screen, .phone__screen.theme-dark, .phone__screen .theme-dark { --ink-3: #9D9C99; }
+
+.phone__screen .app-screen { padding-inline: 16px; }
+.phone__screen .app-section { margin-top: var(--space-5); }
+.phone__screen .card { padding: var(--space-4); }
+.phone__screen .btn { min-height: max(var(--btn-h), 44px); }
+.phone__screen .segmented__option { min-height: 44px; }
+.phone__screen .tab { font-size: 12px; }
+.phone__screen .tab span { white-space: nowrap; }
+.phone__screen .circle-card__go { --btn-h: 44px; }
+.phone__screen .circle-card__name { display: inline-flex; align-items: center; min-height: 44px; }
+.cs-bar { margin: 0 16px; }
+.cs-chips { padding-inline: 16px; scroll-padding-inline: 16px; }
+.cs-sheet__head { padding-inline: 16px; }
+.cs-sheet .cs-list { padding-inline: 16px; }
+/* Café names wrap to a second line rather than being cut off */
+.cs-card__name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+
+/* The ring: text sized to the ring's inner circle (container units), so
+   the number and its short label sit inside the bricks at any size.
+   The inner clear circle is 67% of the ring's width (ring.svg). */
+.ring { container-type: size; }
+.ring__center { inset: 0; }
+.ring .ring__face { gap: 2cqw; max-width: 56cqw; }
+.phone__screen .ring .ring__num, .ring .ring__num { font-size: 25cqw; line-height: 1; font-variant-numeric: tabular-nums; }
+.phone__screen .ring[data-digits="3"] .ring__num, .ring[data-digits="3"] .ring__num { font-size: 19cqw; }
+.phone__screen .ring[data-digits="4"] .ring__num, .ring[data-digits="4"] .ring__num { font-size: 15cqw; }
+.phone__screen .ring .ring__cap, .ring .ring__cap { font-size: max(12px, 7.5cqw); line-height: 1.2; max-width: 56cqw; white-space: nowrap; }
+.pass__ring { display: grid; justify-items: center; gap: var(--space-2); margin-top: var(--space-5); text-align: center; }
+.pass__ring .ring--home { width: 168px; height: 168px; }
+
+/* Home on one screen */
+.home .home__hello { display: grid; gap: 2px; margin-top: var(--space-4); }
+.home__body { display: grid; gap: var(--space-4); margin-top: var(--space-5); }
+.home-up { display: grid; gap: var(--space-1); }
+.home-up__title { font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--ink); }
+.home-up .btn { margin-top: var(--space-3); }
+.home-rows { display: grid; gap: var(--space-2); }
+.home-row { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-card); background: var(--surface); color: var(--ink); text-decoration: none; font-size: var(--fs-16); }
+.home-row:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.home-row__icon { display: inline-flex; flex: none; color: var(--ink-2); }
+.home-row__text { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.35; }
+.home-row__name { font-weight: 500; }
+.home-row__link { flex: none; font-size: var(--fs-14); font-weight: 600; color: var(--ink); }
+.home-row__chev { display: inline-flex; flex: none; color: var(--ink-3); }
+.home .home__all { justify-self: center; color: var(--ink-2); font-size: var(--fs-14); }
+
+/* Gathering cards: one line each, no two-column squeeze */
+.gcard__foot { flex-wrap: wrap; justify-content: flex-start; column-gap: var(--space-2); }
+.phone__screen .cs-chips .chip { min-height: 44px; }
+.phone__screen .cs-cluster { font-size: 12px; }
+.phone__screen .cs-sheet__handle { height: 44px; }   /* a 44px target; the peek is 212px to match */
+.phone__screen .mpass__wallets { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.phone__screen .mpass__wallets .btn { color: var(--ink); white-space: nowrap; padding-inline: var(--space-2); }
+/* Small rings: no room for a 12px label inside the bricks. The number
+   alone sits inside; the label is said under the ring (and in aria-label). */
+@container (max-width: 150px) {
+  .ring .ring__cap { display: none; }
+  .phone__screen .ring .ring__num, .ring .ring__num { font-size: 30cqw; }
+  .phone__screen .ring[data-digits="3"] .ring__num, .ring[data-digits="3"] .ring__num { font-size: 24cqw; }
+}

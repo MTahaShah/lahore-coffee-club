@@ -82,22 +82,21 @@
     /* LCC Pass and LCC Pass Plus: two cards, side by side when there's room */
     function passHtml() {
       const { pass: P, plus: X } = cfg();
-      const pct = Math.round(P.discount * 100);
       const cur = S.member().plan;
       const card = (T, line) => html`<label class="card pass-offer pass-tier">
           <input class="sr-only" type="radio" name="passtier" value="${T.tier}" ${draft.passTier === T.tier ? raw("checked") : ""}>
           <span class="eyebrow">${T.name}${cur?.type === "pass" && (cur.tier || "pass") === T.tier ? html`<span class="sr-only">, your plan</span>` : ""}</span>
           <span class="pass-offer__price"><span class="t-h1 num">${fmt.rs(T.price)}</span> <span class="t-small t-muted">a month, tax included</span></span>
-          <span class="t-body">Gatherings, workshops and Circles at partner cafés</span>
-          <span class="t-small t-muted">Also included: a member offer on ${T.dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}, set by each café.${line ? ` ${line}` : ""}</span>
+          <span class="t-body">Gatherings, workshops and Circles</span>
+          <span class="t-small t-muted">Also: a member offer on ${T.dailyLimit === 1 ? "one coffee a day" : "two coffees a day"}${line ? `. ${line}` : ""}</span>
         </label>`;
       return html`
         <fieldset class="pass-tiers">
           <legend class="sr-only">${P.name} or ${X.name}</legend>
           ${card(P, "")}
-          ${card(X, `A second coffee every day for ${fmt.rs(X.price - P.price)} more. Bring a friend.`)}
+          ${card(X, "Bring a friend")}
         </fieldset>
-        <p class="t-small t-muted plan-intro">Book gatherings and join Circles in the app. At the counter, show your pass and the café applies its member offer (most take ${pct}% off). You pay the café the member price. Renew from the app each month. Cancel any time.</p>`;
+        <p class="t-small t-muted plan-intro">Show your pass at the counter and the café applies its offer. Cancel any time.</p>`;
     }
 
     /* Cup packs: one list, two quiet groups --------------------------------- */

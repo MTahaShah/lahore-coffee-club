@@ -2827,6 +2827,83 @@ li:last-child > .branch-row { border-bottom: 0; }
 .phone__screen .pcard .mrow:has(.mrow__line:not(:empty)) { min-height: 68px; }
 .phone__screen .pcard .switch-row { min-height: 68px; }
 
+/* =====================================================================
+   Cleaner layout pass (member app only). Overrides the Type tuning and
+   Calm numbers above where they differ: body 16px, secondary 14px, labels
+   and eyebrows 12px; secondary text darker for sunlight; 16px sides, 24px
+   between sections, 16px inside cards with 12px between lines; every
+   tap target at least 44px; one 56px main button per screen.
+   ===================================================================== */
+.phone__screen {
+  --fs-16: 16px;
+  --fs-14: 14px;
+  --fs-12: 12px;
+  --track-caps: 0.12em;
+  --ink-3: #6A6966;            /* about 5:1 on Paper and Stone */
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .phone__screen { --ink-3: #9D9C99; } }
+:root[data-theme="dark"] .phone__screen, .phone__screen.theme-dark, .phone__screen .theme-dark { --ink-3: #9D9C99; }
+
+.phone__screen .app-screen { padding-inline: 16px; }
+.phone__screen .app-section { margin-top: var(--space-5); }
+.phone__screen .card { padding: var(--space-4); }
+.phone__screen .btn { min-height: max(var(--btn-h), 44px); }
+.phone__screen .segmented__option { min-height: 44px; }
+.phone__screen .tab { font-size: 12px; }
+.phone__screen .tab span { white-space: nowrap; }
+.phone__screen .circle-card__go { --btn-h: 44px; }
+.phone__screen .circle-card__name { display: inline-flex; align-items: center; min-height: 44px; }
+.cs-bar { margin: 0 16px; }
+.cs-chips { padding-inline: 16px; scroll-padding-inline: 16px; }
+.cs-sheet__head { padding-inline: 16px; }
+.cs-sheet .cs-list { padding-inline: 16px; }
+/* Café names wrap to a second line rather than being cut off */
+.cs-card__name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+
+/* The ring: text sized to the ring's inner circle (container units), so
+   the number and its short label sit inside the bricks at any size.
+   The inner clear circle is 67% of the ring's width (ring.svg). */
+.ring { container-type: size; }
+.ring__center { inset: 0; }
+.ring .ring__face { gap: 2cqw; max-width: 56cqw; }
+.phone__screen .ring .ring__num, .ring .ring__num { font-size: 25cqw; line-height: 1; font-variant-numeric: tabular-nums; }
+.phone__screen .ring[data-digits="3"] .ring__num, .ring[data-digits="3"] .ring__num { font-size: 19cqw; }
+.phone__screen .ring[data-digits="4"] .ring__num, .ring[data-digits="4"] .ring__num { font-size: 15cqw; }
+.phone__screen .ring .ring__cap, .ring .ring__cap { font-size: max(12px, 7.5cqw); line-height: 1.2; max-width: 56cqw; white-space: nowrap; }
+.pass__ring { display: grid; justify-items: center; gap: var(--space-2); margin-top: var(--space-5); text-align: center; }
+.pass__ring .ring--home { width: 168px; height: 168px; }
+
+/* Home on one screen */
+.home .home__hello { display: grid; gap: 2px; margin-top: var(--space-4); }
+.home__body { display: grid; gap: var(--space-4); margin-top: var(--space-5); }
+.home-up { display: grid; gap: var(--space-1); }
+.home-up__title { font-size: 18px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: var(--ink); }
+.home-up .btn { margin-top: var(--space-3); }
+.home-rows { display: grid; gap: var(--space-2); }
+.home-row { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-4); border-radius: var(--radius-card); background: var(--surface); color: var(--ink); text-decoration: none; font-size: var(--fs-16); }
+.home-row:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.home-row__icon { display: inline-flex; flex: none; color: var(--ink-2); }
+.home-row__text { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.35; }
+.home-row__name { font-weight: 500; }
+.home-row__link { flex: none; font-size: var(--fs-14); font-weight: 600; color: var(--ink); }
+.home-row__chev { display: inline-flex; flex: none; color: var(--ink-3); }
+.home .home__all { justify-self: center; color: var(--ink-2); font-size: var(--fs-14); }
+
+/* Gathering cards: one line each, no two-column squeeze */
+.gcard__foot { flex-wrap: wrap; justify-content: flex-start; column-gap: var(--space-2); }
+.phone__screen .cs-chips .chip { min-height: 44px; }
+.phone__screen .cs-cluster { font-size: 12px; }
+.phone__screen .cs-sheet__handle { height: 44px; }   /* a 44px target; the peek is 212px to match */
+.phone__screen .mpass__wallets { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.phone__screen .mpass__wallets .btn { color: var(--ink); white-space: nowrap; padding-inline: var(--space-2); }
+/* Small rings: no room for a 12px label inside the bricks. The number
+   alone sits inside; the label is said under the ring (and in aria-label). */
+@container (max-width: 150px) {
+  .ring .ring__cap { display: none; }
+  .phone__screen .ring .ring__num, .ring .ring__num { font-size: 30cqw; }
+  .phone__screen .ring[data-digits="3"] .ring__num, .ring[data-digits="3"] .ring__num { font-size: 24cqw; }
+}
+
 /* ---- src/club.css ---- */
 /* =====================================================================
    The Round — club.css
@@ -2892,7 +2969,7 @@ li:last-child > .branch-row { border-bottom: 0; }
   max-width: 55%;
 }
 .mcard__name { font-size: clamp(14px, 5.4cqw, 24px); line-height: 1.1; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.mcard__title { font-size: clamp(10px, 3.3cqw, 14px); letter-spacing: 0.06em; color: var(--card-muted); white-space: nowrap; }
+.mcard__title { font-size: clamp(12px, 3.3cqw, 14px); letter-spacing: 0.06em; color: var(--card-muted); white-space: nowrap; }
 .mcard__no {
   position: absolute; right: 6%; bottom: calc(10% + clamp(10px, 3.3cqw, 14px) * 1.55);
   font-size: clamp(14px, 5.4cqw, 24px); line-height: 1.1; letter-spacing: 0.04em;
@@ -3450,18 +3527,6 @@ li:last-child > .branch-row { border-bottom: 0; }
 .gticket__qr { width: 200px; height: 200px; padding: 12px; margin-bottom: var(--space-3); background: var(--cream); border-radius: 16px; }
 .gticket__title { font-size: var(--fs-18, 18px); font-weight: 600; color: var(--ink); }
 .gticket .btn--quiet { justify-self: center; }
-
-/* Home: Coming up, your Circle, then the member offer with a small ring */
-.home__bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3); }
-.home__all { --btn-h: 36px; font-size: var(--fs-14); color: var(--ink-2); }
-.home .home__center { flex: none; align-items: stretch; justify-content: flex-start; padding-block: 0 var(--space-6); gap: var(--space-4); text-align: left; }
-.home__label { margin-bottom: calc(var(--space-1) * -1); }
-.home__member { display: grid; justify-items: center; text-align: center; gap: var(--space-3); }
-.home__offer { color: var(--ink); }
-.home .ring--home { width: 132px; height: 132px; }
-.home .ring--home .ring__num, .phone__screen .home .ring--home .ring__num { font-size: 40px; }
-.home .ring--home[data-kind="pass"] .ring__cap { font-size: var(--fs-12); }
-.home .home__actions { justify-self: center; margin-inline: auto; margin-top: 0; }
 
 /* ---- src/history.css ---- */
 /* =====================================================================
@@ -13876,97 +13941,90 @@ export function createContactShadow(THREE, groundY) {
       // open pickup order sits above the ring, which shrinks to make room.
       // Recent activity lives in My cups; plan details and help in the profile page.
       function homeScreen() {
+        // Home on one phone screen (Cleaner layout pass): greeting and number,
+        // one Coming up card, one offer line, one Circle row, See all gatherings.
+        // The ring and any open pickup live on the Pass tab now.
         const m = member();
-        const hasPickup = () => !!LCC.appOrder?.visible().length;
-        function paintPickups() {
-          const box = $("[data-home-pickups]", view);
-          if (!box) return;
-          box.innerHTML = LCC.appOrder ? LCC.appOrder.cardsHtml().s : "";
-          $(".home", view)?.classList.toggle("has-pickup", hasPickup());
-        }
+        const paint = () => { const n = $("[data-home-body]", view); if (n && !n.contains(document.activeElement)) n.innerHTML = homeBodyHtml().s; };
         return {
           html: html`
-            <div class="app-screen home${hasPickup() ? " has-pickup" : ""}">
+            <div class="app-screen home">
               <div class="app-top">
                 <div class="app-brand">${ui.logo("mark")}</div>
                 ${profileButton()}
               </div>
-              <div>
-                <p class="t-small t-muted">${fmt.date(Date.now())}</p>
+              <div class="home__hello">
                 <h1 class="t-title home__greet${`Salaam, ${m.firstName}`.length > 20 ? " is-long" : ""}">Salaam, ${m.firstName}</h1>
+                <p class="t-small t-muted num">${fmt.lcc(m.memberNo)}</p>
               </div>
-              <div class="home__pickups" data-home-pickups>${LCC.appOrder ? LCC.appOrder.cardsHtml() : ""}</div>
-
-              <section class="app-section home-up" aria-labelledby="hu-h">
-                <div class="home__bar">
-                  <h2 class="eyebrow" id="hu-h">Coming up</h2>
-                  <a class="btn btn--quiet home__all" href="#/app/gatherings">See all</a>
-                </div>
-                <div data-home-up>${comingUpHtml()}</div>
-              </section>
-              ${circleHtml()}
-
-              <section class="app-section home__center" aria-labelledby="ho-h">
-                <h2 class="eyebrow home__label" id="ho-h">${S.isPass() ? "Your member offer" : "Your cups"}</h2>
-                <div class="card home__member">
-                  ${S.isPass() ? html`<p class="t-body home__offer" data-home-offer>${offerLine()}</p>` : ""}
-                  ${ringHtml()}
-                  <div class="home__lines" data-home-lines>${homeLinesHtml()}</div>
-                </div>
-                <div class="home__actions">
-                  <button type="button" class="btn btn--primary btn--block" data-start-order>Order for pickup</button>
-                  <div class="home__more">
-                    <button type="button" class="btn btn--quiet" data-start-plan>${m.plan ? "Change plan" : "Choose a plan"}</button>
-                    <a class="btn btn--quiet" href="#/app/gift">Send a gift</a>
-                  </div>
-                </div>
-              </div>
+              <div class="home__body" data-home-body>${homeBodyHtml()}</div>
             </div>`.s,
-          mount() {
-            requestAnimationFrame(() => paintRing());
-            return () => {};
-          },
-          on: {
-            brand: () => { const n = $("[data-home-offer]", view); if (n) n.innerHTML = offerLine().s; },
-            circle: () => { const n = $("[data-home-circle]", view); if (n) n.innerHTML = circleCards().s; },
-            pickup: ({ order }) => { if (order.memberId === member().id) paintPickups(); },
-            dismissPickup: paintPickups,
-            // Redemptions, gifts and free cups, from this window or another device
-            ledger: ({ entries }) => {
-              if (entries.some((e) => e.type === "ticket" || e.type === "event-cup")) { const n = $("[data-home-up]", view); if (n) n.innerHTML = comingUpHtml().s; }
-              if (!entries.some((e) => e.memberId === member().id)) return;
-              paintRing();
-              paintHomeLines();
-            },
-            member: () => {
-              paintRing();
-              paintHomeLines();
-            },
-          },
+          mount() { return () => {}; },
+          on: { ledger: paint, member: paint, plan: paint, brand: paint, circle: paint, round: paint, snapshot: paint },
         };
       }
 
-      /* Community-first Home: Coming up (the featured café's next gatherings),
-         your Circle, then the member offer and the ring, last.            */
       const featuredBrand = () => Object.values(store.getState().brands).find((b) => b.featured && (b.gatherings || []).length) || null;
-      function comingUpHtml() {
+      /** The member's next booked seat, else the next gathering (the featured café's first). */
+      function nextUp() {
+        const mine = S.ticketsOf().find((x) => !x.gathering.past);
+        if (mine) return { g: mine.gathering, ticket: mine.ticket };
         const b = featuredBrand();
-        const list = S.brandGatherings(b ? { brandId: b.id } : {}).slice(0, 2);
-        return LCC.appGatherings ? LCC.appGatherings.listHtml(list) : "";
+        const g = S.brandGatherings(b ? { brandId: b.id } : {})[0] || S.brandGatherings()[0];
+        return g ? { g, ticket: null } : null;
       }
-      const circleCards = () => { const c = S.circlesOf()[0]; return c && LCC.appCircles ? html`<ul role="list" class="circle-list">${LCC.appCircles.cardHtml(c, { compact: true })}</ul>` : ""; };
-      function circleHtml() {
-        if (!S.circlesOf().length) return "";
-        return html`<section class="app-section" aria-labelledby="hc-h">
-          <h2 class="eyebrow app-section__title" id="hc-h">Your Circle</h2>
-          <div data-home-circle>${circleCards()}</div>
+      function comingUpHtml() {
+        const up = nextUp();
+        if (!up) return html`<div class="card home-up"><p class="t-body">New gatherings are announced here first.</p></div>`;
+        const { g, ticket } = up;
+        const G = LCC.appGatherings;
+        return html`<section class="card home-up" aria-labelledby="hu-title">
+          <p class="eyebrow">${ticket ? "Your next gathering" : "Coming up"}</p>
+          <h2 class="home-up__title" id="hu-title">${g.title}</h2>
+          <p class="t-small t-muted">${G ? G.branchName(g) : g.place}</p>
+          <p class="t-small num">${G ? G.when(g) : fmt.time(g.at)}${ticket ? "" : ` · ${g.left} seats left`}</p>
+          ${ticket
+            ? html`<a class="btn btn--primary btn--block" href="#/app/tickets/${ticket.id}">View ticket</a>`
+            : html`<a class="btn btn--primary btn--block" href="#/app/gatherings/${g.id}">Book a seat</a>`}
         </section>`;
       }
-      /** "Your member offer at Extraction Coffee: 20% off coffee" (the café sets it). */
-      function offerLine() {
-        const b = featuredBrand();
-        const o = S.memberOffer(b ? b.id : "drip");
-        return html`Your member offer at <strong>${b ? b.name : "partner cafés"}</strong>: ${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText}`}`;
+      /** One line: "Extraction Coffee · 20% off coffee today", then Show pass. */
+      function offerRowHtml() {
+        const mm = member();
+        let line, href = "#/app/pass", link = "Show pass";
+        if (!mm.plan) { line = "No plan yet"; href = "#/app/plan"; link = "Choose a plan"; }
+        else if (S.isPass()) {
+          const b = featuredBrand();
+          const o = S.memberOffer(b ? b.id : "drip");
+          const used = S.passToday().used;
+          line = html`<span class="home-row__name">${b ? b.name : "Partner cafés"}</span><span class="t-small t-muted">${o.short}${used ? " · back tomorrow" : o.hoursText === "all day" ? " today" : `, ${o.hoursText}`}</span>`;
+        } else {
+          const bal = S.balance();
+          line = html`<span class="home-row__name">${S.planLabel(mm)}</span><span class="t-small t-muted num">${fmt.cups(Math.max(0, bal.left))} left</span>`;
+        }
+        return html`<a class="home-row" href="${href}">
+          <span class="home-row__icon" aria-hidden="true">${icon(mm.plan ? "qr" : "card", { size: 20 })}</span>
+          <span class="home-row__text">${line}</span>
+          <span class="home-row__link">${link}</span>
+        </a>`;
+      }
+      function circleRowHtml() {
+        const c = S.circlesOf()[0];
+        if (!c) return html`<a class="home-row" href="#/app/gatherings"><span class="home-row__icon" aria-hidden="true">${icon("users", { size: 20 })}</span><span class="home-row__text">Start a Circle with friends</span><span class="home-row__link">Open</span></a>`;
+        const line = LCC.appCircles?.lineOf ? LCC.appCircles.lineOf(c).text : "";
+        return html`<a class="home-row" href="#/app/circles/${c.id}">
+          <span class="home-row__icon" aria-hidden="true">${icon("users", { size: 20 })}</span>
+          <span class="home-row__text"><span class="home-row__name">${c.name}</span><span class="t-small t-muted num">${line}</span></span>
+          <span class="home-row__chev" aria-hidden="true">${icon("chevronRight", { size: 20 })}</span>
+        </a>`;
+      }
+      function homeBodyHtml() {
+        return html`${comingUpHtml()}
+          <div class="home-rows">
+            ${offerRowHtml()}
+            ${circleRowHtml()}
+          </div>
+          <a class="btn btn--quiet home__all" href="#/app/gatherings">See all gatherings</a>`;
       }
 
       /** Under the ring: "Double Shot · 11 cups left · any branch" on a brand plan. */
@@ -13984,7 +14042,7 @@ export function createContactShadow(THREE, groundY) {
         if (S.isPass()) {
           // Member coffees this pass month, one brick each (no savings figures: menu prices may not match the counter)
           const n = S.passMonth().coffees;
-          return { kind: "pass", filled: Math.min(N, n), num: n, cap: `member ${n === 1 ? "coffee" : "coffees"} this month`, label: `${n} member ${n === 1 ? "coffee" : "coffees"} this month` };
+          return { kind: "pass", filled: Math.min(N, n), num: n, cap: "this month", label: `${n} member ${n === 1 ? "coffee" : "coffees"} this month` };
         }
         const b = S.balance();
         const left = Math.max(0, b.left);
@@ -13993,7 +14051,7 @@ export function createContactShadow(THREE, groundY) {
       function ringHtml() {
         const r = ringSpec();
         const bricks = html`<div class="ring__bricks" data-bricks data-key="${r.filled}">${ui.logoRing({ filled: r.filled, stagger: true })}</div>`;
-        return html`<div class="ring ring--home" data-ring data-kind="${r.kind}" role="img" aria-label="${r.label}">
+        return html`<div class="ring ring--home" data-ring data-kind="${r.kind}" data-digits="${String(r.num).length}" role="img" aria-label="${r.label}">
           ${bricks}
           <div class="ring__center" aria-hidden="true"><span class="ring__face ring__face--front"><span class="ring__num" data-ring-num data-value="0">0</span><span class="ring__cap" data-ring-cap>${r.cap}</span></span></div>
         </div>`;
@@ -14146,7 +14204,8 @@ export function createContactShadow(THREE, groundY) {
               : html`<div class="pcard"><div class="pcard__block"><p class="t-body t-muted">No plan yet. Pick The Round Pass or a cup pack to start.</p></div></div>
                   <button type="button" class="btn btn--primary btn--block" data-start-plan>Choose a plan</button>`;
           },
-          pickups: () => html`<div class="pstack" data-profile-pickups>${LCC.appOrder ? LCC.appOrder.drawerHtml() : ""}</div>`,
+          pickups: () => html`<div class="pstack" data-profile-pickups>${LCC.appOrder ? LCC.appOrder.drawerHtml() : ""}</div>
+            <button type="button" class="btn btn--primary btn--block" data-start-order>Order for pickup</button>`,
           privacy: () => html`<div class="pcard" data-privacy-box>${privacyHtml()}</div>`,
           look: () => html`<div class="pcard">
               <div class="pcard__block plook">
@@ -14340,6 +14399,7 @@ export function createContactShadow(THREE, groundY) {
         if (ring.dataset.kind !== r.kind) { ring.outerHTML = ringHtml().s; ring = $("[data-ring]", view); }
         const bricks = $("[data-bricks]", ring);
         if (bricks.dataset.key !== String(r.filled)) { bricks.innerHTML = ui.logoRing({ filled: r.filled }).s; bricks.dataset.key = String(r.filled); }
+        ring.dataset.digits = String(r.num).length;
         ui.animateNumber($("[data-ring-num]", ring), r.num, { duration: 700, format: fmt.num });
         const cap = $("[data-ring-cap]", ring); if (cap) cap.textContent = r.cap;
         ring.setAttribute("aria-label", r.label);
@@ -14354,12 +14414,15 @@ export function createContactShadow(THREE, groundY) {
           html: html`
             <div class="app-screen pass">
               <h1 class="sr-only">Your pass</h1>
+              <div class="home__pickups" data-pass-pickups>${LCC.appOrder ? LCC.appOrder.cardsHtml() : ""}</div>
               <div class="pass__card" data-pass-card></div>
+              ${member().plan ? html`<div class="pass__ring">${ringHtml()}<p class="t-small t-muted">${S.isPass() ? "Member coffees this month" : "Cups left on your pack"}</p></div>` : ""}
               <p class="pass__note">${icon("sun")} Turn your brightness up if the scanner struggles.</p>
               ${LCC.sync ? LCC.sync.pill() : ""}
             </div>`.s,
           mount() {
             paintQrCard();
+            requestAnimationFrame(() => paintRing());
             timer = setInterval(tickCountdown, 250);
             const onClick = (e) => {
               const t = e.target.closest("[data-cafes-toggle]");
@@ -14379,8 +14442,10 @@ export function createContactShadow(THREE, groundY) {
             passSale: ({ entry, member: who }) => { if (who.id === member().id) showPassSale(entry); },
             undo: ({ member: who }) => { if (who.id === member().id) { clearTimeout(backTimer); paintQrCard(); } },
             profile: ({ memberId }) => { if (memberId === member().id) { const w = $("[data-pass-who]", view); if (w) w.innerHTML = passWho().s; } },
-            member: () => paintMeta(),
-            ledger: () => paintMeta(),
+            member: () => { paintMeta(); paintRing(); },
+            ledger: () => { paintMeta(); paintRing(); },
+            pickup: ({ order }) => { if (order.memberId !== member().id) return; const b = $("[data-pass-pickups]", view); if (b && LCC.appOrder) b.innerHTML = LCC.appOrder.cardsHtml().s; },
+            dismissPickup: () => { const b = $("[data-pass-pickups]", view); if (b && LCC.appOrder) b.innerHTML = LCC.appOrder.cardsHtml().s; },
             order: ({ memberId }) => { if (memberId !== member().id) return; const box = $("[data-pass-order]", view); if (box) box.innerHTML = orderHtml().s; },
           },
         };
@@ -14438,8 +14503,8 @@ export function createContactShadow(THREE, groundY) {
             <p class="t-body mpass__today num" data-pass-today>${passTodayLine()}</p>
             ${ended ? html`<a class="btn btn--primary" href="#/app/plan">Renew my pass</a>` : ""}
             <div class="mpass__wallets">
-              <button type="button" class="btn btn--secondary" data-wallet="google">${icon("wallet", { size: 18 })}<span>Add to Google Wallet</span></button>
-              <button type="button" class="btn btn--secondary" data-wallet="apple">${icon("wallet", { size: 18 })}<span>Add to Apple Wallet</span></button>
+              <button type="button" class="btn btn--quiet" data-wallet="google">${icon("wallet", { size: 18 })}<span>Google Wallet</span></button>
+              <button type="button" class="btn btn--quiet" data-wallet="apple">${icon("wallet", { size: 18 })}<span>Apple Wallet</span></button>
             </div>
             <p class="t-small t-muted">Show this at the counter, or tell them your membership number.</p>
             <div class="pass__stack">
@@ -15090,7 +15155,7 @@ export function createContactShadow(THREE, groundY) {
     const kMin = () => size.w / M.width; // the map is always as wide as the screen
     const kMax = () => kMin() * 4;
     const topInset = () => (root ? $(".cs-top", root).offsetHeight + 12 : 120);
-    const sheetHeight = (snap = CS.snap) => (snap === "peek" ? 196 : snap === "half" ? Math.round(size.h * 0.5) : size.h - topInset() + 4);
+    const sheetHeight = (snap = CS.snap) => (snap === "peek" ? 212 : snap === "half" ? Math.round(size.h * 0.5) : size.h - topInset() + 4);
     /** The map you can see: under the chips, above the sheet (at half when the sheet is full). */
     function visibleRect() {
       const top = topInset();
@@ -16332,22 +16397,21 @@ export function createContactShadow(THREE, groundY) {
     /* LCC Pass and LCC Pass Plus: two cards, side by side when there's room */
     function passHtml() {
       const { pass: P, plus: X } = cfg();
-      const pct = Math.round(P.discount * 100);
       const cur = S.member().plan;
       const card = (T, line) => html`<label class="card pass-offer pass-tier">
           <input class="sr-only" type="radio" name="passtier" value="${T.tier}" ${draft.passTier === T.tier ? raw("checked") : ""}>
           <span class="eyebrow">${T.name}${cur?.type === "pass" && (cur.tier || "pass") === T.tier ? html`<span class="sr-only">, your plan</span>` : ""}</span>
           <span class="pass-offer__price"><span class="t-h1 num">${fmt.rs(T.price)}</span> <span class="t-small t-muted">a month, tax included</span></span>
-          <span class="t-body">Gatherings, workshops and Circles at partner cafés</span>
-          <span class="t-small t-muted">Also included: a member offer on ${T.dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}, set by each café.${line ? ` ${line}` : ""}</span>
+          <span class="t-body">Gatherings, workshops and Circles</span>
+          <span class="t-small t-muted">Also: a member offer on ${T.dailyLimit === 1 ? "one coffee a day" : "two coffees a day"}${line ? `. ${line}` : ""}</span>
         </label>`;
       return html`
         <fieldset class="pass-tiers">
           <legend class="sr-only">${P.name} or ${X.name}</legend>
           ${card(P, "")}
-          ${card(X, `A second coffee every day for ${fmt.rs(X.price - P.price)} more. Bring a friend.`)}
+          ${card(X, "Bring a friend")}
         </fieldset>
-        <p class="t-small t-muted plan-intro">Book gatherings and join Circles in the app. At the counter, show your pass and the café applies its member offer (most take ${pct}% off). You pay the café the member price. Renew from the app each month. Cancel any time.</p>`;
+        <p class="t-small t-muted plan-intro">Show your pass at the counter and the café applies its offer. Cancel any time.</p>`;
     }
 
     /* Cup packs: one list, two quiet groups --------------------------------- */
@@ -19243,10 +19307,9 @@ export function createContactShadow(THREE, groundY) {
     return html`<li><a class="card gcard" href="#/app/gatherings/${g.id}">
       <span class="eyebrow gcard__when num">${g.typeLabel} · ${when(g)}</span>
       <span class="gcard__title">${g.title}</span>
-      <span class="t-small t-muted">${branchName(g)} · with ${g.host.name}</span>
+      <span class="t-small t-muted">${branchName(g)}</span>
       <span class="gcard__foot t-small num">
-        <span>${seatsLine(g)}</span>
-        ${g.mine ? html`<span class="badge">Booked</span>` : html`<span class="t-muted">${fmt.rs(g.price)} · coffee included</span>`}
+        ${g.mine ? html`<span class="badge">Booked</span>` : html`<span>${g.past ? "Finished" : g.left <= 0 ? "Full" : `${g.left} seats left`} · ${fmt.rs(g.price)}, coffee included</span>`}
       </span>
     </a></li>`;
   }
@@ -19703,7 +19766,7 @@ export function createContactShadow(THREE, groundY) {
       offs.forEach((off) => off());
     };
   }
-  LCC.appCircles = { sectionHtml, bindSection, ringHtml, cardHtml: circleCardHtml };
+  LCC.appCircles = { sectionHtml, bindSection, ringHtml, cardHtml: circleCardHtml, lineOf: (c) => circleLine(c) };
 
   /* -------------------------------------------------------------------
      #/app/circles  (the tab)
@@ -19793,7 +19856,7 @@ export function createContactShadow(THREE, groundY) {
           <div data-gtickets>${tk}</div>
         </section>
         <section class="app-section" aria-labelledby="gu-h">
-          <h2 class="eyebrow app-section__title" id="gu-h">Coming up at partner cafés</h2>
+          <h2 class="eyebrow app-section__title" id="gu-h">Coming up</h2>
           <div data-gatherings>${gatheringsHtml()}</div>
           <p class="t-micro t-faint">Demo listings. Every ticket includes one coffee.</p>
         </section>

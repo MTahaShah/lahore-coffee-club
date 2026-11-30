@@ -41,10 +41,9 @@
     return html`<li><a class="card gcard" href="#/app/gatherings/${g.id}">
       <span class="eyebrow gcard__when num">${g.typeLabel} · ${when(g)}</span>
       <span class="gcard__title">${g.title}</span>
-      <span class="t-small t-muted">${branchName(g)} · with ${g.host.name}</span>
+      <span class="t-small t-muted">${branchName(g)}</span>
       <span class="gcard__foot t-small num">
-        <span>${seatsLine(g)}</span>
-        ${g.mine ? html`<span class="badge">Booked</span>` : html`<span class="t-muted">${fmt.rs(g.price)} · coffee included</span>`}
+        ${g.mine ? html`<span class="badge">Booked</span>` : html`<span>${g.past ? "Finished" : g.left <= 0 ? "Full" : `${g.left} seats left`} · ${fmt.rs(g.price)}, coffee included</span>`}
       </span>
     </a></li>`;
   }

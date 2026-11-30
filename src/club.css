@@ -62,7 +62,7 @@
   max-width: 55%;
 }
 .mcard__name { font-size: clamp(14px, 5.4cqw, 24px); line-height: 1.1; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.mcard__title { font-size: clamp(10px, 3.3cqw, 14px); letter-spacing: 0.06em; color: var(--card-muted); white-space: nowrap; }
+.mcard__title { font-size: clamp(12px, 3.3cqw, 14px); letter-spacing: 0.06em; color: var(--card-muted); white-space: nowrap; }
 .mcard__no {
   position: absolute; right: 6%; bottom: calc(10% + clamp(10px, 3.3cqw, 14px) * 1.55);
   font-size: clamp(14px, 5.4cqw, 24px); line-height: 1.1; letter-spacing: 0.04em;
@@ -620,15 +620,3 @@
 .gticket__qr { width: 200px; height: 200px; padding: 12px; margin-bottom: var(--space-3); background: var(--cream); border-radius: 16px; }
 .gticket__title { font-size: var(--fs-18, 18px); font-weight: 600; color: var(--ink); }
 .gticket .btn--quiet { justify-self: center; }
-
-/* Home: Coming up, your Circle, then the member offer with a small ring */
-.home__bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3); }
-.home__all { --btn-h: 36px; font-size: var(--fs-14); color: var(--ink-2); }
-.home .home__center { flex: none; align-items: stretch; justify-content: flex-start; padding-block: 0 var(--space-6); gap: var(--space-4); text-align: left; }
-.home__label { margin-bottom: calc(var(--space-1) * -1); }
-.home__member { display: grid; justify-items: center; text-align: center; gap: var(--space-3); }
-.home__offer { color: var(--ink); }
-.home .ring--home { width: 132px; height: 132px; }
-.home .ring--home .ring__num, .phone__screen .home .ring--home .ring__num { font-size: 40px; }
-.home .ring--home[data-kind="pass"] .ring__cap { font-size: var(--fs-12); }
-.home .home__actions { justify-self: center; margin-inline: auto; margin-top: 0; }
