@@ -9,7 +9,9 @@
 #   <!-- @favicon -->  src/logos/favicon-32.png as a data URI
 #   <!-- @styles -->   the CSS files below, with src/fonts/*.woff2 inlined
 #                      as base64 wherever a stylesheet says url("fonts/…")
-#   <!-- @logos -->    the logo SVGs below as hidden <template>s (ui.logo)
+#   <!-- @logos -->    the logo SVGs below as hidden <template>s (ui.logo),
+#                      and the official wallet badges (src/logos/wallet/) as
+#                      <template id="badge-NAME"> (the gathering ticket)
 #   <!-- @splash -->   src/logos/mark-animated.svg, inline (the loading screen)
 #   <!-- @scripts -->  the JS files below, in order
 #   <!-- @modules -->  ES modules carried as inert text (<script type="text/plain"
@@ -48,6 +50,12 @@ LOGO_FILES=(
   mark.svg
   ring.svg
   mark-animated.svg
+)
+# Official wallet badge artwork (Apple / Google), used as-is on the gathering
+# ticket: <template id="badge-apple-wallet">, <template id="badge-google-wallet">
+BADGE_FILES=(
+  "apple-wallet:wallet/add-to-apple-wallet.svg"
+  "google-wallet:wallet/add-to-google-wallet.svg"
 )
 # The loading screen's mark (each brick its own <g class="brick">), inlined
 # straight into <div id="splash"> by <!-- @splash -->
@@ -90,6 +98,8 @@ JS_FILES=(
   passport3d.js
   app-club.js
   app-history.js
+  wallet/ticket-pass.js
+  ticket-image.js
   app-gatherings.js
   app-circles.js
   app-welcome.js
@@ -119,6 +129,7 @@ build() {
     [[ -f "$SRC/$f" ]] || { echo "build: missing $SRC/$f" >&2; return 1; }
   done
   for f in "${LOGO_FILES[@]}"; do [[ -f "$SRC/logos/$f" ]] || { echo "build: missing $SRC/logos/$f" >&2; return 1; }; done
+  for b in "${BADGE_FILES[@]}"; do [[ -f "$SRC/logos/${b#*:}" ]] || { echo "build: missing $SRC/logos/${b#*:}" >&2; return 1; }; done
   for f in "${FONT_FILES[@]}"; do [[ -f "$SRC/fonts/$f" ]] || { echo "build: missing $SRC/fonts/$f" >&2; return 1; }; done
   [[ -f "$FAVICON" ]] || { echo "build: missing $FAVICON" >&2; return 1; }
   for f in "${PWA_FILES[@]}"; do [[ -f "$SRC/$f" ]] || { echo "build: missing $SRC/$f" >&2; return 1; }; done
@@ -159,6 +170,9 @@ build() {
         echo "<div id=\"lcc-logos\" hidden>"
         for f in "${LOGO_FILES[@]}"; do
           echo "<template id=\"logo-${f%.svg}\">"; cat "$SRC/logos/$f"; echo; echo "</template>"
+        done
+        for b in "${BADGE_FILES[@]}"; do
+          echo "<template id=\"badge-${b%%:*}\">"; cat "$SRC/logos/${b#*:}"; echo; echo "</template>"
         done
         echo "</div>"
         ;;

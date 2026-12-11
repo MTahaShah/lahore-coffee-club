@@ -219,6 +219,19 @@ favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edi
   with their sheet, passport, member card, status, perks, badges, invite
   with statuses, Send a gift) and gifting (`#/app/gift`)
 - `app-gatherings.js` — café gatherings: detail, booking, tickets (`LCC.appGatherings`)
+- `wallet/ticket-pass.js` — a gathering ticket as wallet pass data
+  (`LCC.walletPass`: `buildTicket`, `toAppleWalletPassJson`,
+  `toGoogleWalletEventTicketObject` / `Class`, `addToAppleWallet`,
+  `addToGoogleWallet`, `walletPlatforms`, `WALLET_ENABLED` false). No DOM
+  in the builders; also `module.exports` for a server. Setup:
+  `docs/wallet-setup.md`
+- `ticket-image.js` — "Save image": draws the ticket card on a canvas at 3x
+  from its `data-paint` marks (`LCC.ticketImage.render`, `save`: share
+  sheet on phones, else a download). No libraries
+- `logos/wallet/` — `add-to-apple-wallet.svg`, `add-to-google-wallet.svg`:
+  PLACEHOLDERS for the official badges (never redraw them); `build.sh`
+  inlines them as `<template id="badge-apple-wallet">` /
+  `badge-google-wallet`
 - `app-circles.js` — the Circles tab (`#/app/circles`: Upcoming, today's
   rounds from all your Circles and gatherings with an RSVP, soonest first;
   Your Circles; Recent, activity from all your Circles), a Circle
@@ -279,12 +292,36 @@ This order overrides any order implied by the spec.
 20. [x] Loading screen: the brick ring builds clockwise, the R fades in
 21. [x] Calm-down pass: one spacing / type / radius system, four tabs,
     large titles, detail sheets, one motion curve (demo/extraction)
+22. [x] Gathering ticket: wallet-style ticket, Save image, wallet pass data
+    (wallets off until there is a server)
 
 Build order was 1, 2, 3, 4, 4.5, 6, 7, 5, 8, 9, 10 (6 and 7 came first on request).
 The user's "Pass E" is Pass 9 here.
 
 **Rule: build one pass at a time, then stop and report. Do not start the
 next pass until asked.**
+
+## Gathering ticket pass (overrides the Community-first ticket screen)
+
+- After booking (`#/app/gatherings/:id/book`) the member lands on the
+  ticket (`#/app/tickets/:id`, a detail sheet): "You’re in. See you
+  there." (Montserrat SemiBold 20; "Checked in at …" after check-in), then
+  the ticket card: `.gt-card.theme-dark` (Ink, Paper type, the dark-mode
+  accent: Cortado #C8945E or Matcha #A6C46A), the mark and the type,
+  boarding-pass fields in two columns (Gathering, Café, Date, Time, Seat,
+  Name; labels 12px Medium caps at 45%, values 16px Regular), the QR on a
+  Paper square inside `ui.brickRing` (15 bricks), "Turn your brightness up
+  at the door." Seat = the order the ticket was booked in (open seating).
+- Buttons (12px apart): the official wallet badges (Apple on iPhone, iPad
+  and Mac Safari; Google on Android; both elsewhere), then "Save image"
+  (PNG at 3x, `the-round-ticket-<gathering>-<yyyy-mm-dd>.png`; phones
+  share the file so iPhone offers Save Image, else a download; the share
+  needs https). Badge taps use `data-ticket-wallet` (the Pass screen owns
+  `data-wallet`). While `WALLET_ENABLED` is false they open "Wallet passes
+  are coming soon." with Save image.
+- Keys and certificates never go in the repo (`.gitignore` refuses
+  `*.p12`, `*.pem`, `*.cer`, `*.key`, `*.pkpass`, service-account JSON,
+  `.env`). Pass locations use approximate area centres (`AREA_GEO`, DEMO).
 
 ## Calm-down pass (member app; overrides Type tuning, Cleaner layout, Calm and Tabs where they differ)
 

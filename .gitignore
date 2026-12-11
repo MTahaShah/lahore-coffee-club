@@ -2,3 +2,14 @@
 node_modules/
 .vscode/
 deploy/
+
+# Wallet signing material never goes in the repo (docs/wallet-setup.md)
+*.p12
+*.pem
+*.cer
+*.key
+*.pkpass
+wallet-keys/
+*service-account*.json
+.env
+.env.*

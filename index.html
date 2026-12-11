@@ -3657,11 +3657,40 @@ li:last-child > .branch-row { border-bottom: 0; }
 .ginc { display: grid; gap: var(--space-3); }
 .ginc li { display: flex; gap: var(--space-3); align-items: flex-start; font-size: var(--fs-14); color: var(--ink-2); }
 .ginc li svg { flex: none; margin-top: var(--space-1); color: var(--ink); }
-.gticket { display: grid; gap: var(--space-4); }
-.gticket__card { display: grid; justify-items: center; text-align: center; gap: var(--space-1); }
-.gticket__qr { width: 200px; height: 200px; padding: var(--space-3); margin-bottom: var(--space-3); background: var(--cream); border-radius: var(--r-card); }
-.gticket__title { font-size: var(--fs-18, var(--fs-20)); font-weight: 600; color: var(--ink); }
-.gticket .btn--quiet { justify-self: center; }
+/* Gathering ticket (#/app/tickets/:id): Wallet-style. An Ink card with
+   Paper type (.theme-dark gives the dark-mode accent: Cortado #C8945E, or
+   Matcha #A6C46A), boarding-pass fields in two columns, the QR on a Paper
+   square inside the brick ring. ticket-image.js draws the same card into
+   the saved PNG from the data-paint marks, so keep them on what's drawn. */
+.gticket { display: grid; gap: var(--space-5); padding-bottom: var(--space-7); }
+.gt-lead { margin: 0; font-family: var(--font-sans); font-size: var(--fs-20); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
+.gt-lead:focus { outline: none; }
+.gt-card { display: grid; gap: var(--space-5); padding: var(--space-5); border-radius: var(--r-card); background: var(--bg); color: var(--ink); }
+/* On a dark screen the Ink card needs an edge to be seen */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gt-card { box-shadow: inset 0 0 0 1px var(--line-strong); } }
+:root[data-theme="dark"] .gt-card { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.gt-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.gt-card__mark { display: block; width: 32px; height: 32px; }
+.gt-card__mark svg { display: block; width: 100%; height: 100%; }
+.gt-label { display: block; font-size: var(--fs-12); font-weight: 500; line-height: 16px; letter-spacing: var(--track-caps); text-transform: uppercase; color: var(--ink); opacity: 0.45; }
+.gt-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin: 0; }
+.gt-field { display: grid; align-content: start; gap: var(--space-1); min-width: 0; }
+.gt-field dd { margin: 0; }
+.gt-value { font-size: var(--fs-16); font-weight: 400; line-height: 22px; letter-spacing: 0; color: var(--ink); overflow-wrap: anywhere; }
+.gt-qr { position: relative; justify-self: center; display: grid; place-items: center; width: 260px; height: 260px; }
+.gt-qr__ring { position: absolute; inset: 0; display: block; }
+.gt-qr__ring svg { display: block; width: 100%; height: 100%; }
+.gt-ring .brick.is-full { fill: var(--accent); }
+.gt-qr__square { position: relative; display: grid; place-items: center; width: 150px; height: 150px; border-radius: var(--r-card); background: var(--cream); }
+.gt-qr__code.qr { width: 130px; height: 130px; padding: 0; border-radius: 0; background: none; color: var(--black); }
+.gt-hint { margin: calc(var(--space-2) * -1) 0 0; font-size: var(--fs-12); line-height: 16px; letter-spacing: 0; text-align: center; color: var(--ink); opacity: 0.6; }
+.gt-actions { display: grid; gap: var(--space-3); }
+/* The official badge artwork, at its own proportions: 48px tall, centred */
+.wallet-badge { display: flex; justify-content: center; align-items: center; min-height: 48px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--r-input); transition: transform var(--dur-1) var(--ease); }
+.wallet-badge svg { display: block; height: 48px; width: auto; max-width: 100%; }
+.wallet-badge:active { transform: scale(0.98); }
+.wallet-badge:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.gt-about { justify-self: center; }
 
 /* ---- src/history.css ---- */
 /* =====================================================================
@@ -3972,6 +4001,14 @@ li:last-child > .branch-row { border-bottom: 0; }
 </template>
 <template id="logo-mark-animated">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="The Round" xmlns:c2pa="http://c2pa.org/manifest"><g transform="translate(-2.31,-14.88) scale(0.25147)"><g class="brick" style="--i:0;transform-origin:3474px 2525px"><polygon points="3725,2544 3626,2724 3637,2824 3737,2645" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="3223,2503 3235,2605 3636,2826 3626,2725" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="3325,2325 3226,2504 3624,2725 3723,2546" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:1;transform-origin:3183px 3035px"><polygon points="3407,3148 3247,3277 3219,3374 3380,3246" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="2960,2918 2931,3017 3217,3375 3246,3278" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="3121,2793 2962,2921 3245,3277 3405,3150" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:2;transform-origin:2719px 3394px"><polygon points="2882,3584 2686,3642 2622,3721 2819,3665" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="2557,3201 2493,3282 2621,3721 2684,3643" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="2755,3147 2558,3204 2683,3641 2880,3585" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:3;transform-origin:2153px 3549px"><polygon points="1939,3814 2142,3837 2230,3786 2027,3765" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="2077,3308 1987,3357 1935,3813 2025,3765" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="2077,3311 2025,3763 2228,3787 2281,3335" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:4;transform-origin:1570px 3475px"><polygon points="1271,3637 1450,3737 1551,3725 1371,3626" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="1591,3223 1489,3236 1269,3636 1370,3626" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="1592,3226 1370,3623 1548,3723 1770,3327" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:5;transform-origin:1060px 3184px"><polygon points="721,3219 849,3380 947,3407 818,3247" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="1177,2960 1078,2931 720,3217 819,3247" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="1175,2962 818,3245 945,3405 1302,3123" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:6;transform-origin:701px 2720px"><polygon points="374,2622 430,2819 511,2882 453,2686" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="894,2557 813,2493 374,2621 452,2684" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="892,2559 454,2683 510,2880 947,2756" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:7;transform-origin:546px 2152px"><polygon points="281,1939 258,2142 309,2230 330,2027" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="282,1935 330,2025 787,2077 738,1987" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="332,2025 308,2228 761,2280 784,2077" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:8;transform-origin:620px 1570px"><polygon points="458,1271 358,1450 370,1551 469,1371" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="459,1269 469,1370 872,1592 859,1489" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="471,1370 372,1549 770,1770 869,1591" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:9;transform-origin:912px 1060px"><polygon points="876,721 715,849 688,947 848,818" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="878,720 848,819 1135,1177 1164,1078" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="850,818 690,945 974,1302 1133,1174" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:10;transform-origin:1376px 701px"><polygon points="1473,374 1276,430 1213,511 1409,453" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="1474,374 1411,452 1538,894 1602,813" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="1412,454 1215,510 1340,948 1537,891" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:11;transform-origin:1942px 546px"><polygon points="1865,309 2068,330 2156,281 1953,258" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="2160,282 2070,330 2018,787 2108,738" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="1867,308 1814,760 2018,784 2070,332" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:12;transform-origin:2525px 620px"><polygon points="2544,370 2724,469 2824,458 2645,358" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="2826,459 2725,469 2504,872 2606,859" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="2547,372 2325,768 2504,869 2725,472" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:13;transform-origin:3035px 911px"><polygon points="3148,688 3277,848 3374,876 3246,715" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="3375,878 3278,849 2918,1135 3017,1164" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="3150,690 2793,972 2920,1133 3277,850" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g><g class="brick" style="--i:14;transform-origin:3394px 1376px"><polygon points="3584,1213 3642,1409 3721,1473 3665,1276" style="fill:var(--logo-top,#472B15);stroke:var(--logo-top,#472B15)" stroke-width="2" stroke-linejoin="round"/><polygon points="3721,1474 3643,1411 3201,1538 3282,1602" style="fill:var(--logo-side,#6E4422);stroke:var(--logo-side,#6E4422)" stroke-width="2" stroke-linejoin="round"/><polygon points="3585,1215 3148,1339 3203,1536 3641,1412" style="fill:var(--logo-face,#8C5A2E);stroke:var(--logo-face,#8C5A2E)" stroke-width="2" stroke-linejoin="round"/></g></g><path class="mark-r" d="M448.46473029045643 697.4585062240664V702.5H365.0V698.0186721991702Q375.64315352697093 698.0186721991702 383.48547717842325 690.1763485477178Q391.3278008298755 682.3340248962655 391.3278008298755 671.6908713692947V328.3091286307054Q391.3278008298755 317.6659751037344 383.48547717842325 309.82365145228215Q375.64315352697093 301.9813278008299 365.0 301.9813278008299V297.5H506.16182572614105Q540.8921161825726 297.5 563.8589211618257 305.34232365145226Q585.1452282157677 312.06431535269707 595.7883817427386 324.948132780083Q605.311203319502 337.2717842323651 605.311203319502 353.51659751037346Q605.311203319502 380.96473029045643 587.3858921161826 398.32987551867217Q576.7427385892116 408.97302904564316 547.0539419087137 424.097510373444Q525.2074688796681 435.3008298755187 515.1244813278008 442.58298755186723Q498.3195020746888 454.3464730290456 489.91701244813277 469.4709543568465Q479.83402489626553 487.39626556016594 479.83402489626553 512.603734439834Q479.83402489626553 536.1307053941908 496.07883817427387 569.1804979253112Q511.7634854771784 599.9896265560166 536.9709543568465 629.6784232365145Q562.1784232365145 659.9273858921161 587.9460580912863 677.8526970954357Q615.3941908713693 697.4585062240664 635.0 697.4585062240664V702.5H575.6224066390041Q570.5809128630706 702.5 551.5352697095436 686.2551867219917Q528.5684647302904 667.7697095435685 508.402489626556 643.6825726141079Q482.0746887966805 612.8734439834025 466.9502074688797 581.5041493775934Q448.46473029045643 542.8526970954357 448.46473029045643 507.0020746887967Q448.46473029045643 486.83609958506224 465.8298755186722 470.5912863070539Q475.9128630705394 460.50829875518673 504.4813278008299 443.14315352697093Q539.2116182572614 422.41701244813277 552.0954356846473 408.4128630705394Q574.5020746887967 385.4460580912863 574.5020746887967 354.6369294605809Q574.5020746887967 331.6701244813278 554.3360995850622 317.1058091286307Q534.7302904564315 301.9813278008299 505.04149377593365 301.9813278008299H448.46473029045643Q437.8215767634855 301.9813278008299 429.9792531120332 309.82365145228215Q422.1369294605809 317.6659751037344 422.1369294605809 328.3091286307054V671.6908713692947Q422.1369294605809 682.3340248962655 429.9792531120332 690.1763485477178Q437.8215767634855 697.4585062240664 448.46473029045643 697.4585062240664Z" style="fill:var(--logo-ink,#0B0B0B)"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozMGUwMzgyOC01ZWQyLTQyZjgtOTdlMC05NzNmZTA3ZjBlNzkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaKj1rZ4MZE51rpUL1RjxUqwAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo3MGIwOGI3Yi01NDZiLTQxM2EtODdjZC00ZThhODhmOTYzNTJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoN+iDq0b0xYyKVSc/epDkNgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggMrZxGRjFvogOTLM+tHr1UY7Ujsh3HkbZKd5BB7fYO+ykZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaHPjFr637e6w34mLX2dm8f4AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMu04rpAWPyF+5zels8VMDYoQ1ukPyi4iwdbEKkNYJVSZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GStRZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjMwZTAzODI4LTVlZDItNDJmOC05N2UwLTk3M2ZlMDdmMGU3OS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjFjZmNlZjcwLWJlMDItNDIwYy1iOWVhLTA0MTM3ZDY0NzJlMnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAytnEZGMW+iA5Msz60evVRjtSOyHceRtkp3kEHt9g77KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggSeSW5G931bG1KsNIgY5e0FYmNlC1RK8z/wa66n0JE9WiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg1pibfD3pAsZcFn4tnp9MlqgL1hAB1WNlcKimlSSReit0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFWl9qkxfkNEAQwwaghzBQUX9sORTLcXdB/J0PNPxJNgLUrqlj5dlrDzuVzuT3U6Wky8v0NzX2jo0Z0YPUS9b1g=</c2pa:manifest></metadata></svg>
+
+</template>
+<template id="badge-apple-wallet">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 222 70" role="img" aria-label="Add to Apple Wallet (placeholder)"><!-- PLACEHOLDER. Replace this whole file with Apple's official "Add to Apple Wallet" badge (SVG) from https://developer.apple.com/wallet/add-to-apple-wallet-guidelines/ . Do not edit or redraw the official artwork. --><rect x="1" y="1" width="220" height="68" rx="12" fill="none" stroke="#8E8D8A" stroke-width="1.5" stroke-dasharray="6 5"/><text x="111" y="32" text-anchor="middle" font-family="Montserrat, system-ui, sans-serif" font-size="13" fill="#5F5E5C">Apple Wallet badge</text><text x="111" y="50" text-anchor="middle" font-family="Montserrat, system-ui, sans-serif" font-size="11" fill="#8E8D8A">placeholder: add official file</text></svg>
+
+</template>
+<template id="badge-google-wallet">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 70" role="img" aria-label="Add to Google Wallet (placeholder)"><!-- PLACEHOLDER. Replace this whole file with Google's official "Add to Google Wallet" button (SVG) from https://developers.google.com/wallet/generic/resources/brand-guidelines . Do not edit or redraw the official artwork. --><rect x="1" y="1" width="250" height="68" rx="12" fill="none" stroke="#8E8D8A" stroke-width="1.5" stroke-dasharray="6 5"/><text x="126" y="32" text-anchor="middle" font-family="Montserrat, system-ui, sans-serif" font-size="13" fill="#5F5E5C">Google Wallet badge</text><text x="126" y="50" text-anchor="middle" font-family="Montserrat, system-ui, sans-serif" font-size="11" fill="#8E8D8A">placeholder: add official file</text></svg>
 
 </template>
 </div>
@@ -19482,6 +19519,496 @@ export function createContactShadow(THREE, groundY) {
 
 </script>
 <script>
+/* ---- src/wallet/ticket-pass.js ---- */
+/* =====================================================================
+   The Round — src/wallet/ticket-pass.js
+   A gathering ticket as wallet pass data. One plain ticket object is
+   built from the booking, then shaped for each wallet:
+
+     buildTicket(fields)                    -> the ticket object
+     toAppleWalletPassJson(ticket)          -> pass.json (eventTicket)
+     toGoogleWalletEventTicketObject(ticket) -> EventTicketObject JSON
+     toGoogleWalletEventTicketClass(ticket)  -> its EventTicketClass JSON
+     addToAppleWallet(ticket, opts)  /  addToGoogleWallet(ticket, opts)
+
+   Wallet passes must be signed on a server (Apple: a .pkpass signed with
+   the Pass Type ID certificate; Google: a JWT signed with a service
+   account key). Nothing secret lives here or anywhere in this repo: the
+   identifiers below are placeholders the server replaces from its own
+   environment. While WALLET_ENABLED is false the buttons only call
+   opts.onDisabled() (the app shows a "coming soon" sheet).
+   See docs/wallet-setup.md.
+
+   No DOM and no LCC store in the builders, so a server can run this file
+   as is (module.exports at the bottom).
+   ===================================================================== */
+(function (root) {
+  "use strict";
+
+  /** Off until the server endpoints exist (docs/wallet-setup.md). */
+  const WALLET_ENABLED = false;
+
+  const WALLET_CONFIG = {
+    enabled: WALLET_ENABLED,
+    // BACKEND: these endpoints build the ticket again from its id (never
+    // trust pass JSON sent by a phone), sign it, and answer with a link.
+    appleEndpoint: "/api/wallet/apple",
+    googleEndpoint: "/api/wallet/google",
+    // Placeholders only. The server sets the real values from its environment.
+    apple: {
+      passTypeIdentifier: "pass.REPLACE_ME.theround.gathering",
+      teamIdentifier: "REPLACE_TEAM_ID",
+      organizationName: "The Round",
+    },
+    google: {
+      issuerId: "REPLACE_ISSUER_ID",
+      issuerName: "The Round",
+    },
+  };
+
+  const COLOURS = {
+    ink: "#0B0B0B",
+    paper: "#FAF8F4",
+    coffee: "#C8945E",  // Cortado, the dark-mode accent
+    matcha: "#A6C46A",  // Matcha, the dark-mode accent
+  };
+  const TIME_ZONE = "Asia/Karachi";
+
+  // DEMO: approximate area centres in Lahore, so the pass can carry a
+  // location. Replace with each café's own coordinates before launch.
+  const AREA_GEO = {
+    gulberg: [31.5204, 74.3487],
+    liberty: [31.5106, 74.3446],
+    fortress: [31.5320, 74.3650],
+    dha: [31.4740, 74.4050],
+    "model-town": [31.4835, 74.3256],
+    "johar-town": [31.4697, 74.2728],
+    cantt: [31.5290, 74.3900],
+  };
+
+  const rgb = (hex) => {
+    const n = parseInt(hex.replace("#", ""), 16);
+    return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
+  };
+  /** ISO 8601 with the Lahore offset (+05:00), as both wallets want. */
+  const isoLahore = (ms) => new Date(ms + 5 * 3600 * 1000).toISOString().replace(/\.\d{3}Z$/, "+05:00");
+  const dateLabel = (ms) => new Date(ms).toLocaleDateString("en-GB", { timeZone: TIME_ZONE, weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const timeLabel = (ms) => new Date(ms).toLocaleTimeString("en-US", { timeZone: TIME_ZONE, hour: "numeric", minute: "2-digit" }).toLowerCase();
+
+  /**
+   * One ticket object from the booking. Plain values only, so the server
+   * can build the same object from its own records.
+   * fields: { ticketId, ref, barcode, gatheringId, title, typeLabel,
+   *           venue, address, areaId, startsAt (ms), endsAt (ms),
+   *           seat, holderName, memberNo, flavour: "coffee" | "matcha" }
+   */
+  function buildTicket(f) {
+    const geo = AREA_GEO[f.areaId] || AREA_GEO.gulberg;
+    return {
+      id: f.ticketId,
+      ref: f.ref,
+      barcode: f.barcode,                    // what the QR says: "LCC-TKT:<id>"
+      gatheringId: f.gatheringId,
+      title: f.title,
+      typeLabel: f.typeLabel || "Gathering",
+      venue: f.venue,
+      address: f.address || "",
+      location: { latitude: geo[0], longitude: geo[1], approximate: true },
+      startsAt: f.startsAt,
+      endsAt: f.endsAt || f.startsAt + 90 * 60 * 1000,
+      startsAtIso: isoLahore(f.startsAt),
+      endsAtIso: isoLahore(f.endsAt || f.startsAt + 90 * 60 * 1000),
+      dateLabel: dateLabel(f.startsAt),
+      timeLabel: timeLabel(f.startsAt),
+      seat: String(f.seat),
+      holderName: f.holderName,
+      memberNo: f.memberNo,
+      accent: f.flavour === "matcha" ? COLOURS.matcha : COLOURS.coffee,
+    };
+  }
+
+  /** Apple Wallet pass.json, eventTicket style. The server adds the images
+      (icon, logo) and signs it into a .pkpass. */
+  function toAppleWalletPassJson(t) {
+    const A = WALLET_CONFIG.apple;
+    return {
+      formatVersion: 1,
+      passTypeIdentifier: A.passTypeIdentifier,
+      teamIdentifier: A.teamIdentifier,
+      organizationName: A.organizationName,
+      serialNumber: t.id,
+      description: `The Round gathering ticket: ${t.title}`,
+      foregroundColor: rgb(COLOURS.paper),
+      backgroundColor: rgb(COLOURS.ink),
+      labelColor: rgb(t.accent),
+      relevantDate: t.startsAtIso,
+      expirationDate: t.endsAtIso,
+      locations: [{ latitude: t.location.latitude, longitude: t.location.longitude, relevantText: `${t.title} at ${t.venue}` }],
+      barcodes: [{ format: "PKBarcodeFormatQR", message: t.barcode, messageEncoding: "iso-8859-1", altText: t.ref }],
+      semantics: {
+        eventType: "PKEventTypeGeneric",
+        eventName: t.title,
+        venueName: t.venue,
+        venueLocation: { latitude: t.location.latitude, longitude: t.location.longitude },
+        eventStartDate: t.startsAtIso,
+        eventEndDate: t.endsAtIso,
+      },
+      eventTicket: {
+        primaryFields: [{ key: "gathering", label: "GATHERING", value: t.title }],
+        secondaryFields: [
+          { key: "cafe", label: "CAFÉ", value: t.venue },
+          { key: "date", label: "DATE", value: t.startsAtIso, dateStyle: "PKDateStyleMedium", timeStyle: "PKDateStyleNone" },
+        ],
+        auxiliaryFields: [
+          { key: "time", label: "TIME", value: t.startsAtIso, dateStyle: "PKDateStyleNone", timeStyle: "PKDateStyleShort" },
+          { key: "seat", label: "SEAT", value: t.seat },
+          { key: "name", label: "NAME", value: t.holderName },
+        ],
+        backFields: [
+          { key: "address", label: "Address", value: t.address || t.venue },
+          { key: "included", label: "Included", value: "One coffee, made at the café." },
+          { key: "door", label: "At the door", value: "Turn your brightness up at the door. Or give your name; the barista has the guest list." },
+          { key: "ref", label: "Ticket", value: t.ref },
+        ],
+      },
+    };
+  }
+
+  /** Google Wallet: one class per gathering (the event), one object per ticket. */
+  const googleClassId = (t) => `${WALLET_CONFIG.google.issuerId}.gathering-${t.gatheringId}`;
+  const localized = (value) => ({ defaultValue: { language: "en-GB", value } });
+
+  function toGoogleWalletEventTicketClass(t) {
+    return {
+      id: googleClassId(t),
+      issuerName: WALLET_CONFIG.google.issuerName,
+      reviewStatus: "UNDER_REVIEW",
+      eventName: localized(t.title),
+      venue: { name: localized(t.venue), address: localized(t.address || t.venue) },
+      dateTime: { start: t.startsAtIso, end: t.endsAtIso },
+      hexBackgroundColor: COLOURS.ink,
+    };
+  }
+
+  function toGoogleWalletEventTicketObject(t) {
+    return {
+      id: `${WALLET_CONFIG.google.issuerId}.${t.id}`,
+      classId: googleClassId(t),
+      state: "ACTIVE",
+      ticketHolderName: t.holderName,
+      ticketNumber: t.ref,
+      seatInfo: { seat: localized(t.seat) },
+      barcode: { type: "QR_CODE", value: t.barcode, alternateText: t.ref },
+      hexBackgroundColor: COLOURS.ink,
+      validTimeInterval: { start: { date: t.startsAtIso }, end: { date: t.endsAtIso } },
+      textModulesData: [
+        { id: "time", header: "Time", body: `${t.dateLabel}, ${t.timeLabel}` },
+        { id: "included", header: "Included", body: "One coffee, made at the café." },
+        { id: "door", header: "At the door", body: "Turn your brightness up at the door." },
+      ],
+    };
+  }
+
+  /* -------------------------------------------------------------------
+     The buttons. While WALLET_ENABLED is false they only call onDisabled.
+     Later: POST the ticket id; the server answers { url } (Apple: a
+     .pkpass download, Safari opens it in Wallet) or { saveUrl } (Google:
+     https://pay.google.com/gp/v/save/<signed JWT>).
+     ------------------------------------------------------------------- */
+  async function post(endpoint, t) {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ ticketId: t.id }),
+    });
+    if (!res.ok) throw new Error(`Wallet endpoint answered ${res.status}`);
+    return res.json();
+  }
+
+  async function addToAppleWallet(t, { onDisabled, onError } = {}) {
+    if (!WALLET_CONFIG.enabled) { if (onDisabled) onDisabled("apple"); return { ok: false, disabled: true }; }
+    try {
+      const { url } = await post(WALLET_CONFIG.appleEndpoint, t);
+      window.location.href = url;
+      return { ok: true };
+    } catch (err) { if (onError) onError(err); return { ok: false, error: err }; }
+  }
+
+  async function addToGoogleWallet(t, { onDisabled, onError } = {}) {
+    if (!WALLET_CONFIG.enabled) { if (onDisabled) onDisabled("google"); return { ok: false, disabled: true }; }
+    try {
+      const { saveUrl } = await post(WALLET_CONFIG.googleEndpoint, t);
+      window.location.href = saveUrl;
+      return { ok: true };
+    } catch (err) { if (onError) onError(err); return { ok: false, error: err }; }
+  }
+
+  /** Which badges to show: Apple on iPhone, iPad and Mac Safari; Google on
+      Android; both anywhere else (desktop Chrome, Firefox, Edge). */
+  function walletPlatforms(ua = (root.navigator && root.navigator.userAgent) || "", nav = root.navigator || {}) {
+    const ios = /iPhone|iPad|iPod/.test(ua) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
+    const android = /Android/i.test(ua);
+    const macSafari = /Macintosh/.test(ua) && /Safari\//.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua);
+    if (ios || macSafari) return { apple: true, google: false };
+    if (android) return { apple: false, google: true };
+    return { apple: true, google: true };
+  }
+
+  const api = {
+    WALLET_ENABLED, WALLET_CONFIG, COLOURS,
+    buildTicket, toAppleWalletPassJson, toGoogleWalletEventTicketObject, toGoogleWalletEventTicketClass,
+    addToAppleWallet, addToGoogleWallet, walletPlatforms,
+  };
+  if (root.LCC) root.LCC.walletPass = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* ---- src/ticket-image.js ---- */
+/* =====================================================================
+   The Round — ticket-image.js
+   "Save image" for a gathering ticket: the ticket card drawn onto a
+   canvas at 3x and saved as a PNG. No libraries: the card is drawn from
+   its own layout (each marked part measured where it sits), with the
+   same fonts (already loaded by the page), the QR from qrcode-generator
+   (already on the page) and the logo from the inlined mark.svg's shapes.
+   Canvas drawing never uses <foreignObject>, so Safari keeps the canvas
+   readable.
+
+   Marks inside the card:
+     data-paint="text"   any text element (font, colour, opacity, case,
+                         tracking and alignment are read from its style)
+     data-paint="box"    a filled rounded box (the QR's Paper square)
+     data-paint="qr"     the QR; data-qr="<payload>"
+     data-paint="ring"   a ui.brickRing svg; data-ring="total,size,radius,length,twist"
+     data-paint="logo"   a ui.logo svg; data-logo="mark"
+
+   LCC.ticketImage.render(card, { scale }) -> Promise<Blob>
+   LCC.ticketImage.save(blob, fileName)    -> "shared" | "downloaded"
+   ===================================================================== */
+(function () {
+  "use strict";
+  const LCC = window.LCC;
+  const PAPER = "#FAF8F4";
+
+  function roundRect(x, l, t, w, h, r) {
+    const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+    x.beginPath();
+    x.moveTo(l + rr, t);
+    x.arcTo(l + w, t, l + w, t + h, rr);
+    x.arcTo(l + w, t + h, l, t + h, rr);
+    x.arcTo(l, t + h, l, t, rr);
+    x.arcTo(l, t, l + w, t, rr);
+    x.closePath();
+  }
+
+  /** Text with tracking: the canvas's own letterSpacing where it exists, else letter by letter. */
+  const nativeTracking = (() => { try { return "letterSpacing" in document.createElement("canvas").getContext("2d"); } catch { return false; } })();
+  function measure(x, text, ls) {
+    if (!ls || nativeTracking) return x.measureText(text).width;
+    return x.measureText(text).width + ls * Math.max(0, text.length - 1);
+  }
+  function drawText(x, text, left, y, ls) {
+    if (!ls || nativeTracking) { x.fillText(text, left, y); return; }
+    let at = left;
+    for (const ch of text) { x.fillText(ch, at, y); at += x.measureText(ch).width + ls; }
+  }
+  function wrap(x, text, width, ls) {
+    const words = text.split(/\s+/).filter(Boolean);
+    const lines = [];
+    let line = "";
+    for (const w of words) {
+      const next = line ? `${line} ${w}` : w;
+      if (line && measure(x, next, ls) > width + 0.5) { lines.push(line); line = w; } else line = next;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function paintText(x, el, r) {
+    const cs = getComputedStyle(el);
+    let text = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (!text) return;
+    if (cs.textTransform === "uppercase") text = text.toUpperCase();
+    const size = parseFloat(cs.fontSize);
+    const lh = cs.lineHeight === "normal" ? size * 1.25 : parseFloat(cs.lineHeight);
+    const ls = cs.letterSpacing === "normal" ? 0 : parseFloat(cs.letterSpacing) || 0;
+    x.save();
+    x.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+    if (nativeTracking) x.letterSpacing = `${ls}px`;
+    x.fillStyle = cs.color;
+    x.globalAlpha = parseFloat(cs.opacity) || 1;
+    x.textBaseline = "middle";
+    const lines = wrap(x, text, r.w, ls);
+    lines.forEach((line, i) => {
+      const w = measure(x, line, ls);
+      const left = cs.textAlign === "center" ? r.x + (r.w - w) / 2 : cs.textAlign === "right" || cs.textAlign === "end" ? r.x + r.w - w : r.x;
+      drawText(x, line, left, r.y + lh * (i + 0.5), ls);
+    });
+    x.restore();
+  }
+
+  function paintBox(x, el, r) {
+    const cs = getComputedStyle(el);
+    x.fillStyle = cs.backgroundColor;
+    roundRect(x, r.x, r.y, r.w, r.h, parseFloat(cs.borderTopLeftRadius) || 0);
+    x.fill();
+  }
+
+  function paintQr(x, el, r) {
+    const payload = el.dataset.qr;
+    if (typeof window.qrcode !== "function" || !payload) return;
+    const qr = window.qrcode(0, "M");
+    qr.addData(payload);
+    qr.make();
+    const n = qr.getModuleCount();
+    const cell = Math.min(r.w, r.h) / (n + 2);   // one module of quiet zone each side, as ui.qrSvg
+    // One path for every module, filled once: no hairline seams between neighbours
+    const path = new Path2D();
+    for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
+      if (qr.isDark(row, col)) path.rect(r.x + (col + 1) * cell, r.y + (row + 1) * cell, cell, cell);
+    }
+    x.fillStyle = getComputedStyle(el).color;
+    x.fill(path, "nonzero");
+  }
+
+  /** The same geometry as ui.brickRing, in the svg's box. */
+  function paintRing(x, el, r) {
+    const [total, size, radius, length, twist] = el.dataset.ring.split(",").map(Number);
+    const brick = el.querySelector(".brick");
+    const fill = brick ? getComputedStyle(brick).fill : getComputedStyle(el).color;
+    const s = r.w / size, c = size / 2;
+    const slots = total + 1, step = 360 / slots;
+    const arc = (2 * Math.PI * radius) / slots;
+    const width = Math.max(4, Math.min(length * 0.5, arc * 0.45));
+    const rad = Math.PI / 180;
+    x.save();
+    x.translate(r.x, r.y);
+    x.scale(s, s);
+    x.fillStyle = fill;
+    for (let i = 0; i < total; i++) {
+      x.save();
+      x.translate(c, c);
+      x.rotate((i + 1) * step * rad);
+      x.translate(radius, 0);
+      x.rotate(twist * rad);
+      roundRect(x, -length / 2, -width / 2, length, width, Math.min(2.5, width / 3));
+      x.fill();
+      x.restore();
+    }
+    x.restore();
+  }
+
+  /** The inlined logo's own shapes (polygons and paths), its colours from the card's --logo-* values. */
+  function paintLogo(x, el, r, card) {
+    const tpl = document.getElementById(`logo-${el.dataset.logo || "mark"}`);
+    const svg = tpl && (tpl.content || tpl).querySelector("svg");
+    if (!svg) return;
+    const vb = (svg.getAttribute("viewBox") || "0 0 1000 1000").split(/\s+/).map(Number);
+    const vars = getComputedStyle(card);
+    const colour = (style) => {
+      const m = /var\((--[\w-]+)\s*,\s*([^)]+)\)/.exec(style || "");
+      return m ? (vars.getPropertyValue(m[1]).trim() || m[2].trim()) : (style || "#000");
+    };
+    x.save();
+    x.translate(r.x, r.y);
+    x.scale(r.w / vb[2], r.h / vb[3]);
+    x.translate(-vb[0], -vb[1]);
+    svg.querySelectorAll("polygon, path").forEach((shape) => {
+      x.save();
+      // Apply each ancestor <g transform="translate(a,b) scale(k)"> (mark.svg has one)
+      const chain = [];
+      for (let p = shape.parentElement; p && p !== svg; p = p.parentElement) chain.unshift(p.getAttribute("transform") || "");
+      chain.forEach((tr) => {
+        const t = /translate\(\s*([-\d.]+)[ ,]+([-\d.]+)\s*\)/.exec(tr); if (t) x.translate(+t[1], +t[2]);
+        const k = /scale\(\s*([-\d.]+)(?:[ ,]+([-\d.]+))?\s*\)/.exec(tr); if (k) x.scale(+k[1], k[2] != null ? +k[2] : +k[1]);
+      });
+      const style = shape.getAttribute("style") || "";
+      const fillDecl = /fill:\s*([^;]+)/.exec(style)?.[1] || shape.getAttribute("fill") || "";
+      const path = shape.tagName.toLowerCase() === "polygon"
+        ? new Path2D("M" + (shape.getAttribute("points") || "").trim().split(/\s+/).join("L") + "Z")
+        : new Path2D(shape.getAttribute("d") || "");
+      x.fillStyle = colour(fillDecl);
+      x.fill(path);
+      const strokeDecl = /stroke:\s*([^;]+)/.exec(style)?.[1];
+      if (strokeDecl) { x.strokeStyle = colour(strokeDecl); x.lineWidth = +(shape.getAttribute("stroke-width") || 1); x.lineJoin = "round"; x.stroke(path); }
+      x.restore();
+    });
+    x.restore();
+  }
+
+  /**
+   * Draw the card (with a Paper margin) at `scale` and return a PNG blob.
+   * Positions are measured in the card's own CSS pixels, so the desktop
+   * frame's zoom doesn't matter.
+   */
+  async function render(card, { scale = 3, margin = 20 } = {}) {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const box = card.getBoundingClientRect();
+    const W0 = card.offsetWidth, H0 = card.offsetHeight;
+    if (!W0 || !box.width) throw new Error("The ticket isn't on screen.");
+    const k = box.width / W0;                       // CSS zoom on the desktop phone frame
+    const rel = (el) => { const r = el.getBoundingClientRect(); return { x: (r.left - box.left) / k, y: (r.top - box.top) / k, w: r.width / k, h: r.height / k }; };
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round((W0 + margin * 2) * scale);
+    canvas.height = Math.round((H0 + margin * 2) * scale);
+    const x = canvas.getContext("2d");
+    x.scale(scale, scale);
+    x.fillStyle = PAPER;
+    x.fillRect(0, 0, W0 + margin * 2, H0 + margin * 2);
+    x.translate(margin, margin);
+
+    const cs = getComputedStyle(card);
+    x.fillStyle = cs.backgroundColor;
+    roundRect(x, 0, 0, W0, H0, parseFloat(cs.borderTopLeftRadius) || 20);
+    x.fill();
+
+    card.querySelectorAll("[data-paint]").forEach((el) => {
+      const r = rel(el);
+      const kind = el.dataset.paint;
+      if (kind === "text") paintText(x, el, r);
+      else if (kind === "box") paintBox(x, el, r);
+      else if (kind === "qr") paintQr(x, el, r);
+      else if (kind === "ring") paintRing(x, el, r);
+      else if (kind === "logo") paintLogo(x, el, r, card);
+    });
+
+    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed"))), "image/png"));
+  }
+
+  const isPhone = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  /**
+   * Phones: the share sheet with the file (iPhone offers "Save Image" to
+   * Photos). Elsewhere, or where sharing files isn't possible (http on a
+   * local network, older browsers): a normal download.
+   */
+  async function save(blob, fileName) {
+    const file = typeof File === "function" ? new File([blob], fileName, { type: "image/png" }) : null;
+    if (file && isPhone() && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });   // files only: extra text can hide "Save Image" on iOS
+      return "shared";
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return "downloaded";
+  }
+
+  LCC.ticketImage = { render, save };
+})();
+
+</script>
+<script>
 /* ---- src/app-gatherings.js ---- */
 /* =====================================================================
    The Round — app-gatherings.js
@@ -19720,15 +20247,82 @@ export function createContactShadow(THREE, groundY) {
     const { view } = ctx;
     const x0 = S.ticket(ticketId);
     if (!x0 || x0.ticket.memberId !== ctx.member().id) return { redirect: "#/app/gatherings" };
-    function statusHtml() {
-      const x = S.ticket(ticketId);
-      return x.checkIn
-        ? html`<p class="t-body"><strong>Checked in at ${fmt.time(x.checkIn.at)}.</strong></p><p class="t-small t-muted">Your coffee is included. Enjoy the evening.</p>`
-        : html`<p class="t-body">Show this at the counter when you arrive.</p><p class="t-small t-muted">Or give your name; the barista has the guest list. Your coffee is included.</p>`;
-    }
-    const paint = () => { const n = $("[data-t-status]", view); if (n) n.innerHTML = statusHtml().s; };
     const { ticket: t, gathering: g } = x0;
     const m = ctx.member();
+    const W = LCC.walletPass;
+    // Seat: the order the seat was booked in (gatherings have open seating; this is the guest-list number)
+    const seat = Math.max(1, (g.tickets || []).findIndex((k) => k.id === t.id) + 1 || g.taken);
+    const flavour = document.documentElement.dataset.flavour === "matcha" ? "matcha" : "coffee";
+    const pass = W.buildTicket({
+      ticketId: t.id, ref: S.ticketRef(t), barcode: S.ticketPayload(t), gatheringId: g.id,
+      title: g.title, typeLabel: g.typeLabel, venue: branchName(g), address: g.cafe?.address || "", areaId: g.cafe?.area,
+      startsAt: g.at, endsAt: g.endsAt, seat, holderName: S.fullName(m), memberNo: m.memberNo, flavour,
+    });
+    const isoDay = new Date(g.at - new Date(g.at).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const slug = g.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const fileName = `the-round-ticket-${slug}-${isoDay}.png`;
+    const show = W.walletPlatforms();
+
+    function leadText() {
+      const x = S.ticket(ticketId);
+      if (x.checkIn) return `Checked in at ${fmt.time(x.checkIn.at)}. Enjoy.`;
+      if (x.gathering.past) return "This gathering has finished.";
+      return "You’re in. See you there.";
+    }
+    const field = (label, value, cls = "") => html`<div class="gt-field ${cls}">
+        <dt class="gt-label" data-paint="text">${label}</dt>
+        <dd class="gt-value" data-paint="text">${value}</dd>
+      </div>`;
+    // Official badge artwork, inlined by build.sh from src/logos/wallet/ (never redrawn)
+    const badge = (id) => { const tpl = document.getElementById(`badge-${id}`); return raw(tpl ? tpl.innerHTML.trim() : ""); };
+
+    /* Save image: drawn once the sheet has settled, so a tap can share at
+       once (iOS only shares inside the tap) */
+    let png = null, rendering = null;
+    const card = () => $("[data-ticket-card]", view);
+    const prerender = () => (rendering ||= LCC.ticketImage.render(card()).then((b) => (png = b)).catch((err) => { rendering = null; throw err; }));
+    async function saveImage() {
+      try {
+        const blob = png || (await prerender());
+        const how = await LCC.ticketImage.save(blob, fileName);
+        if (how === "downloaded") ctx.toast("Ticket saved as an image.", { iconName: "check" });
+      } catch (err) {
+        if (err && err.name === "AbortError") return; // closed the share sheet
+        console.warn("[LCC] ticket image", err);
+        ctx.toast("Couldn’t save the image. A screenshot works too.");
+      }
+    }
+
+    /* Wallets are off until the server signs passes: a quiet sheet instead */
+    let soon = null;
+    function openSoon() {
+      if (!soon) {
+        soon = document.createElement("div");
+        soon.className = "sheet";
+        soon.id = "ticket-wallet-sheet";
+        soon.setAttribute("role", "dialog");
+        soon.setAttribute("aria-modal", "true");
+        soon.setAttribute("aria-labelledby", "twallet-title");
+        soon.setAttribute("aria-hidden", "true");
+        soon.innerHTML = ui.sheetPanel({
+          id: "twallet-title", title: "Wallet passes are coming soon.",
+          body: html`<p class="t-body t-muted">Save the image for now.</p>`,
+          foot: html`<button type="button" class="btn btn--primary btn--block" data-soon-save>Save image</button>`,
+        }).s;
+        soon.addEventListener("click", (e) => { if (e.target.closest("[data-soon-save]")) { ui.closeSheet(soon); saveImage(); } });
+        ctx.el.querySelector(".phone__screen").appendChild(soon);
+      }
+      ui.openSheet(soon);
+    }
+    const walletOpts = { onDisabled: openSoon, onError: () => ctx.toast("Couldn’t add the pass. Save the image for now.") };
+
+    function onClick(e) {
+      const w = e.target.closest("[data-ticket-wallet]");
+      if (w) { (w.dataset.ticketWallet === "apple" ? W.addToAppleWallet : W.addToGoogleWallet)(pass, walletOpts); return; }
+      if (e.target.closest("[data-save-ticket]")) saveImage();
+    }
+    const paint = () => { const n = $("[data-t-lead]", view); if (n) n.textContent = leadText(); };
+
     return {
       html: html`
         <div class="cafe-detail">
@@ -19736,20 +20330,47 @@ export function createContactShadow(THREE, groundY) {
             <button type="button" class="icon-btn" data-back="#/app/gatherings" aria-label="Back">${icon("arrowLeft")}</button>
           </div>
           <div class="app-screen gticket">
-            <p class="eyebrow">My tickets</p>
-            <h1 class="t-title" tabindex="-1">Your ticket</h1>
-            <div class="card gticket__card">
-              <div class="qr gticket__qr" role="img" aria-label="QR code for ticket ${S.ticketRef(t)}">${raw(ui.qrSvg(S.ticketPayload(t), { fallback: `Ticket ${S.ticketRef(t)}` }))}</div>
-              <p class="gticket__title">${g.title}</p>
-              <p class="t-small t-muted num">${fmt.date(g.at)} · ${fmt.time(g.at)}</p>
-              <p class="t-small t-muted">${branchName(g)}</p>
-              <p class="t-small num">${S.fullName(m)} · ${fmt.lcc(m.memberNo)} · Ticket ${S.ticketRef(t)}</p>
+            <h1 class="gt-lead" tabindex="-1" data-t-lead>${leadText()}</h1>
+
+            <div class="gt-card theme-dark" data-ticket-card>
+              <div class="gt-card__head">
+                <span class="gt-card__mark" data-paint="logo" data-logo="mark">${ui.logo("mark")}</span>
+                <span class="gt-label" data-paint="text">${g.typeLabel}</span>
+              </div>
+              <dl class="gt-fields">
+                ${field("Gathering", g.title)}
+                ${field("Café", branchName(g))}
+                ${field("Date", new Date(g.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }))}
+                ${field("Time", fmt.time(g.at))}
+                ${field("Seat", String(seat))}
+                ${field("Name", S.fullName(m))}
+              </dl>
+              <div class="gt-qr">
+                <span class="gt-qr__ring" data-paint="ring" data-ring="15,260,118,22,14">${ui.brickRing({ total: 15, filled: 15, size: 260, radius: 118, length: 22, twist: 14, cls: "gt-ring" })}</span>
+                <div class="gt-qr__square" data-paint="box">
+                  <div class="qr gt-qr__code" data-paint="qr" data-qr="${S.ticketPayload(t)}" role="img" aria-label="QR code for ticket ${S.ticketRef(t)}">${raw(ui.qrSvg(S.ticketPayload(t), { fallback: `Ticket ${S.ticketRef(t)}` }))}</div>
+                </div>
+              </div>
+              <p class="gt-hint" data-paint="text">Turn your brightness up at the door.</p>
             </div>
-            <div class="stack" style="--stack-gap:var(--space-1)" data-t-status>${statusHtml()}</div>
-            <a class="btn btn--quiet" href="#/app/gatherings/${g.id}">About this gathering</a>
+
+            <div class="gt-actions">
+              ${show.apple ? html`<button type="button" class="wallet-badge" data-ticket-wallet="apple" aria-label="Add to Apple Wallet">${badge("apple-wallet")}</button>` : ""}
+              ${show.google ? html`<button type="button" class="wallet-badge" data-ticket-wallet="google" aria-label="Add to Google Wallet">${badge("google-wallet")}</button>` : ""}
+              <button type="button" class="btn btn--primary btn--block" data-save-ticket>Save image</button>
+            </div>
+            <a class="btn btn--quiet gt-about" href="#/app/gatherings/${g.id}">About this gathering</a>
           </div>
         </div>`.s,
-      mount() { return () => {}; },
+      mount() {
+        view.addEventListener("click", onClick);
+        const warm = setTimeout(() => { prerender().catch(() => {}); }, 450);
+        return () => {
+          clearTimeout(warm);
+          view.removeEventListener("click", onClick);
+          if (soon) { ui.closeSheet(soon); soon.remove(); }
+        };
+      },
       on: { ledger: paint, snapshot: paint },
     };
   };

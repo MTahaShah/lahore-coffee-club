@@ -235,15 +235,82 @@
     const { view } = ctx;
     const x0 = S.ticket(ticketId);
     if (!x0 || x0.ticket.memberId !== ctx.member().id) return { redirect: "#/app/gatherings" };
-    function statusHtml() {
-      const x = S.ticket(ticketId);
-      return x.checkIn
-        ? html`<p class="t-body"><strong>Checked in at ${fmt.time(x.checkIn.at)}.</strong></p><p class="t-small t-muted">Your coffee is included. Enjoy the evening.</p>`
-        : html`<p class="t-body">Show this at the counter when you arrive.</p><p class="t-small t-muted">Or give your name; the barista has the guest list. Your coffee is included.</p>`;
-    }
-    const paint = () => { const n = $("[data-t-status]", view); if (n) n.innerHTML = statusHtml().s; };
     const { ticket: t, gathering: g } = x0;
     const m = ctx.member();
+    const W = LCC.walletPass;
+    // Seat: the order the seat was booked in (gatherings have open seating; this is the guest-list number)
+    const seat = Math.max(1, (g.tickets || []).findIndex((k) => k.id === t.id) + 1 || g.taken);
+    const flavour = document.documentElement.dataset.flavour === "matcha" ? "matcha" : "coffee";
+    const pass = W.buildTicket({
+      ticketId: t.id, ref: S.ticketRef(t), barcode: S.ticketPayload(t), gatheringId: g.id,
+      title: g.title, typeLabel: g.typeLabel, venue: branchName(g), address: g.cafe?.address || "", areaId: g.cafe?.area,
+      startsAt: g.at, endsAt: g.endsAt, seat, holderName: S.fullName(m), memberNo: m.memberNo, flavour,
+    });
+    const isoDay = new Date(g.at - new Date(g.at).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const slug = g.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const fileName = `the-round-ticket-${slug}-${isoDay}.png`;
+    const show = W.walletPlatforms();
+
+    function leadText() {
+      const x = S.ticket(ticketId);
+      if (x.checkIn) return `Checked in at ${fmt.time(x.checkIn.at)}. Enjoy.`;
+      if (x.gathering.past) return "This gathering has finished.";
+      return "You’re in. See you there.";
+    }
+    const field = (label, value, cls = "") => html`<div class="gt-field ${cls}">
+        <dt class="gt-label" data-paint="text">${label}</dt>
+        <dd class="gt-value" data-paint="text">${value}</dd>
+      </div>`;
+    // Official badge artwork, inlined by build.sh from src/logos/wallet/ (never redrawn)
+    const badge = (id) => { const tpl = document.getElementById(`badge-${id}`); return raw(tpl ? tpl.innerHTML.trim() : ""); };
+
+    /* Save image: drawn once the sheet has settled, so a tap can share at
+       once (iOS only shares inside the tap) */
+    let png = null, rendering = null;
+    const card = () => $("[data-ticket-card]", view);
+    const prerender = () => (rendering ||= LCC.ticketImage.render(card()).then((b) => (png = b)).catch((err) => { rendering = null; throw err; }));
+    async function saveImage() {
+      try {
+        const blob = png || (await prerender());
+        const how = await LCC.ticketImage.save(blob, fileName);
+        if (how === "downloaded") ctx.toast("Ticket saved as an image.", { iconName: "check" });
+      } catch (err) {
+        if (err && err.name === "AbortError") return; // closed the share sheet
+        console.warn("[LCC] ticket image", err);
+        ctx.toast("Couldn’t save the image. A screenshot works too.");
+      }
+    }
+
+    /* Wallets are off until the server signs passes: a quiet sheet instead */
+    let soon = null;
+    function openSoon() {
+      if (!soon) {
+        soon = document.createElement("div");
+        soon.className = "sheet";
+        soon.id = "ticket-wallet-sheet";
+        soon.setAttribute("role", "dialog");
+        soon.setAttribute("aria-modal", "true");
+        soon.setAttribute("aria-labelledby", "twallet-title");
+        soon.setAttribute("aria-hidden", "true");
+        soon.innerHTML = ui.sheetPanel({
+          id: "twallet-title", title: "Wallet passes are coming soon.",
+          body: html`<p class="t-body t-muted">Save the image for now.</p>`,
+          foot: html`<button type="button" class="btn btn--primary btn--block" data-soon-save>Save image</button>`,
+        }).s;
+        soon.addEventListener("click", (e) => { if (e.target.closest("[data-soon-save]")) { ui.closeSheet(soon); saveImage(); } });
+        ctx.el.querySelector(".phone__screen").appendChild(soon);
+      }
+      ui.openSheet(soon);
+    }
+    const walletOpts = { onDisabled: openSoon, onError: () => ctx.toast("Couldn’t add the pass. Save the image for now.") };
+
+    function onClick(e) {
+      const w = e.target.closest("[data-ticket-wallet]");
+      if (w) { (w.dataset.ticketWallet === "apple" ? W.addToAppleWallet : W.addToGoogleWallet)(pass, walletOpts); return; }
+      if (e.target.closest("[data-save-ticket]")) saveImage();
+    }
+    const paint = () => { const n = $("[data-t-lead]", view); if (n) n.textContent = leadText(); };
+
     return {
       html: html`
         <div class="cafe-detail">
@@ -251,20 +318,47 @@
             <button type="button" class="icon-btn" data-back="#/app/gatherings" aria-label="Back">${icon("arrowLeft")}</button>
           </div>
           <div class="app-screen gticket">
-            <p class="eyebrow">My tickets</p>
-            <h1 class="t-title" tabindex="-1">Your ticket</h1>
-            <div class="card gticket__card">
-              <div class="qr gticket__qr" role="img" aria-label="QR code for ticket ${S.ticketRef(t)}">${raw(ui.qrSvg(S.ticketPayload(t), { fallback: `Ticket ${S.ticketRef(t)}` }))}</div>
-              <p class="gticket__title">${g.title}</p>
-              <p class="t-small t-muted num">${fmt.date(g.at)} · ${fmt.time(g.at)}</p>
-              <p class="t-small t-muted">${branchName(g)}</p>
-              <p class="t-small num">${S.fullName(m)} · ${fmt.lcc(m.memberNo)} · Ticket ${S.ticketRef(t)}</p>
+            <h1 class="gt-lead" tabindex="-1" data-t-lead>${leadText()}</h1>
+
+            <div class="gt-card theme-dark" data-ticket-card>
+              <div class="gt-card__head">
+                <span class="gt-card__mark" data-paint="logo" data-logo="mark">${ui.logo("mark")}</span>
+                <span class="gt-label" data-paint="text">${g.typeLabel}</span>
+              </div>
+              <dl class="gt-fields">
+                ${field("Gathering", g.title)}
+                ${field("Café", branchName(g))}
+                ${field("Date", new Date(g.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }))}
+                ${field("Time", fmt.time(g.at))}
+                ${field("Seat", String(seat))}
+                ${field("Name", S.fullName(m))}
+              </dl>
+              <div class="gt-qr">
+                <span class="gt-qr__ring" data-paint="ring" data-ring="15,260,118,22,14">${ui.brickRing({ total: 15, filled: 15, size: 260, radius: 118, length: 22, twist: 14, cls: "gt-ring" })}</span>
+                <div class="gt-qr__square" data-paint="box">
+                  <div class="qr gt-qr__code" data-paint="qr" data-qr="${S.ticketPayload(t)}" role="img" aria-label="QR code for ticket ${S.ticketRef(t)}">${raw(ui.qrSvg(S.ticketPayload(t), { fallback: `Ticket ${S.ticketRef(t)}` }))}</div>
+                </div>
+              </div>
+              <p class="gt-hint" data-paint="text">Turn your brightness up at the door.</p>
             </div>
-            <div class="stack" style="--stack-gap:var(--space-1)" data-t-status>${statusHtml()}</div>
-            <a class="btn btn--quiet" href="#/app/gatherings/${g.id}">About this gathering</a>
+
+            <div class="gt-actions">
+              ${show.apple ? html`<button type="button" class="wallet-badge" data-ticket-wallet="apple" aria-label="Add to Apple Wallet">${badge("apple-wallet")}</button>` : ""}
+              ${show.google ? html`<button type="button" class="wallet-badge" data-ticket-wallet="google" aria-label="Add to Google Wallet">${badge("google-wallet")}</button>` : ""}
+              <button type="button" class="btn btn--primary btn--block" data-save-ticket>Save image</button>
+            </div>
+            <a class="btn btn--quiet gt-about" href="#/app/gatherings/${g.id}">About this gathering</a>
           </div>
         </div>`.s,
-      mount() { return () => {}; },
+      mount() {
+        view.addEventListener("click", onClick);
+        const warm = setTimeout(() => { prerender().catch(() => {}); }, 450);
+        return () => {
+          clearTimeout(warm);
+          view.removeEventListener("click", onClick);
+          if (soon) { ui.closeSheet(soon); soon.remove(); }
+        };
+      },
       on: { ledger: paint, snapshot: paint },
     };
   };
