@@ -308,7 +308,7 @@
     };
   }
   const methodLabel = () => kit().methodLabel(pay.method);
-  const processingHtml = () => html`<div class="pay-state" role="status"><span class="spinner" aria-hidden="true"></span>
+  const processingHtml = () => html`<div class="pay-state" role="status">${ui.logoRing({ filled: 15, cls: "ring-loader", stagger: true })}
     <p class="t-h3">${pay.method === "card" ? "Checking your card" : `Waiting for ${methodLabel()}`}</p>
     <p class="t-small t-muted num">${pay.method === "card" ? "This takes a few seconds." : `Approve the request sent to ${pay.phone}.`}</p></div>`;
 
@@ -852,7 +852,7 @@
     function bodyHtml() {
       if (!g()) {
         return html`<div class="stack table__wait" style="--stack-gap:var(--space-3)">
-          <span class="spinner" aria-hidden="true"></span>
+          ${ui.logoRing({ filled: 15, cls: "ring-loader", stagger: true })}
           <h1 class="t-h2">Finding the table…</h1>
           <p class="t-small t-muted">It appears as soon as the host’s phone is online. Keep this open.</p>
         </div>`;

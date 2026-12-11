@@ -661,7 +661,7 @@
       const m = ctx.member();
       if (!cc || cc.closed) {
         return html`<div class="stack table__wait" style="--stack-gap:var(--space-3)">
-          <span class="spinner" aria-hidden="true"></span>
+          ${ui.logoRing({ filled: 15, cls: "ring-loader", stagger: true })}
           <h1 class="t-h2">Finding the Circle…</h1>
           <p class="t-small t-muted">It appears as soon as a member’s phone is online. Keep this open.</p>
         </div>`;

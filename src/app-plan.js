@@ -312,7 +312,7 @@
         const who = pay.method === "card" ? "Checking your card" : `Waiting for ${methodLabel(pay.method)}`;
         const line = pay.method === "card" ? "This takes a few seconds." : `Approve the request sent to ${pay.phone}.`;
         return html`<div class="pay-state" role="status">
-          <span class="spinner" aria-hidden="true"></span>
+          ${ui.logoRing({ filled: 15, cls: "ring-loader", stagger: true })}
           <p class="t-h3">${who}</p>
           <p class="t-small t-muted num">${line}</p>
         </div>`;

@@ -1013,11 +1013,11 @@
             <section class="app-section" aria-labelledby="drinks-h">
               <h2 class="eyebrow app-section__title" id="drinks-h">Drinks</h2>
               <p class="t-small t-muted">Menu prices. With ${S.passTier().name}: ${S.memberOffer(c.id).percent}% off ${S.passTier().dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}.</p>
-              <ul role="list">
+              <ul role="list" class="ilist">
                 ${(matchaMode() ? [...c.drinks.filter(isMatcha), ...c.drinks.filter((d) => !isMatcha(d))] : c.drinks).map((d) => html`<li>
-                  <button type="button" class="row drink-row" data-start-order="${c.id}" data-drink="${d.id}" aria-label="${d.name}, ${fmt.rs(d.price)}, ${bandLabel(c, d)}. Order for pickup">
-                    <span class="row__main"><span class="row__title">${d.name}</span><span class="row__meta num">${fmt.rs(d.price)}${topUpFor(c, d)}</span></span>
-                    <span class="badge">${bandLabel(c, d)}</span>
+                  <button type="button" class="ilist__row drink-row" data-start-order="${c.id}" data-drink="${d.id}" aria-label="${d.name}, ${fmt.rs(d.price)}, ${bandLabel(c, d)}. Order for pickup">
+                    <span class="ilist__main"><span class="ilist__label">${d.name}</span>${bandLabel(c, d) !== "Classic" ? html`<span class="ilist__sub">${bandLabel(c, d)}</span>` : ""}</span>
+                    <span class="ilist__value num">${fmt.rs(d.price)}${topUpFor(c, d)}</span>
                   </button>
                 </li>`)}
               </ul>

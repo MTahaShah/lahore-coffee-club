@@ -312,8 +312,9 @@
     sheet._dragBound = true;
     let startY = 0, dy = 0, t0 = 0, active = false;
     sheet.addEventListener("pointerdown", (e) => {
-      const handle = e.target.closest(".sheet__handle");
-      if (!handle) return;
+      // The handle, or a detail sheet's top bar (not its buttons)
+      const handle = e.target.closest(".sheet__handle, .sheet--detail .screen-bar");
+      if (!handle || (handle.classList.contains("screen-bar") && e.target.closest("button, a, input"))) return;
       active = true; startY = e.clientY; dy = 0; t0 = performance.now();
       sheet.classList.add("is-dragging");
       handle.setPointerCapture(e.pointerId);

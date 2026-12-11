@@ -42,8 +42,7 @@
     { id: "cafes",   label: "Cafés",   icon: "store" },
     { id: "pass",    label: "Pass",    icon: "qr" },
     { id: "circles", label: "Gatherings", icon: "circles" }, // Community-first pass: gatherings lead, Circles follow (#/app/gatherings)
-    { id: "club",    label: "Club",    icon: "award" },
-  ];
+  ]; // Calm-down pass: four tabs at most; the Club lives in Profile (#/app/club)
   /** The Circles tab's icon: a small brick ring (ui.brickRing), thin outlines, at 24px. */
   const tabRing = () => ui.brickRing({ total: 6, filled: 6, size: 24, radius: 8, length: 5, twist: 14, cls: "tab__ring" });
   const tabFromPath = (path) => (TABS.some((t) => t.id === path[0]) ? path[0] : "home");
@@ -126,11 +125,19 @@
               <div class="app-view" id="app-view" role="tabpanel" tabindex="-1"></div>
               <div class="tabbar" role="tablist" aria-label="Sections">
                 ${TABS.map((t) => html`
-                  <button type="button" role="tab" class="tab${t.id === "pass" ? " tab--pass" : ""}" id="tab-${t.id}" data-tab="${t.id}"
+                  <button type="button" role="tab" class="tab" id="tab-${t.id}" data-tab="${t.id}"
                     aria-controls="app-view" aria-selected="false" tabindex="-1">
-                    ${t.id === "pass" ? html`<span class="tab__pass">${icon(t.icon)}</span>` : t.id === "circles" ? tabRing() : icon(t.icon)}
+                    ${t.id === "circles" ? tabRing() : icon(t.icon)}
                     <span>${t.label}</span>
                   </button>`)}
+              </div>
+              <div class="sheet sheet--detail" id="detail-sheet" role="dialog" aria-modal="true" aria-label="Details" aria-hidden="true">
+                <div class="sheet__scrim" data-sheet-close></div>
+                <div class="sheet__panel">
+                  <div class="sheet__handle" aria-hidden="true"></div>
+                  <button type="button" class="icon-btn detail-sheet__close" data-sheet-close aria-label="Close">${icon("close")}</button>
+                  <div class="detail-sheet__view" id="detail-view" tabindex="-1" autofocus></div>
+                </div>
               </div>
               <div class="sheet" id="cafe-sheet" role="dialog" aria-modal="true" aria-labelledby="cafe-sheet-title" aria-hidden="true"></div>
               <div class="sheet" id="bands-sheet" role="dialog" aria-modal="true" aria-labelledby="bands-title" aria-hidden="true"></div>
@@ -144,23 +151,26 @@
         </div>`;
 
       const view = $("#app-view", el);
+      const detailView = $("#detail-view", el);
+      const detailSheet = $("#detail-sheet", el);
 
       /* ---------------- Routing inside the app ---------------- */
       function resolve(path) {
         const [a = "home", b] = path;
         // A chain's page (a brand that sells its own plans); single cafés open their café page
         const brandId = b && (S.brand(b)?.plans.length || S.brand(b)?.chain ? b : S.cafe(b)?.chainId);
-        if (a === "cafes" && brandId && REG.brand) return { key: `cafes/${brandId}`, tab: "cafes", make: () => REG.brand(ctx, brandId) };
-        if (a === "cafes" && b && S.cafe(b) && REG.cafeDetail) return { key: `cafes/${b}`, tab: "cafes", make: () => REG.cafeDetail(ctx, b) };
-        if (a === "cafes" && b && LCC.comingSoonCafe?.(b) && REG.soonDetail) return { key: `cafes/${b}`, tab: "cafes", make: () => REG.soonDetail(ctx, b) };
+        // Calm-down pass: details (café, brand, gathering, ticket) open as bottom sheets over the screen you were on
+        if (a === "cafes" && brandId && REG.brand) return { key: `cafes/${brandId}`, tab: "cafes", sheet: true, make: () => REG.brand(sctx, brandId) };
+        if (a === "cafes" && b && S.cafe(b) && REG.cafeDetail) return { key: `cafes/${b}`, tab: "cafes", sheet: true, make: () => REG.cafeDetail(sctx, b) };
+        if (a === "cafes" && b && LCC.comingSoonCafe?.(b) && REG.soonDetail) return { key: `cafes/${b}`, tab: "cafes", sheet: true, make: () => REG.soonDetail(sctx, b) };
         if (a === "cafes" && REG.cafes) return { key: "cafes", tab: "cafes", make: () => REG.cafes(ctx) };
         // The busy map now sits in the Cafés tab (Map selected)
         if (a === "map") return { key: "map", tab: "cafes", make: () => { REG.cafesView?.("map"); active.on?.cafesView?.("map"); return { redirect: "#/app/cafes" }; } };
         // Gatherings (Community-first pass): the tab is the Circles tab, with gatherings first
         if (a === "gatherings" && b && path[2] === "book" && REG.gatheringPay) return { key: `gatherings/${b}/book`, tab: "circles", flow: true, make: () => REG.gatheringPay(ctx, b) };
-        if (a === "gatherings" && b && REG.gathering) return { key: `gatherings/${b}`, tab: "circles", make: () => REG.gathering(ctx, b) };
+        if (a === "gatherings" && b && REG.gathering) return { key: `gatherings/${b}`, tab: "circles", sheet: true, make: () => REG.gathering(sctx, b) };
         if (a === "gatherings" && REG.circles) return { key: "circles", tab: "circles", make: () => REG.circles(ctx) };
-        if (a === "tickets" && b && REG.ticket) return { key: `tickets/${b}`, tab: "circles", make: () => REG.ticket(ctx, b) };
+        if (a === "tickets" && b && REG.ticket) return { key: `tickets/${b}`, tab: "circles", sheet: true, make: () => REG.ticket(sctx, b) };
         if (a === "circles" && b && path[2] === "join" && REG.circleJoin) return { key: `circles/${b}/join`, tab: "circles", flow: true, make: () => REG.circleJoin(ctx, b) };
         if (a === "circles" && b && REG.circle) return { key: `circles/${b}`, tab: "circles", make: () => REG.circle(ctx, b) };
         if (a === "circles" && REG.circles) return { key: "circles", tab: "circles", make: () => REG.circles(ctx) };
@@ -174,8 +184,8 @@
         if (a === "order" && REG.order) return { key: "order", tab: "home", flow: true, make: () => REG.order(ctx, b) };
         if (a === "plan" && b === "pay" && REG.pay) return { key: "plan/pay", tab: "home", flow: true, make: () => REG.pay(ctx) };
         if (a === "plan" && REG.plan) return { key: "plan", tab: "home", flow: true, make: () => REG.plan(ctx) };
-        if (a === "club" && REG.club) return { key: "club", tab: "club", make: () => REG.club(ctx) };
-        if (a === "rewards") return { key: "rewards", tab: "club", make: () => ({ redirect: "#/app/club" }) };
+        if (a === "club" && REG.club) return { key: "club", tab: "home", slide: true, make: () => REG.club(ctx) };
+        if (a === "rewards") return { key: "rewards", tab: "home", make: () => ({ redirect: "#/app/club" }) };
         if (a === "gift" && REG.gift) return { key: "gift", tab: "home", flow: true, make: () => REG.gift(ctx) };
         if (a === "welcome" && b === "card" && REG.issued) return { key: "welcome/card", tab: "home", flow: true, make: () => REG.issued(ctx) };
         if (a === "welcome" && REG.welcome) return { key: "welcome", tab: "home", flow: true, make: () => REG.welcome(ctx) };
@@ -183,21 +193,64 @@
         return { key: tab, tab, make: SCREENS[tab] };
       }
 
+      let detail = { key: null, cleanup: null, on: {} }; // the detail sheet's screen, if open
+      let basePath = null;    // the last screen drawn in the view that a sheet can sit over
+      let routeClosing = false;
+      const runCleanup = (c) => { if (typeof c === "function") c(); };
+
+      /** Close the detail sheet because the route moved on (not a swipe: that navigates back). */
+      function closeDetail() {
+        runCleanup(detail.cleanup);
+        detail = { key: null, cleanup: null, on: {} };
+        if (detailSheet.dataset.open === "true") { routeClosing = true; ui.closeSheet(detailSheet); routeClosing = false; }
+      }
+
       function show(path, { force = false } = {}) {
-        const r = resolve(Array.isArray(path) ? path : [path]);
-        if (active.key === r.key && !force) return;
+        const p = Array.isArray(path) ? path : [path];
+        const r = resolve(p);
+        const current = detail.key || active.key;
+        if (current === r.key && !force) return;
+        if (r.sheet && detail.key !== r.key) runCleanup(detail.cleanup), (detail = { key: null, cleanup: null, on: {} });
         const screen = r.make();
         if (screen.redirect) { history.replaceState(null, "", LCC.sync ? LCC.sync.withRoom(screen.redirect) : screen.redirect); LCC.router.render(); return; }
         let forward = false;
-        if (active.key !== r.key) {
+        if (current !== r.key) {
           if (replacing && trail.length) trail[trail.length - 1] = r.key;
           else if (trail[trail.length - 2] === r.key) trail.pop();
           else { trail.push(r.key); forward = true; }
         }
         replacing = false;
-        if (typeof active.cleanup === "function") active.cleanup();
         ui.closeSheet($("#cafe-sheet", el));
         ui.closeSheet($("#photo-sheet", el));
+        if (r.sheet) {
+          // The screen under the sheet: whatever was showing, unless that was a focused flow (or nothing yet)
+          if (!active.key || active.flow) {
+            const base = basePath || [r.tab === "circles" ? "gatherings" : r.tab];
+            const br = resolve(base);
+            const bs = br.make();
+            if (!bs.redirect) renderView(br, bs, base, false);
+          }
+          detailView.innerHTML = `<div class="enter">${screen.html}</div>`;
+          detailView.scrollTop = 0;
+          if (detailSheet.dataset.open !== "true") {
+            ui.openSheet(detailSheet, { onClose: () => {
+              if (routeClosing) return;
+              // Swipe down, the scrim, Escape or the close button: step back to the screen underneath
+              runCleanup(detail.cleanup);
+              detail = { key: null, cleanup: null, on: {} };
+              back(`#/app${basePath && basePath[0] !== "home" ? `/${basePath.join("/")}` : ""}`);
+            } });
+          }
+          detail = { key: r.key, cleanup: screen.mount ? screen.mount() : null, on: screen.on || {} };
+          return;
+        }
+        closeDetail();
+        if (active.key === r.key && !force) return; // the sheet closed onto the screen that was under it
+        renderView(r, screen, p, forward);
+      }
+
+      function renderView(r, screen, p, forward) {
+        runCleanup(active.cleanup);
         $$("[data-tab]", el).forEach((btn) => {
           const on = btn.dataset.tab === r.tab;
           btn.setAttribute("aria-selected", on);
@@ -208,8 +261,8 @@
         // The pass is the moment at the counter: a black screen (BRAND.md)
         $(".phone__screen", el).classList.toggle("theme-dark", r.tab === "pass");
         view.setAttribute("aria-labelledby", `tab-${r.tab}`);
-        // Profile pages slide in from the right over the screen they came from (300ms, transform only)
-        const slide = r.slide && forward && !ui.reducedMotion();
+        // Pushed screens (profile pages, the Club, focused flows) slide in from the right (300ms, transform only)
+        const slide = (r.slide || r.flow) && forward && !ui.reducedMotion();
         $$(".app-ghost", el).forEach((g) => g.remove());
         const prev = view.firstElementChild;
         if (slide && prev) {
@@ -226,7 +279,32 @@
         }
         view.innerHTML = `<div class="enter${slide ? " slide-in" : ""}">${screen.html}</div>`;
         view.scrollTop = 0;
-        active = { key: r.key, tab: r.tab, cleanup: screen.mount ? screen.mount() : null, on: screen.on || {} };
+        if (!r.flow) basePath = p;
+        const mounted = screen.mount ? screen.mount() : null;
+        const titled = largeTitle();
+        active = { key: r.key, tab: r.tab, flow: !!r.flow, cleanup: () => { runCleanup(mounted); runCleanup(titled); }, on: screen.on || {} };
+      }
+
+      /** Large title: the screen's h1 sits left under a slim bar; once it scrolls
+          away, the bar shows it small (iOS). Screens that run their own bar
+          ([data-screen-bar]) keep it. */
+      function largeTitle() {
+        const root = view.firstElementChild;
+        const h1 = root && root.querySelector("h1");
+        if (!h1 || root.querySelector("[data-screen-bar]")) return null;
+        let bar = root.querySelector(".screen-bar") || root.querySelector(".app-top");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.className = "screen-bar screen-bar--root";
+          root.prepend(bar);
+        }
+        let t = bar.querySelector(".screen-bar__title");
+        if (!t) { t = document.createElement("span"); t.className = "screen-bar__title"; t.setAttribute("aria-hidden", "true"); bar.append(t); }
+        t.textContent = h1.textContent.trim();
+        bar.classList.add("has-title");
+        const onScroll = () => bar.classList.toggle("is-titled", h1.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom);
+        view.addEventListener("scroll", onScroll, { passive: true });
+        return () => view.removeEventListener("scroll", onScroll);
       }
 
       /** Navigate inside the app. replace: swap the history entry (after payment, redirects). */
@@ -241,6 +319,8 @@
         else go(fallback, { replace: true });
       }
       const ctx = { el, view, go, back, member, openCafe: (id) => openCafe(id), toast: ui.toast, rerender: () => show(LCC.router.parse().path, { force: true }) };
+      // Details draw into the sheet: the same helpers, a different view (Calm-down pass)
+      const sctx = { ...ctx, view: detailView, inSheet: true };
 
       /* ---------------- Café sheet ---------------- */
       function openCafe(cafeId) {
@@ -513,8 +593,9 @@
         const p = planLines(member());
         return { plan: p ? `${p.name} · ${p.short}` : "No plan yet", cups: lastCupLine(), pickups: pickupsLine(), look: lookValue() };
       }
-      const group = (id, label, rows) => html`<section class="pgroup" aria-labelledby="pg-${id}">
-          <h2 class="eyebrow pgroup__label" id="pg-${id}">${label}</h2>
+      // A group's label is left out when it would repeat the page title (label null)
+      const group = (id, label, rows) => html`<section class="pgroup" ${label ? raw(`aria-labelledby="pg-${id}"`) : raw(`aria-label="${id}"`)}>
+          ${label ? html`<h2 class="eyebrow pgroup__label" id="pg-${id}">${label}</h2>` : ""}
           <div class="pcard">${rows}</div>
         </section>`;
 
@@ -538,7 +619,8 @@
           ${group("member", "Membership", html`
             ${ui.menuRow({ label: "Plan", line: L.plan, lineKey: "plan", href: "#/app/profile/plan" })}
             ${ui.menuRow({ label: "My cups", line: L.cups, lineKey: "cups", href: "#/app/cups" })}
-            ${ui.menuRow({ label: "Pickup orders", line: L.pickups, lineKey: "pickups", href: "#/app/profile/pickups" })}`)}
+            ${ui.menuRow({ label: "Pickup orders", line: L.pickups, lineKey: "pickups", href: "#/app/profile/pickups" })}
+            ${ui.menuRow({ label: "Club", line: `${fmt.num(S.beans().balance)} Beans · passport, perks, invites`, href: "#/app/club" })}`)}
           ${group("settings", "Settings", html`
             ${ui.menuRow({ label: "Privacy", href: "#/app/profile/privacy" })}
             ${ui.menuRow({ label: "Appearance", value: L.look, href: "#/app/profile/look", attrs: { "data-look-row": "" } })}`)}
@@ -554,7 +636,7 @@
           plan: () => {
             const p = planLines(m);
             return p
-              ? html`${group("plan", "Your plan", html`
+              ? html`${group("plan", null, html`
                     <div class="pcard__block">
                       <p class="pcard__name">${p.name}</p>
                       <p class="t-small t-muted">${p.what}</p>
@@ -1243,7 +1325,7 @@
       el.addEventListener("keydown", onKeydown);
 
       // Store events go to whichever screen is showing
-      const dispatch = (type) => (payload) => active.on?.[type]?.(payload);
+      const dispatch = (type) => (payload) => { active.on?.[type]?.(payload); detail.on?.[type]?.(payload); };
       function repaintPickups() {
         active.on?.dismissPickup?.();
         active.on?.pickup?.();
@@ -1330,6 +1412,7 @@
 
       return () => {
         if (typeof active.cleanup === "function") active.cleanup();
+        runCleanup(detail.cleanup);
         offs.forEach((off) => off());
         el.removeEventListener("click", onClick);
         el.removeEventListener("change", onChange);

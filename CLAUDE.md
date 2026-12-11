@@ -184,8 +184,8 @@ favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edi
   Rules, Money, Insights, Members, Branches; `LCC.partnerMembers` (Your
   members, shared with the counter)
 - `app.css`, `app.js` — member app (`#/app/…`): shell, in-app routing, tab
-  bar (Home · Cafés · Pass · Circles · Club; the Circles icon is a small
-  `ui.brickRing`), Pass, Home, the busy map (`ctx.busyMap`, drawn in the
+  bar (Home · Cafés · Pass · Gatherings since the Calm-down pass; the
+  Gatherings icon is a small `ui.brickRing`), Pass, Home, the busy map (`ctx.busyMap`, drawn in the
   Cafés tab), café sheet, club milestone toasts. Old links redirect:
   `#/app/map` → Cafés with Map, `#/app/circle/…` → `#/app/circles/…`
 - `app-cafes.js` — Cafés tab (one map + list screen, see "Cafés search
@@ -277,12 +277,50 @@ This order overrides any order implied by the spec.
 19. [x] Profile page and map fit: full-page profile (#/app/profile), map
     fits the phone, three-line café rows, cache bumped for the new icons
 20. [x] Loading screen: the brick ring builds clockwise, the R fades in
+21. [x] Calm-down pass: one spacing / type / radius system, four tabs,
+    large titles, detail sheets, one motion curve (demo/extraction)
 
 Build order was 1, 2, 3, 4, 4.5, 6, 7, 5, 8, 9, 10 (6 and 7 came first on request).
 The user's "Pass E" is Pass 9 here.
 
 **Rule: build one pass at a time, then stop and report. Do not start the
 next pass until asked.**
+
+## Calm-down pass (member app; overrides Type tuning, Cleaner layout, Calm and Tabs where they differ)
+
+- One system (tokens in `base.css`, the sweep in `app.css`, `club.css`,
+  `history.css`): spacing on the 4px grid (`--space-1`…`--space-8`),
+  sides `--side` (20px), type only 12 / 14 / 16 / 20 / 28 / 40 / 64 (the
+  `--fs-*` tokens, no remapping under `.phone__screen`), radius
+  `--r-input` 12 (inputs, chips), `--r-card` 20 (cards, inset lists),
+  `--r-sheet` 28 (sheets), `--r-pill` 999. Tap targets 44px or more.
+  Desktop: the 390×844 phone frame, centred on Paper (scaled to fit).
+- Motion: `--ease-ios` cubic-bezier(0.32, 0.72, 0, 1) is `--ease` under
+  `.phone__screen`, 200–300ms; pressed buttons, chips and cards 0.98;
+  reduced motion as before. One shadow: `--shadow-sheet`, sheets only.
+- Tabs: four, Home · Cafés · Pass · Gatherings, plain 24px line icons, 12px
+  labels, a 2px accent bar on the active tab (no raised Pass button). The
+  Club (`#/app/club`) is a pushed page from Profile → Membership → Club
+  (back to Profile, title "Club"; the "One of the first 500." line is gone).
+- Large titles: a screen's `h1` is Versailles 28px, left; `largeTitle()`
+  in `app.js` puts the same words, 16px SemiBold centred, in the bar above
+  once it scrolls away (`.screen-bar`, Home's `.app-top`, or a 44px
+  `.screen-bar--root` it adds on tab screens). Screens with their own
+  `[data-screen-bar]` keep their logic.
+- Detail sheets: café, brand, coming-soon café, gathering and ticket routes
+  (`sheet: true` in `resolve`) open in `#detail-sheet` over the screen you
+  were on (or the tab's root on a fresh load or after a flow); they draw
+  with `sctx` (the ctx with `view` = `#detail-view`). Close: drag the
+  handle or the sheet's top bar, tap outside, Escape or Close; closing
+  steps back in history. Flows (`flow: true`) and profile pages slide in
+  from the right.
+- Lists: `.ilist` is the inset list card (café drinks: name left, menu
+  price right; the band only when it isn't Classic). Fields are Stone
+  wells without outlines (outlined on focus). Plan page has no repeated
+  "Your plan" label.
+- Loading: `ui.logoRing({ filled: 15, cls: "ring-loader", stagger: true })`
+  (bricks light in turn) replaces every spinner; `.skeleton` is a Stone
+  block. No spinners.
 
 ## Cleaner layout pass (demo/extraction; overrides Type tuning, Calm and Home ring where they differ)
 

@@ -133,9 +133,17 @@
   --radius-sm: 8px;
   --hairline: 1px solid var(--line);
   --tap: 44px;
+  /* Calm-down pass (member app): one radius per kind of thing, one side margin */
+  --r-input: 12px;           /* inputs, chips */
+  --r-card: 20px;            /* cards, inset lists */
+  --r-sheet: 28px;           /* bottom sheets */
+  --r-pill: 999px;           /* pills, buttons */
+  --side: 20px;              /* screen side margins */
+  --shadow-sheet: 0 -8px 32px rgba(11, 11, 11, 0.10);  /* the one shadow: floating sheets */
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);  /* member app: the one curve, no bounce */
   --dur-1: 200ms;
   --dur-2: 260ms;
   --dur-3: 300ms;

@@ -702,12 +702,12 @@
     function bodyHtml() {
       const c = S.club();
       return html`
+        <div class="screen-bar">
+          <button type="button" class="icon-btn" data-back="#/app/profile" aria-label="Back">${icon("arrowLeft")}</button>
+        </div>
         <div class="app-screen club">
+          <h1 class="t-title">Club</h1>
           <div data-club="beans">${beansHtml()}</div>
-          <div class="stack" style="--stack-gap:var(--space-1)">
-            <p class="eyebrow">The club</p>
-            <h1 class="t-h2">${c.founding ? "One of the first 500." : `Member ${c.number}.`}</h1>
-          </div>
 
           <section aria-labelledby="passport-h">
             <h2 class="sr-only" id="passport-h">Lahore coffee passport</h2>
