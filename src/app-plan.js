@@ -22,7 +22,7 @@
      pack id. My cafés and the old Explorer tiers are no longer sold;
      legacy Double Shot plans aren't either.
      ------------------------------------------------------------------- */
-  const draft = { started: false, mode: "pass", passTier: "pass", tierId: "classic8", highlight: null };
+  const draft = { started: false, mode: "pass", passTier: "pass", tierId: "classic8", highlight: null, returnTo: null };
 
   const pay = {
     method: "jazzcash",
@@ -176,7 +176,6 @@
         <div class="flow">
           <div class="screen-bar">
             <button type="button" class="icon-btn" data-back="${onboarding() ? "#/app/welcome" : "#/app"}" aria-label="Back">${icon("arrowLeft")}</button>
-            ${onboarding() ? html`<span class="t-small t-faint">Step 5 of 6</span>` : ""}
           </div>
           <div class="app-screen flow__body">
             <div class="stack" style="--stack-gap:var(--space-2)">
@@ -406,8 +405,8 @@
         pay.phase = res.ok ? "success" : "failed";
         pay.result = res;
         if (res.ok) { draft.started = false; draft.highlight = null; }
-        // A new member's first plan: their card is issued next
-        if (res.ok && alive && onboarding()) { pay.phase = "form"; ctx.go("#/app/welcome/card", { replace: true }); return; }
+        // Accounts pass: the payment that gave the membership number issues the card next
+        if (res.ok && alive && res.numbered) { pay.phase = "form"; ctx.go("#/app/welcome/card", { replace: true }); return; }
         if (alive) paint();
         else if (res.ok) ctx.toast(isPass ? `You’re on ${q.name}.` : `Your ${q.name} is ready. ${fmt.cups(q.cups)} to enjoy.`);
       });
@@ -429,7 +428,6 @@
         <div class="flow">
           <div class="screen-bar">
             <button type="button" class="icon-btn" data-back="#/app/plan" data-pay-back aria-label="Back">${icon("arrowLeft")}</button>
-            ${onboarding() ? html`<span class="t-small t-faint">Step 6 of 6</span>` : ""}
           </div>
           <div class="app-screen flow__body">
             <h1 class="t-title">Payment</h1>

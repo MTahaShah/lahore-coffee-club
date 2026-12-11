@@ -159,6 +159,7 @@
             <button type="button" role="menuitem" data-demo="new">Start as a new member</button>
             <button type="button" role="menuitem" data-demo="mumtaz">Mumtaz: The Round Pass</button>
             <button type="button" role="menuitem" data-demo="pack">Alina: Classic 8 pack</button>
+            <button type="button" role="menuitem" data-demo="free">Sana: free account</button>
           </div>
         </div>
         <button type="button" class="proto-bar__theme" data-theme-toggle aria-label="Colour theme: ${theme}. Change theme">
@@ -186,6 +187,12 @@
       location.hash = withRoom("#/app/welcome");
       // Already on the first step's screen: no hashchange, so redraw from the top
       if (already) surfaces.app.update(["welcome"], { force: true });
+    } else if (which === "free") {
+      // Accounts pass: a free account (no plan, no number); "Mumtaz" goes back
+      LCC.onboarding?.reset();
+      store.actions.restoreDemo();
+      store.actions.viewAsMember("m_sana_free");
+      location.hash = withRoom("#/app");
     } else if (which === "pack") {
       // The second demo member, on a cup pack; "Mumtaz" goes back
       LCC.onboarding?.reset();

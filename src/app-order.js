@@ -564,8 +564,8 @@
       </div>
       ${cardHtml(S.pickup(id))}
       <div class="order-done__number">
-        <p class="t-small t-muted">Tell the counter your number</p>
-        <p class="order-done__lcc num">${fmt.lcc(m.memberNo)}</p>
+        <p class="t-small t-muted">${m.memberNo != null ? "Tell the counter your number" : "Tell the counter your name"}</p>
+        <p class="order-done__lcc num">${m.memberNo != null ? fmt.lcc(m.memberNo) : S.fullName(m)}</p>
       </div>
       ${sentTo ? html`<p class="t-small t-faint num">Confirmation sent to ${sentTo} by SMS and email.</p>` : ""}`;
     return {

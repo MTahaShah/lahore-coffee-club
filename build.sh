@@ -105,6 +105,7 @@ JS_FILES=(
   app-circles.js
   app-welcome.js
   app-explore.js
+  app-offer.js
 )
 
 # Inert module text: id -> file (paths from the repo root)

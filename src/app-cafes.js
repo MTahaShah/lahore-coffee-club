@@ -963,6 +963,8 @@
       // Signed out ("Look around first"): the plain offer, nobody's balance (Explore pass)
       if (LCC.onboarding?.signedOut?.()) return html`<p class="t-small t-muted num" data-here-line><strong>Members: ${S.memberOffer(c.id).short}, one a day</strong></p>`;
       const m = ctx.member();
+      // Accounts pass: a free account sees one quiet line and a small link (no member price: BRAND rule)
+      if (S.isFree(m)) return html`<p class="t-small t-muted num" data-here-line>${S.memberOffer(c.id).percent}% off with the Pass · <a class="po-link" href="#/app/offer">Get the Pass</a></p>`;
       const here = S.cafeBalance(m.id, c.id);
       if (here.type === "pass") {
         const t = S.passToday();

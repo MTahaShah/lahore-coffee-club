@@ -1,15 +1,19 @@
 /* =====================================================================
    The Round — app-welcome.js
-   First-run flow (#/app/welcome), then the plan picker and payment
-   from app-plan.js, ending on the member card being issued
+   First-run flow (#/app/welcome) and the card being issued
    (#/app/welcome/card).
 
-     intro -> phone (+92) -> code (any 6 digits) -> name -> area
-           -> #/app/plan -> #/app/plan/pay -> #/app/welcome/card
+     intro -> phone (+92) -> code (any 6 digits)
+       a phone we know  -> that account, Explore (never the offer)
+       a new phone      -> name -> the Pass offer (app-offer.js)
+                             Get the Pass -> #/app/plan/pay -> #/app/welcome/card
+                             Not now      -> Explore, a free account
 
-   The new member is created when the area step is done (they get the
-   next member number then). Mumtaz stays exactly as she was; the
-   presenter switcher's "Back to Mumtaz’s demo" returns to her.
+   Accounts pass: the account is created at the name step with no plan
+   and no membership number. The number comes with the Pass (state.js
+   choosePlan), and the card screen follows any payment that gave one.
+   Mumtaz stays exactly as she was; the presenter switcher's "Back to
+   Mumtaz’s demo" returns to her.
    ===================================================================== */
 (function () {
   "use strict";
@@ -20,7 +24,7 @@
   const A = store.actions;
   const REG = (LCC.appScreens = LCC.appScreens || {});
 
-  const STEPS = ["intro", "phone", "code", "name", "area"];
+  const STEPS = ["intro", "phone", "code", "name", "offer"]; // Accounts pass: the area step is gone
   const fresh = () => ({ step: "intro", phone: "", code: "", name: "", area: "", invite: "", memberId: null, issued: false, inviteClaimed: false, sentAt: 0 });
   let ob = fresh();
 
@@ -61,8 +65,8 @@
     // Arriving fresh (an invite link, or the switcher) after a finished flow: start over
     if (ob.issued) ob = fresh();
     if (!ob.invite) ob.invite = inviteFromUrl();
-    // Came back from the plan picker: stay on the last step
-    if (ob.memberId && ob.step === "intro") ob.step = "area";
+    // Came back from the payment: stay on the offer
+    if (ob.memberId && ob.step === "intro") ob.step = "offer";
 
     const stepNo = () => STEPS.indexOf(ob.step); // 1..4 after intro; plan is 5, payment 6
 
@@ -136,36 +140,36 @@
         </form>`;
       }
       if (ob.step === "name") {
-        return html`<form class="ob-form enter" data-ob-form novalidate>
-          <h1 class="t-h2">What should we call you?</h1>
-          <p class="t-small t-muted">This goes on your member card, and baristas see your first name.</p>
-          ${field({ id: "name", label: "Your name", value: ob.name, autocomplete: "name", placeholder: "Ayesha Khan" })}
-          ${field({ id: "invite", label: "Have an invitation code?", value: ob.invite, autocomplete: "off", placeholder: "Optional", hint: `From the member who invited you. You’ll both receive ${S.beans().rules.referral} Beans after your first plan or paid order.`, cls: "num" })}
-          <button type="submit" class="btn btn--primary btn--block">Continue</button>
+        // Accounts pass: one name field; the invitation code waits behind a closed disclosure
+        return html`<form class="wl wl-form" data-ob-form novalidate>
+          <div class="wl-head">
+            <h1 class="wl-title" tabindex="-1">What should we call you?</h1>
+          </div>
+          <div class="field wl-field" data-field="name">
+            <label class="wl-label" for="ob-name">Your name</label>
+            <input class="input" id="ob-name" name="name" type="text" value="${ob.name}" autocomplete="name" placeholder="Ayesha Khan" aria-describedby="ob-name-err">
+            <p class="field__error" id="ob-name-err"></p>
+          </div>
+          ${ui.disclosure({ id: "ob-invite-panel", label: "Have an invitation code?", open: !!ob.invite, cls: "wl-invite", body: html`
+            <div class="field" data-field="invite">
+              <label class="sr-only" for="ob-invite">Invitation code</label>
+              <input class="input num" id="ob-invite" name="invite" type="text" value="${ob.invite}" autocomplete="off" placeholder="MUMTAZ-JB9" aria-describedby="ob-invite-hint ob-invite-err">
+              <p class="field__hint" id="ob-invite-hint">From the member who invited you. You both get ${S.beans().rules.referral} Beans after your first plan or paid order.</p>
+              <p class="field__error" id="ob-invite-err"></p>
+            </div>` })}
+          <div class="wl-foot">
+            <button type="submit" class="btn btn--primary btn--block wl-pill">Continue</button>
+          </div>
         </form>`;
       }
-      // area
-      const areas = [...store.getState().areas.map((a) => ({ id: a.id, name: a.name })), { id: "elsewhere", name: "Somewhere else" }];
-      return html`<form class="ob-form enter" data-ob-form novalidate>
-        <h1 class="t-h2">Where do you drink coffee most?</h1>
-        <p class="t-small t-muted">We’ll show the cafés near you first.</p>
-        <fieldset class="area-pick" data-field="area">
-          <legend class="sr-only">Favourite area</legend>
-          ${areas.map((a) => html`<label class="chip area-chip">
-            <input class="sr-only" type="radio" name="area" value="${a.id}" ${ob.area === a.id ? raw("checked") : ""}>
-            <span>${a.name}</span>
-          </label>`)}
-          <p class="field__error" id="ob-area-err" role="alert"></p>
-        </fieldset>
-        <button type="submit" class="btn btn--primary btn--block">Choose a plan</button>
-      </form>`;
+      // offer: the Pass, with "Not now" (app-offer.js)
+      return LCC.passOffer ? LCC.passOffer.html({ notNow: true }) : html``;
     }
 
     function paint({ focus = true } = {}) {
       const n = stepNo();
       $("[data-ob-body]", view).innerHTML = stepHtml().s;
-      // Name and area keep "Step 3 of 6"; the sign-in screens are bare (Explore pass)
-      $("[data-ob-progress]", view).innerHTML = n > 2 ? html`<span class="t-small t-faint">Step ${n} of 6</span>`.s : "";
+      $("[data-ob-progress]", view).innerHTML = ""; // no step counter: the flow is short now (Accounts pass)
       $(".welcome", view)?.setAttribute("data-step", ob.step);
       view.scrollTop = 0;
       if (ob.step === "code") { paintOtp(); startResend(); } else stopResend();
@@ -236,28 +240,31 @@
         showError("code", msg);
         if (msg) return $("#ob-code", view).focus();
         // BACKEND: POST /auth/verify { phone, code } -> session. Prototype: any 6 digits pass
+        // Accounts pass: a phone we know signs in to that account, straight to Explore (no offer)
+        const known = S.memberByPhone(ob.phone);
+        if (known) {
+          browsing = false;
+          if (S.member().id !== known.id) A.viewAsMember(known.id);
+          ob.issued = true; // the flow is over: a fresh start next time
+          return ctx.go("#/app", { replace: true });
+        }
         return go("name");
       }
       if (ob.step === "name") {
         const bad = ["name", "invite"].find((id) => CHECKS[id](ob[id]));
         ["name", "invite"].forEach((id) => showError(id, CHECKS[id](ob[id])));
+        if (bad === "invite") { const d = $("[data-disclosure]", view); if (d?.getAttribute("aria-expanded") === "false") d.click(); }
         if (bad) return $(`#ob-${bad}`, view).focus();
-        return go("area");
-      }
-      if (ob.step === "area") {
-        const msg = CHECKS.area(ob.area);
-        showError("area", msg);
-        if (msg) return;
         const [firstName, ...rest] = ob.name.trim().split(/\s+/);
-        const profile = { firstName, lastName: rest.join(" "), phone: `+92 ${digits(ob.phone).slice(0, 3)} ${digits(ob.phone).slice(3)}`, area: ob.area };
-        // Went back a step after creating the member: update them, don't make another
+        const profile = { firstName, lastName: rest.join(" "), phone: `+92 ${digits(ob.phone).slice(0, 3)} ${digits(ob.phone).slice(3)}`, area: null };
+        // Went back a step after creating the account: update it, don't make another.
+        // A new account is free (no plan, no number) until it gets the Pass.
         if (ob.memberId && S.member().id === ob.memberId) A.updateNewMember(ob.memberId, profile);
         else ob.memberId = A.beginNewMember(profile).id;
-        browsing = false; // signed in now: the new member's own app
+        browsing = false; // signed in now: the new account's own app
         // Joined with a code: the inviter sees "Joined" now, "Rewarded" after the first plan or paid order
         if (ob.invite && !ob.inviteClaimed) ob.inviteClaimed = A.claimInvite(ob.invite).ok;
-        LCC.appPlan.start({ mode: "pass" });
-        ctx.go("#/app/plan");
+        return go("offer");
       }
     }
 
@@ -272,7 +279,6 @@
         if (v.length === CODE_LEN) { showError("code", ""); next(); return; }
       } else if (t.name === "name") ob.name = t.value;
       else if (t.name === "invite") ob.invite = t.value.toUpperCase().replace(/\s+/g, "");
-      else if (t.name === "area") { ob.area = t.value; showError("area", ""); return; }
       else return;
       if (CHECKS[t.name] && t.closest(".field")?.dataset.invalid === "true") showError(t.name, CHECKS[t.name](ob[t.name]));
     }
@@ -287,6 +293,9 @@
     }
     function onClick(e) {
       if (e.target.closest("[data-ob-next]")) return next();
+      // The offer: "Get the Pass" opens the payment; "Not now" keeps a free account
+      if (LCC.passOffer?.handle(e, ctx)) return;
+      if (e.target.closest("[data-po-not]")) { ob.issued = true; return ctx.go("#/app", { replace: true }); }
       if (e.target.closest("[data-ob-look]")) { browsing = true; return ctx.go("#/app", { replace: true }); }
       if (e.target.closest("[data-ob-resend]")) {
         // BACKEND: POST /auth/otp again
@@ -316,6 +325,8 @@
         paint({ focus: false });
         view.addEventListener("input", onInput);
         view.addEventListener("change", onInput);
+        const onOfferChange = (e) => LCC.passOffer?.handle(e, ctx);
+        view.addEventListener("change", onOfferChange);
         view.addEventListener("focusout", onFocusOut);
         view.addEventListener("submit", onSubmit);
         view.addEventListener("click", onClick);
@@ -331,6 +342,7 @@
           document.removeEventListener("selectionchange", paintOtp);
           view.removeEventListener("input", onInput);
           view.removeEventListener("change", onInput);
+          view.removeEventListener("change", onOfferChange);
           view.removeEventListener("focusout", onFocusOut);
           view.removeEventListener("submit", onSubmit);
           view.removeEventListener("click", onClick);
@@ -344,7 +356,9 @@
      ------------------------------------------------------------------- */
   REG.issued = (ctx) => {
     const m = ctx.member();
-    if (!m.live || !m.plan) return { redirect: "#/app" };
+    if (!m.plan || m.memberNo == null) return { redirect: "#/app" };
+    // Bought from a gathering's "Get the Pass to book": offer the way back to it
+    const back = LCC.appPlan?.draft.returnTo ? S.brandGathering(LCC.appPlan.draft.returnTo) : null;
     // Done: the tab bar comes back from here on
     const first = !ob.issued;
     ob.issued = true;
@@ -354,10 +368,9 @@
     return {
       html: html`
         <div class="app-screen issued">
-          <p class="eyebrow issued__eyebrow">Welcome to the club</p>
           <div class="issued__card">${LCC.memberCard(m.id, { issuing: true })}</div>
           <div class="issued__text">
-            <h1 class="t-h2">You’re member <span class="num">${c.number}</span>.</h1>
+            <h1 class="wl-title" tabindex="-1">You’re in. You’re <span class="num">${fmt.lcc(m.memberNo)}</span>.</h1>
             <p class="t-body t-muted">${c.founding
               ? `That makes you one of our Founding Members, the first ${store.getState().club.foundingLimit}. It stays on your card for good.`
               : "Your number is yours for as long as you’re a member."}</p>
@@ -365,12 +378,20 @@
             ${inviter && m.invitedBy ? html`<p class="t-small num beans-plus">${icon("bean", { size: 16 })}+${S.beans().rules.referral} Beans, from ${inviter.firstName}’s invitation</p>` : ""}
           </div>
           <div class="issued__actions">
-            <button type="button" class="btn btn--primary btn--block" data-issued-go="#/app/pass">Show my pass</button>
-            <button type="button" class="btn btn--secondary btn--block" data-issued-go="#/app/club">See the club</button>
+            ${back
+              ? html`<button type="button" class="btn btn--primary btn--block wl-pill" data-issued-go="#/app/gatherings/${back.id}">Back to ${back.title}</button>
+                <button type="button" class="btn btn--quiet wl-look" data-issued-go="#/app/pass">Show my pass</button>`
+              : html`<button type="button" class="btn btn--primary btn--block wl-pill" data-issued-go="#/app/pass">Show my pass</button>`}
           </div>
         </div>`.s,
       mount() {
-        const onClick = (e) => { const b = e.target.closest("[data-issued-go]"); if (b) ctx.go(b.dataset.issuedGo, { replace: true }); };
+        const onClick = (e) => {
+          const b = e.target.closest("[data-issued-go]");
+          if (!b) return;
+          if (LCC.appPlan) LCC.appPlan.draft.returnTo = null;
+          ctx.go(b.dataset.issuedGo, { replace: true });
+        };
+        requestAnimationFrame(() => $(".issued .wl-title", ctx.view)?.focus({ preventScroll: true }));
         ctx.view.addEventListener("click", onClick);
         return () => ctx.view.removeEventListener("click", onClick);
       },

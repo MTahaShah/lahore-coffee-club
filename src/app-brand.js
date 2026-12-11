@@ -54,6 +54,8 @@
       if (LCC.onboarding?.signedOut?.()) return html`<p class="brand-cups__line">Members: ${S.memberOffer(b.id).short}</p>
           <p class="t-small t-muted">One a day at any of the ${S.branches(b.id).length} branches. Sign in to see yours.</p>`;
       const m = ctx.member();
+      if (S.isFree(m)) return html`<p class="brand-cups__line">${S.memberOffer(b.id).percent}% off with the Pass</p>
+          <p class="t-small t-muted"><a class="po-link" href="#/app/offer">Get the Pass</a></p>`;
       const { opt, here } = cups();
       if (S.isPass()) {
         const t = S.passToday();

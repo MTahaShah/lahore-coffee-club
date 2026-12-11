@@ -4149,6 +4149,65 @@ li:last-child > .branch-row { border-bottom: 0; }
   .stage.is-explore .xp-split { width: 100%; }
 }
 
+/* =====================================================================
+   Accounts pass: the Pass offer (app-offer.js), in sign-up, on a free
+   account's Pass tab and at #/app/offer. Same calm style as Welcome.
+   ===================================================================== */
+.welcome[data-step="offer"] .flow__body { display: flex; flex-direction: column; }
+.phone__screen .pass-offer { display: flex; flex-direction: column; min-height: 100%; padding-inline: var(--space-5); }
+.app-view > .enter:has(> .pass-offer) { min-height: 100%; display: flex; flex-direction: column; }
+.pass-offer { flex: 1; }
+.po { gap: 0; }
+.po-ring { padding-top: var(--space-2); }
+.po-ring__svg {
+  display: block;
+  width: 56px;
+  height: auto;
+  --rb-face: var(--logo-face);
+  --rb-side: var(--logo-side);
+  --rb-top: var(--logo-top);
+}
+.po .wl-head { margin-top: var(--space-5); }
+.po-for { margin: var(--space-3) 0 0; font-size: var(--fs-14); font-weight: 500; color: var(--ink); }
+.po-points { display: grid; gap: var(--space-2); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+.po-points li { position: relative; padding-left: var(--space-4); font-size: var(--fs-16); line-height: 1.45; color: var(--ink); }
+/* A short accent tick: one small accent use, no icons in circles */
+.po-points li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 2px; border-radius: 1px; background: var(--accent); }
+.po-plans { display: grid; gap: var(--space-3); min-width: 0; margin: var(--space-6) 0 0; padding: 0; border: 0; }
+.po-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 72px;
+  padding: var(--space-4) var(--space-5);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-input);
+  cursor: pointer;
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+}
+.po-plan:has(input:checked) { border-color: var(--primary); background: var(--surface); }
+.po-plan:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.po-plan__main { display: grid; gap: 2px; min-width: 0; }
+.po-plan__name { font-size: var(--fs-16); font-weight: 600; color: var(--ink); }
+.po-plan__line { font-size: var(--fs-14); color: var(--ink-2); }
+.po-plan__price { flex: none; font-size: var(--fs-14); font-weight: 500; color: var(--ink); }
+.po-foot { gap: var(--space-2); }
+.po-foot .wl-look { font-size: var(--fs-16); }
+
+/* "Get the Pass" as a small link inside a quiet line (café and brand pages) */
+.po-link { display: inline-block; padding: 12px 0; margin: -12px 0; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* Tickets tab, free account */
+.g-free { display: grid; justify-items: start; gap: var(--space-4); }
+
+/* The card, after the Pass payment */
+.issued .wl-title { margin: 0; }
+.issued .wl-title:focus { outline: none; }
+/* A long gathering name wraps inside the button instead of widening the screen */
+.phone__screen .issued .wl-pill { height: auto; min-height: 54px; padding-block: var(--space-3); white-space: normal; line-height: 1.3; text-align: center; }
+.issued__actions { min-width: 0; }
+.issued .wl-title { text-wrap: balance; }
+
 /* ---- src/admin.css ---- */
 /* =====================================================================
    The Round — admin.css
@@ -5236,8 +5295,8 @@ export function createContactShadow(THREE, groundY) {
     // Prices are per month, tax included. Plus: the second coffee is for the
     // same visit (same branch, within secondCupMinutes of the first), so it can
     // be for a friend. No member-facing savings figures anywhere.
-    pass: { id: "pass", tier: "pass", name: "The Round Pass", price: 399, discount: 0.20, dailyLimit: 1, taxIncluded: true },
-    plus: { id: "plus", tier: "plus", name: "The Round Pass Plus", price: 699, discount: 0.20, dailyLimit: 2, taxIncluded: true,
+    pass: { id: "pass", tier: "pass", name: "The Round Pass", price: 400, discount: 0.20, dailyLimit: 1, taxIncluded: true },
+    plus: { id: "plus", tier: "plus", name: "The Round Pass Plus", price: 650, discount: 0.20, dailyLimit: 2, taxIncluded: true,
       secondCupMinutes: 30 },
     packDays: 45,         // a pack's cups last this many days from purchase
     packDailyLimit: 1,    // pack cups a member can use in a day, at any café (no per-café limit)
@@ -6592,6 +6651,14 @@ export function createContactShadow(THREE, groundY) {
     invitedBy: mumtaz.id, memberNo: 471, memberSince: daysAgo(2, 140), cycle: cycleOf("m_saad_r"), cycleStartedAt: daysAgo(2, 140), renewsAt: daysAgo(2, 140) + 30 * DAY,
   });
 
+  /* Accounts pass: a free account (signed up, chose "Not now"). No plan,
+     no membership number, nothing in the ledger. Demo menu: "Sana: free
+     account". Sign in again with 0300 5550188 to land here.            */
+  members.push({
+    id: "m_sana_free", firstName: "Sana", lastName: "Malik", pronoun: "her", plan: null, free: true, visits: {}, cafesTried: [],
+    phone: "+92 300 5550188", memberSince: daysAgo(12, 140), cycle: cycleOf("m_sana_free"), cycleStartedAt: daysAgo(12, 140), renewsAt: daysAgo(12, 140) + 30 * DAY,
+  });
+
   /* Payout history per branch ---------------------------------------------
      The last three months, newest first, paid on the 5th of the next
      month. Brands with several branches are paid to one account; the
@@ -6635,7 +6702,7 @@ export function createContactShadow(THREE, groundY) {
     for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; }
     const PREFIX = ["300", "301", "321", "322", "331", "333", "345", "302"];
     members.forEach((m, i) => {
-      if (!m.memberNo) m.memberNo = free.shift();
+      if (!m.memberNo && !m.free) m.memberNo = free.shift(); // free accounts get a number only with the Pass
       if (!m.initials) m.initials = `${m.firstName[0]}${(m.lastName || "")[0] || ""}`.toUpperCase();
       if (!m.phone) m.phone = `+92 ${PREFIX[i % PREFIX.length]} ${String(1000000 + Math.floor(rnd() * 8999999)).slice(0, 7)}`;
       if (!m.memberSince) m.memberSince = daysAgo(20 + Math.floor(rnd() * 200));
@@ -7320,6 +7387,15 @@ export function createContactShadow(THREE, groundY) {
       const list = (extras || []).map((id) => (b.extras || []).find((x) => x.id === (id.id || id))).filter(Boolean);
       if (list.length) { out.extras = list.map((x) => ({ id: x.id, label: x.label, price: x.price })); out.extrasPaid = list.reduce((n, x) => n + x.price, 0); }
       return out;
+    },
+    /** Accounts pass: a free account has no plan (and no membership number,
+        nothing in the ledger). It can browse, not book or show a pass. */
+    isFree(m = select.member()) { return !!m && !m.plan; },
+    /** Sign-in: the account on this phone (the last 10 digits match), if any. */
+    memberByPhone(phone) {
+      const d = String(phone || "").replace(/\D/g, "").slice(-10);
+      if (d.length !== 10) return null;
+      return Object.values(state.members).find((m) => !m.background && String(m.phone || "").replace(/\D/g, "").slice(-10) === d) || null;
     },
     /** A member by number: 42, "42", "LCC 42", "LCC-0042", "No. 0042". */
     memberByNo(no) {
@@ -9469,6 +9545,9 @@ export function createContactShadow(THREE, groundY) {
       const member = state.members[memberId];
       const now = Date.now();
       const entries = [];
+      // Accounts pass: the membership number comes with the first paid plan, never at sign-up
+      // BACKEND: the next number from a sequence (never reused), in the same transaction
+      if (member.memberNo == null) { member.memberNo = state.club.membersIssued + 1; state.club.membersIssued = member.memberNo; }
       // Close the old cycle: one expire entry per bucket that still has cups
       const old = select.balance(member.id);
       if (old.type === "mycafes") {
@@ -9528,8 +9607,10 @@ export function createContactShadow(THREE, groundY) {
             return;
           }
           const labels = { jazzcash: "JazzCash", easypaisa: "Easypaisa", card: "Card" };
+          const hadNo = select.member().memberNo != null;
           actions.choosePlan(plan, { payment: { method: labels[method] || method, last4: digits.slice(-4) } });
-          resolve({ ok: true, quote: q, member: select.member() });
+          // numbered: this payment gave the member their number (the card is issued next)
+          resolve({ ok: true, quote: q, member: select.member(), numbered: !hadNo });
         }, 1600);
       });
     },
@@ -9678,7 +9759,7 @@ export function createContactShadow(THREE, groundY) {
         id: uid("m"),
         firstName, lastName, phone, area,
         initials: `${firstName[0] || ""}${lastName[0] || ""}`.toUpperCase(),
-        memberNo: state.club.membersIssued + 1,
+        memberNo: null, // Accounts pass: given with the Pass (choosePlan), not at sign-up
         memberSince: now,
         cycle: uid("c"), cycleStartedAt: now, renewsAt: addMonths(now, 1),
       });
@@ -11087,6 +11168,7 @@ export function createContactShadow(THREE, groundY) {
             <button type="button" role="menuitem" data-demo="new">Start as a new member</button>
             <button type="button" role="menuitem" data-demo="mumtaz">Mumtaz: The Round Pass</button>
             <button type="button" role="menuitem" data-demo="pack">Alina: Classic 8 pack</button>
+            <button type="button" role="menuitem" data-demo="free">Sana: free account</button>
           </div>
         </div>
         <button type="button" class="proto-bar__theme" data-theme-toggle aria-label="Colour theme: ${theme}. Change theme">
@@ -11114,6 +11196,12 @@ export function createContactShadow(THREE, groundY) {
       location.hash = withRoom("#/app/welcome");
       // Already on the first step's screen: no hashchange, so redraw from the top
       if (already) surfaces.app.update(["welcome"], { force: true });
+    } else if (which === "free") {
+      // Accounts pass: a free account (no plan, no number); "Mumtaz" goes back
+      LCC.onboarding?.reset();
+      store.actions.restoreDemo();
+      store.actions.viewAsMember("m_sana_free");
+      location.hash = withRoom("#/app");
     } else if (which === "pack") {
       // The second demo member, on a cup pack; "Mumtaz" goes back
       LCC.onboarding?.reset();
@@ -11944,8 +12032,9 @@ export function createContactShadow(THREE, groundY) {
         if (!query) return html`<p class="ct-empty t-small t-muted">Results show from the first digit.</p>`;
         const res = S.counterSearch(query, branch().id);
         if (!res.results.length) {
-          return html`<div class="ct-msg" role="alert"><p class="ct-msg__title">${res.digits ? "Number not found" : "No one by that name here"}</p>
-            <p class="t-small t-muted">${res.digits ? "Check the number with them, or try their name or the last 4 digits of their phone." : "Names only find members who use this café. Try their number."}</p></div>`;
+          // Accounts pass: free accounts have no number, so a number that isn't found is charged in full
+          return html`<div class="ct-msg" role="alert"><p class="ct-msg__title">${res.digits ? "No member with this number" : "No one by that name here"}</p>
+            <p class="t-small t-muted">${res.digits ? "Charge the full price." : "Names only find members who use this café. Try their number."}</p></div>`;
         }
         return html`<p class="sr-only">${res.total} ${res.total === 1 ? "member matches" : "members match"}</p>
           <ul class="ct-results" role="list">
@@ -12873,7 +12962,7 @@ export function createContactShadow(THREE, groundY) {
         if (e.target.matches("[data-find]")) {
           e.preventDefault();
           // A USB or Bluetooth scanner reading the static pass types "LCC-0042" and Enter
-          if (STATIC_QR.test(query.trim())) { const sm = S.memberByNo(query.trim()); query = ""; mode = "number"; paintTab(); if (sm) return pickMember(sm.id, "scan"); message = { title: "Number not found", line: "That pass isn’t a member of The Round. Ask for their number." }; return paintPanel(); }
+          if (STATIC_QR.test(query.trim())) { const sm = S.memberByNo(query.trim()); query = ""; mode = "number"; paintTab(); if (sm) return pickMember(sm.id, "scan"); message = { title: "No member with this number", line: "Charge the full price." }; return paintPanel(); }
           if (mode === "code") return query.length === 6 ? checkCode() : (message = { title: `That’s ${query.length} digit${query.length === 1 ? "" : "s"}`, line: "Codes have six." }, paintPanel());
           const res = S.counterSearch(query, branch().id);
           if (res.results.length === 1 || (res.results[0] && String(res.results[0].member.memberNo) === query)) pickMember(res.results[0].member.id, "number", { verified: res.results[0].match === "phone" });
@@ -14432,7 +14521,10 @@ export function createContactShadow(THREE, groundY) {
         if (a === "order" && REG.order) return { key: "order", tab: "home", flow: true, make: () => REG.order(ctx, b) };
         if (a === "plan" && b === "pay" && REG.pay) return { key: "plan/pay", tab: "home", flow: true, make: () => REG.pay(ctx) };
         if (a === "plan" && REG.plan) return { key: "plan", tab: "home", flow: true, make: () => REG.plan(ctx) };
+        // Accounts pass: the Club needs a membership number; a free account sees the offer
+        if (a === "club" && S.isFree()) return { key: "club", tab: "profile", make: () => ({ redirect: "#/app/offer" }) };
         if (a === "club" && REG.club) return { key: "club", tab: "profile", slide: true, make: () => REG.club(ctx) };
+        if (a === "offer" && REG.offer) return { key: `offer/${b || ""}`, tab: "pass", flow: true, make: () => REG.offer(ctx, b || null) };
         if (a === "rewards") return { key: "rewards", tab: "home", make: () => ({ redirect: "#/app/club" }) };
         if (a === "gift" && REG.gift) return { key: "gift", tab: "home", flow: true, make: () => REG.gift(ctx) };
         if (a === "welcome" && b === "card" && REG.issued) return { key: "welcome/card", tab: "home", flow: true, make: () => REG.issued(ctx) };
@@ -14507,7 +14599,8 @@ export function createContactShadow(THREE, groundY) {
         // Plan and payment are a focused flow: no tab bar
         $(".phone__screen", el).classList.toggle("is-flow", !!r.flow);
         // The pass is the moment at the counter: a black screen (BRAND.md)
-        $(".phone__screen", el).classList.toggle("theme-dark", r.tab === "pass");
+        // (a free account's Pass tab is the offer, on Paper)
+        $(".phone__screen", el).classList.toggle("theme-dark", r.tab === "pass" && !r.flow && !S.isFree());
         // Explore pass: Explore is white, and from 744px wide it drops the phone frame (explore.css)
         $(".stage", el).classList.toggle("is-explore", r.key === "home");
         view.setAttribute("aria-labelledby", `tab-${r.tab}`);
@@ -14624,7 +14717,7 @@ export function createContactShadow(THREE, groundY) {
       /* ---------------- Screens ---------------- */
       const SCREENS = {
         home: () => REG.explore(ctx), // Explore pass: Explore replaces Home (the old Home: #/app/home)
-        pass: passScreen,
+        pass: () => (S.isFree() ? freePassScreen() : passScreen()), // Accounts pass: no QR without the Pass
       };
 
       /* Home ------------------------------------------------------------ */
@@ -14647,7 +14740,7 @@ export function createContactShadow(THREE, groundY) {
               </div>
               <div class="home__hello">
                 <h1 class="t-title home__greet${`Salaam, ${m.firstName}`.length > 20 ? " is-long" : ""}">Salaam, ${m.firstName}</h1>
-                <p class="t-small t-muted num">${fmt.lcc(m.memberNo)}</p>
+                ${m.memberNo != null ? html`<p class="t-small t-muted num">${fmt.lcc(m.memberNo)}</p>` : ""}
               </div>
               <div class="home__body" data-home-body>${homeBodyHtml()}</div>
             </div>`.s,
@@ -14857,20 +14950,24 @@ export function createContactShadow(THREE, groundY) {
             <span class="phero__cam" aria-hidden="true">${icon(m.photo ? "sliders" : "plus", { size: 14 })}</span>
           </button>
           <h1 class="t-title phero__name">${S.fullName(m)}</h1>
-          <p class="phero__line num">${fmt.lcc(m.memberNo)} · ${c.founding ? "Founding Member" : c.level.name}</p>
+          <p class="phero__line num">${m.memberNo == null ? m.phone : `${fmt.lcc(m.memberNo)} · ${c.founding ? "Founding Member" : c.level.name}`}</p>
         </div>`;
       }
 
       function profileMainHtml() {
         const m = member();
         const L = profileLines();
+        // Accounts pass: a free account has "Your plan: Free" with Get the Pass, and no Club (it needs a number)
+        const free = S.isFree(m);
         return html`
           ${profileHeroHtml(m)}
           ${group("member", "Membership", html`
-            ${ui.menuRow({ label: "Plan", line: L.plan, lineKey: "plan", href: "#/app/profile/plan" })}
+            ${free
+              ? ui.menuRow({ label: "Your plan", line: "Free", value: "Get the Pass", href: "#/app/offer" })
+              : ui.menuRow({ label: "Plan", line: L.plan, lineKey: "plan", href: "#/app/profile/plan" })}
             ${ui.menuRow({ label: "My cups", line: L.cups, lineKey: "cups", href: "#/app/cups" })}
             ${ui.menuRow({ label: "Pickup orders", line: L.pickups, lineKey: "pickups", href: "#/app/profile/pickups" })}
-            ${ui.menuRow({ label: "Club", line: `${fmt.num(S.beans().balance)} Beans · passport, perks, invites`, href: "#/app/club" })}`)}
+            ${free ? "" : ui.menuRow({ label: "Club", line: `${fmt.num(S.beans().balance)} Beans · passport, perks, invites`, href: "#/app/club" })}`)}
           ${group("around", "Around Lahore", html`
             ${ui.menuRow({ label: "Cafés", line: "Every partner café, on a list and a map", href: "#/app/cafes" })}
             ${ui.menuRow({ label: "Circles", line: "Your coffee groups and their rounds", href: "#/app/circles" })}`)}
@@ -15104,6 +15201,21 @@ export function createContactShadow(THREE, groundY) {
 
       /* Pass ------------------------------------------------------------ */
       const CD_C = 2 * Math.PI * 8;
+      /** Accounts pass: a free account's Pass tab is the offer (no "Not now", no QR). */
+      function freePassScreen() {
+        const onEvent = (e) => LCC.passOffer?.handle(e, ctx);
+        return {
+          html: html`<div class="app-screen welcome pass-offer" data-screen-bar>${LCC.passOffer ? LCC.passOffer.html() : ""}</div>`.s,
+          mount() {
+            view.addEventListener("click", onEvent);
+            view.addEventListener("change", onEvent);
+            return () => { view.removeEventListener("click", onEvent); view.removeEventListener("change", onEvent); };
+          },
+          // Bought the Pass on another screen, or the presenter switched member: redraw as the real pass
+          on: { plan: () => ctx.rerender() },
+        };
+      }
+
       function passScreen() {
         let timer = null, backTimer = null, lastCode = null;
         let cafesOpen = false; // "Cups by café": closed by default
@@ -16645,6 +16757,8 @@ export function createContactShadow(THREE, groundY) {
       // Signed out ("Look around first"): the plain offer, nobody's balance (Explore pass)
       if (LCC.onboarding?.signedOut?.()) return html`<p class="t-small t-muted num" data-here-line><strong>Members: ${S.memberOffer(c.id).short}, one a day</strong></p>`;
       const m = ctx.member();
+      // Accounts pass: a free account sees one quiet line and a small link (no member price: BRAND rule)
+      if (S.isFree(m)) return html`<p class="t-small t-muted num" data-here-line>${S.memberOffer(c.id).percent}% off with the Pass · <a class="po-link" href="#/app/offer">Get the Pass</a></p>`;
       const here = S.cafeBalance(m.id, c.id);
       if (here.type === "pass") {
         const t = S.passToday();
@@ -16794,6 +16908,8 @@ export function createContactShadow(THREE, groundY) {
       if (LCC.onboarding?.signedOut?.()) return html`<p class="brand-cups__line">Members: ${S.memberOffer(b.id).short}</p>
           <p class="t-small t-muted">One a day at any of the ${S.branches(b.id).length} branches. Sign in to see yours.</p>`;
       const m = ctx.member();
+      if (S.isFree(m)) return html`<p class="brand-cups__line">${S.memberOffer(b.id).percent}% off with the Pass</p>
+          <p class="t-small t-muted"><a class="po-link" href="#/app/offer">Get the Pass</a></p>`;
       const { opt, here } = cups();
       if (S.isPass()) {
         const t = S.passToday();
@@ -17040,7 +17156,7 @@ export function createContactShadow(THREE, groundY) {
      pack id. My cafés and the old Explorer tiers are no longer sold;
      legacy Double Shot plans aren't either.
      ------------------------------------------------------------------- */
-  const draft = { started: false, mode: "pass", passTier: "pass", tierId: "classic8", highlight: null };
+  const draft = { started: false, mode: "pass", passTier: "pass", tierId: "classic8", highlight: null, returnTo: null };
 
   const pay = {
     method: "jazzcash",
@@ -17194,7 +17310,6 @@ export function createContactShadow(THREE, groundY) {
         <div class="flow">
           <div class="screen-bar">
             <button type="button" class="icon-btn" data-back="${onboarding() ? "#/app/welcome" : "#/app"}" aria-label="Back">${icon("arrowLeft")}</button>
-            ${onboarding() ? html`<span class="t-small t-faint">Step 5 of 6</span>` : ""}
           </div>
           <div class="app-screen flow__body">
             <div class="stack" style="--stack-gap:var(--space-2)">
@@ -17424,8 +17539,8 @@ export function createContactShadow(THREE, groundY) {
         pay.phase = res.ok ? "success" : "failed";
         pay.result = res;
         if (res.ok) { draft.started = false; draft.highlight = null; }
-        // A new member's first plan: their card is issued next
-        if (res.ok && alive && onboarding()) { pay.phase = "form"; ctx.go("#/app/welcome/card", { replace: true }); return; }
+        // Accounts pass: the payment that gave the membership number issues the card next
+        if (res.ok && alive && res.numbered) { pay.phase = "form"; ctx.go("#/app/welcome/card", { replace: true }); return; }
         if (alive) paint();
         else if (res.ok) ctx.toast(isPass ? `You’re on ${q.name}.` : `Your ${q.name} is ready. ${fmt.cups(q.cups)} to enjoy.`);
       });
@@ -17447,7 +17562,6 @@ export function createContactShadow(THREE, groundY) {
         <div class="flow">
           <div class="screen-bar">
             <button type="button" class="icon-btn" data-back="#/app/plan" data-pay-back aria-label="Back">${icon("arrowLeft")}</button>
-            ${onboarding() ? html`<span class="t-small t-faint">Step 6 of 6</span>` : ""}
           </div>
           <div class="app-screen flow__body">
             <h1 class="t-title">Payment</h1>
@@ -18054,8 +18168,8 @@ export function createContactShadow(THREE, groundY) {
       </div>
       ${cardHtml(S.pickup(id))}
       <div class="order-done__number">
-        <p class="t-small t-muted">Tell the counter your number</p>
-        <p class="order-done__lcc num">${fmt.lcc(m.memberNo)}</p>
+        <p class="t-small t-muted">${m.memberNo != null ? "Tell the counter your number" : "Tell the counter your name"}</p>
+        <p class="order-done__lcc num">${m.memberNo != null ? fmt.lcc(m.memberNo) : S.fullName(m)}</p>
       </div>
       ${sentTo ? html`<p class="t-small t-faint num">Confirmation sent to ${sentTo} by SMS and email.</p>` : ""}`;
     return {
@@ -20514,6 +20628,11 @@ export function createContactShadow(THREE, groundY) {
 
   /** My tickets: booked seats still to come (or today's), each a link to its QR. */
   function ticketsHtml() {
+    // Accounts pass: a free account books nothing, so this is where the Pass is offered
+    if (S.isFree() && !LCC.onboarding?.signedOut?.()) return html`<div class="g-free">
+      <p class="t-body">Your tickets will show here once you have the Pass.</p>
+      <a class="btn btn--secondary" href="#/app/offer">Get the Pass</a>
+    </div>`;
     const list = S.ticketsOf().filter((x) => !x.gathering.past || sameDay(x.gathering.at));
     if (!list.length) return "";
     return html`<ul role="list" class="glist">${list.map(({ ticket, gathering: g, checkIn }) => html`<li>
@@ -20545,6 +20664,9 @@ export function createContactShadow(THREE, groundY) {
       if (x.past) return html`<button type="button" class="btn btn--secondary btn--block" disabled>This one has finished</button>`;
       if (x.left <= 0) return html`<button type="button" class="btn btn--secondary btn--block" disabled>Every seat is taken</button>
         <p class="t-micro t-faint">The next one is announced here first.</p>`;
+      // Accounts pass: a free account sees everything, but booking starts with the Pass
+      if (S.isFree() && !LCC.onboarding?.signedOut?.()) return html`<a class="btn btn--primary btn--block" href="#/app/offer/${x.id}">Get the Pass to book</a>
+        <p class="t-micro t-faint num">${x.left} of ${x.seats} seats left. Tickets are ${fmt.rs(x.price)}, one coffee included.</p>`;
       return html`<a class="btn btn--primary btn--block num" href="#/app/gatherings/${x.id}/book">Book a seat · ${fmt.rs(x.price)}</a>
         <p class="t-micro t-faint num">${x.left} of ${x.seats} seats left. One coffee included.</p>`;
     }
@@ -20584,7 +20706,9 @@ export function createContactShadow(THREE, groundY) {
               <ul role="list" class="ginc">
                 <li>${icon("check", { size: 18 })}<span>One coffee included, made by ${x.brand.name}</span></li>
                 <li>${icon("check", { size: 18 })}<span>A seat for ${Math.round((x.durationMin || 90) / 15) * 15} minutes, everything you need on the table</span></li>
-                <li>${icon("check", { size: 18 })}<span>Your member offer on anything else: ${offer.short}</span></li>
+                ${S.isFree() || LCC.onboarding?.signedOut?.()
+                  ? html`<li>${icon("check", { size: 18 })}<span>With the Pass: ${offer.short} on anything else</span></li>`
+                  : html`<li>${icon("check", { size: 18 })}<span>Your member offer on anything else: ${offer.short}</span></li>`}
               </ul>
             </section>
             <p class="t-micro t-faint">Demo listing: the date, host and seats are sample data.</p>
@@ -20604,6 +20728,7 @@ export function createContactShadow(THREE, groundY) {
     const g = S.brandGathering(id);
     const kit = LCC.appOrder?.payKit;
     if (!g || !kit) return { redirect: "#/app/gatherings" };
+    if (S.isFree()) return { redirect: `#/app/offer/${id}` }; // Accounts pass: booking needs the Pass
     if (g.mine) return { redirect: `#/app/tickets/${g.mine.id}` };
     if (!g.canBook) return { redirect: `#/app/gatherings/${id}` };
     const pay = kit.state();
@@ -21535,16 +21660,20 @@ export function createContactShadow(THREE, groundY) {
 /* ---- src/app-welcome.js ---- */
 /* =====================================================================
    The Round — app-welcome.js
-   First-run flow (#/app/welcome), then the plan picker and payment
-   from app-plan.js, ending on the member card being issued
+   First-run flow (#/app/welcome) and the card being issued
    (#/app/welcome/card).
 
-     intro -> phone (+92) -> code (any 6 digits) -> name -> area
-           -> #/app/plan -> #/app/plan/pay -> #/app/welcome/card
+     intro -> phone (+92) -> code (any 6 digits)
+       a phone we know  -> that account, Explore (never the offer)
+       a new phone      -> name -> the Pass offer (app-offer.js)
+                             Get the Pass -> #/app/plan/pay -> #/app/welcome/card
+                             Not now      -> Explore, a free account
 
-   The new member is created when the area step is done (they get the
-   next member number then). Mumtaz stays exactly as she was; the
-   presenter switcher's "Back to Mumtaz’s demo" returns to her.
+   Accounts pass: the account is created at the name step with no plan
+   and no membership number. The number comes with the Pass (state.js
+   choosePlan), and the card screen follows any payment that gave one.
+   Mumtaz stays exactly as she was; the presenter switcher's "Back to
+   Mumtaz’s demo" returns to her.
    ===================================================================== */
 (function () {
   "use strict";
@@ -21555,7 +21684,7 @@ export function createContactShadow(THREE, groundY) {
   const A = store.actions;
   const REG = (LCC.appScreens = LCC.appScreens || {});
 
-  const STEPS = ["intro", "phone", "code", "name", "area"];
+  const STEPS = ["intro", "phone", "code", "name", "offer"]; // Accounts pass: the area step is gone
   const fresh = () => ({ step: "intro", phone: "", code: "", name: "", area: "", invite: "", memberId: null, issued: false, inviteClaimed: false, sentAt: 0 });
   let ob = fresh();
 
@@ -21596,8 +21725,8 @@ export function createContactShadow(THREE, groundY) {
     // Arriving fresh (an invite link, or the switcher) after a finished flow: start over
     if (ob.issued) ob = fresh();
     if (!ob.invite) ob.invite = inviteFromUrl();
-    // Came back from the plan picker: stay on the last step
-    if (ob.memberId && ob.step === "intro") ob.step = "area";
+    // Came back from the payment: stay on the offer
+    if (ob.memberId && ob.step === "intro") ob.step = "offer";
 
     const stepNo = () => STEPS.indexOf(ob.step); // 1..4 after intro; plan is 5, payment 6
 
@@ -21671,36 +21800,36 @@ export function createContactShadow(THREE, groundY) {
         </form>`;
       }
       if (ob.step === "name") {
-        return html`<form class="ob-form enter" data-ob-form novalidate>
-          <h1 class="t-h2">What should we call you?</h1>
-          <p class="t-small t-muted">This goes on your member card, and baristas see your first name.</p>
-          ${field({ id: "name", label: "Your name", value: ob.name, autocomplete: "name", placeholder: "Ayesha Khan" })}
-          ${field({ id: "invite", label: "Have an invitation code?", value: ob.invite, autocomplete: "off", placeholder: "Optional", hint: `From the member who invited you. You’ll both receive ${S.beans().rules.referral} Beans after your first plan or paid order.`, cls: "num" })}
-          <button type="submit" class="btn btn--primary btn--block">Continue</button>
+        // Accounts pass: one name field; the invitation code waits behind a closed disclosure
+        return html`<form class="wl wl-form" data-ob-form novalidate>
+          <div class="wl-head">
+            <h1 class="wl-title" tabindex="-1">What should we call you?</h1>
+          </div>
+          <div class="field wl-field" data-field="name">
+            <label class="wl-label" for="ob-name">Your name</label>
+            <input class="input" id="ob-name" name="name" type="text" value="${ob.name}" autocomplete="name" placeholder="Ayesha Khan" aria-describedby="ob-name-err">
+            <p class="field__error" id="ob-name-err"></p>
+          </div>
+          ${ui.disclosure({ id: "ob-invite-panel", label: "Have an invitation code?", open: !!ob.invite, cls: "wl-invite", body: html`
+            <div class="field" data-field="invite">
+              <label class="sr-only" for="ob-invite">Invitation code</label>
+              <input class="input num" id="ob-invite" name="invite" type="text" value="${ob.invite}" autocomplete="off" placeholder="MUMTAZ-JB9" aria-describedby="ob-invite-hint ob-invite-err">
+              <p class="field__hint" id="ob-invite-hint">From the member who invited you. You both get ${S.beans().rules.referral} Beans after your first plan or paid order.</p>
+              <p class="field__error" id="ob-invite-err"></p>
+            </div>` })}
+          <div class="wl-foot">
+            <button type="submit" class="btn btn--primary btn--block wl-pill">Continue</button>
+          </div>
         </form>`;
       }
-      // area
-      const areas = [...store.getState().areas.map((a) => ({ id: a.id, name: a.name })), { id: "elsewhere", name: "Somewhere else" }];
-      return html`<form class="ob-form enter" data-ob-form novalidate>
-        <h1 class="t-h2">Where do you drink coffee most?</h1>
-        <p class="t-small t-muted">We’ll show the cafés near you first.</p>
-        <fieldset class="area-pick" data-field="area">
-          <legend class="sr-only">Favourite area</legend>
-          ${areas.map((a) => html`<label class="chip area-chip">
-            <input class="sr-only" type="radio" name="area" value="${a.id}" ${ob.area === a.id ? raw("checked") : ""}>
-            <span>${a.name}</span>
-          </label>`)}
-          <p class="field__error" id="ob-area-err" role="alert"></p>
-        </fieldset>
-        <button type="submit" class="btn btn--primary btn--block">Choose a plan</button>
-      </form>`;
+      // offer: the Pass, with "Not now" (app-offer.js)
+      return LCC.passOffer ? LCC.passOffer.html({ notNow: true }) : html``;
     }
 
     function paint({ focus = true } = {}) {
       const n = stepNo();
       $("[data-ob-body]", view).innerHTML = stepHtml().s;
-      // Name and area keep "Step 3 of 6"; the sign-in screens are bare (Explore pass)
-      $("[data-ob-progress]", view).innerHTML = n > 2 ? html`<span class="t-small t-faint">Step ${n} of 6</span>`.s : "";
+      $("[data-ob-progress]", view).innerHTML = ""; // no step counter: the flow is short now (Accounts pass)
       $(".welcome", view)?.setAttribute("data-step", ob.step);
       view.scrollTop = 0;
       if (ob.step === "code") { paintOtp(); startResend(); } else stopResend();
@@ -21771,28 +21900,31 @@ export function createContactShadow(THREE, groundY) {
         showError("code", msg);
         if (msg) return $("#ob-code", view).focus();
         // BACKEND: POST /auth/verify { phone, code } -> session. Prototype: any 6 digits pass
+        // Accounts pass: a phone we know signs in to that account, straight to Explore (no offer)
+        const known = S.memberByPhone(ob.phone);
+        if (known) {
+          browsing = false;
+          if (S.member().id !== known.id) A.viewAsMember(known.id);
+          ob.issued = true; // the flow is over: a fresh start next time
+          return ctx.go("#/app", { replace: true });
+        }
         return go("name");
       }
       if (ob.step === "name") {
         const bad = ["name", "invite"].find((id) => CHECKS[id](ob[id]));
         ["name", "invite"].forEach((id) => showError(id, CHECKS[id](ob[id])));
+        if (bad === "invite") { const d = $("[data-disclosure]", view); if (d?.getAttribute("aria-expanded") === "false") d.click(); }
         if (bad) return $(`#ob-${bad}`, view).focus();
-        return go("area");
-      }
-      if (ob.step === "area") {
-        const msg = CHECKS.area(ob.area);
-        showError("area", msg);
-        if (msg) return;
         const [firstName, ...rest] = ob.name.trim().split(/\s+/);
-        const profile = { firstName, lastName: rest.join(" "), phone: `+92 ${digits(ob.phone).slice(0, 3)} ${digits(ob.phone).slice(3)}`, area: ob.area };
-        // Went back a step after creating the member: update them, don't make another
+        const profile = { firstName, lastName: rest.join(" "), phone: `+92 ${digits(ob.phone).slice(0, 3)} ${digits(ob.phone).slice(3)}`, area: null };
+        // Went back a step after creating the account: update it, don't make another.
+        // A new account is free (no plan, no number) until it gets the Pass.
         if (ob.memberId && S.member().id === ob.memberId) A.updateNewMember(ob.memberId, profile);
         else ob.memberId = A.beginNewMember(profile).id;
-        browsing = false; // signed in now: the new member's own app
+        browsing = false; // signed in now: the new account's own app
         // Joined with a code: the inviter sees "Joined" now, "Rewarded" after the first plan or paid order
         if (ob.invite && !ob.inviteClaimed) ob.inviteClaimed = A.claimInvite(ob.invite).ok;
-        LCC.appPlan.start({ mode: "pass" });
-        ctx.go("#/app/plan");
+        return go("offer");
       }
     }
 
@@ -21807,7 +21939,6 @@ export function createContactShadow(THREE, groundY) {
         if (v.length === CODE_LEN) { showError("code", ""); next(); return; }
       } else if (t.name === "name") ob.name = t.value;
       else if (t.name === "invite") ob.invite = t.value.toUpperCase().replace(/\s+/g, "");
-      else if (t.name === "area") { ob.area = t.value; showError("area", ""); return; }
       else return;
       if (CHECKS[t.name] && t.closest(".field")?.dataset.invalid === "true") showError(t.name, CHECKS[t.name](ob[t.name]));
     }
@@ -21822,6 +21953,9 @@ export function createContactShadow(THREE, groundY) {
     }
     function onClick(e) {
       if (e.target.closest("[data-ob-next]")) return next();
+      // The offer: "Get the Pass" opens the payment; "Not now" keeps a free account
+      if (LCC.passOffer?.handle(e, ctx)) return;
+      if (e.target.closest("[data-po-not]")) { ob.issued = true; return ctx.go("#/app", { replace: true }); }
       if (e.target.closest("[data-ob-look]")) { browsing = true; return ctx.go("#/app", { replace: true }); }
       if (e.target.closest("[data-ob-resend]")) {
         // BACKEND: POST /auth/otp again
@@ -21851,6 +21985,8 @@ export function createContactShadow(THREE, groundY) {
         paint({ focus: false });
         view.addEventListener("input", onInput);
         view.addEventListener("change", onInput);
+        const onOfferChange = (e) => LCC.passOffer?.handle(e, ctx);
+        view.addEventListener("change", onOfferChange);
         view.addEventListener("focusout", onFocusOut);
         view.addEventListener("submit", onSubmit);
         view.addEventListener("click", onClick);
@@ -21866,6 +22002,7 @@ export function createContactShadow(THREE, groundY) {
           document.removeEventListener("selectionchange", paintOtp);
           view.removeEventListener("input", onInput);
           view.removeEventListener("change", onInput);
+          view.removeEventListener("change", onOfferChange);
           view.removeEventListener("focusout", onFocusOut);
           view.removeEventListener("submit", onSubmit);
           view.removeEventListener("click", onClick);
@@ -21879,7 +22016,9 @@ export function createContactShadow(THREE, groundY) {
      ------------------------------------------------------------------- */
   REG.issued = (ctx) => {
     const m = ctx.member();
-    if (!m.live || !m.plan) return { redirect: "#/app" };
+    if (!m.plan || m.memberNo == null) return { redirect: "#/app" };
+    // Bought from a gathering's "Get the Pass to book": offer the way back to it
+    const back = LCC.appPlan?.draft.returnTo ? S.brandGathering(LCC.appPlan.draft.returnTo) : null;
     // Done: the tab bar comes back from here on
     const first = !ob.issued;
     ob.issued = true;
@@ -21889,10 +22028,9 @@ export function createContactShadow(THREE, groundY) {
     return {
       html: html`
         <div class="app-screen issued">
-          <p class="eyebrow issued__eyebrow">Welcome to the club</p>
           <div class="issued__card">${LCC.memberCard(m.id, { issuing: true })}</div>
           <div class="issued__text">
-            <h1 class="t-h2">You’re member <span class="num">${c.number}</span>.</h1>
+            <h1 class="wl-title" tabindex="-1">You’re in. You’re <span class="num">${fmt.lcc(m.memberNo)}</span>.</h1>
             <p class="t-body t-muted">${c.founding
               ? `That makes you one of our Founding Members, the first ${store.getState().club.foundingLimit}. It stays on your card for good.`
               : "Your number is yours for as long as you’re a member."}</p>
@@ -21900,12 +22038,20 @@ export function createContactShadow(THREE, groundY) {
             ${inviter && m.invitedBy ? html`<p class="t-small num beans-plus">${icon("bean", { size: 16 })}+${S.beans().rules.referral} Beans, from ${inviter.firstName}’s invitation</p>` : ""}
           </div>
           <div class="issued__actions">
-            <button type="button" class="btn btn--primary btn--block" data-issued-go="#/app/pass">Show my pass</button>
-            <button type="button" class="btn btn--secondary btn--block" data-issued-go="#/app/club">See the club</button>
+            ${back
+              ? html`<button type="button" class="btn btn--primary btn--block wl-pill" data-issued-go="#/app/gatherings/${back.id}">Back to ${back.title}</button>
+                <button type="button" class="btn btn--quiet wl-look" data-issued-go="#/app/pass">Show my pass</button>`
+              : html`<button type="button" class="btn btn--primary btn--block wl-pill" data-issued-go="#/app/pass">Show my pass</button>`}
           </div>
         </div>`.s,
       mount() {
-        const onClick = (e) => { const b = e.target.closest("[data-issued-go]"); if (b) ctx.go(b.dataset.issuedGo, { replace: true }); };
+        const onClick = (e) => {
+          const b = e.target.closest("[data-issued-go]");
+          if (!b) return;
+          if (LCC.appPlan) LCC.appPlan.draft.returnTo = null;
+          ctx.go(b.dataset.issuedGo, { replace: true });
+        };
+        requestAnimationFrame(() => $(".issued .wl-title", ctx.view)?.focus({ preventScroll: true }));
         ctx.view.addEventListener("click", onClick);
         return () => ctx.view.removeEventListener("click", onClick);
       },
@@ -22238,6 +22384,110 @@ export function createContactShadow(THREE, groundY) {
       on: {
         ledger: repaint, rsvp: repaint, brand: repaint, snapshot: () => { paintTop(); repaint(); },
         "cafe:status": repaint, profile: paintTop, member: paintTop,
+      },
+    };
+  };
+})();
+
+</script>
+<script>
+/* ---- src/app-offer.js ---- */
+/* =====================================================================
+   The Round — app-offer.js
+   Accounts pass: the Pass offer. One calm screen, three places:
+     - sign-up, right after the name step (app-welcome.js), with "Not now"
+     - the Pass tab of a free account (app.js), without "Not now"
+     - #/app/offer and #/app/offer/:gatheringId (a gathering's "Get the
+       Pass to book", a café page's "Get the Pass", Profile), without it
+   "Get the Pass" opens the payment for the chosen tier (app-plan.js);
+   the payment gives the membership number and the card is issued next
+   (#/app/welcome/card), then the Pass tab or "Back to <gathering>".
+   Prices and names come from PLAN_CONFIG. No savings figures.
+   ===================================================================== */
+(function () {
+  "use strict";
+  const LCC = window.LCC;
+  const { store, fmt, ui } = LCC;
+  const { html, raw, $ } = ui;
+  const S = store.select;
+  const REG = (LCC.appScreens = LCC.appScreens || {});
+
+  let tier = "pass"; // the plan row picked; Pass by default
+
+  const shortName = (T) => T.name.replace(/^The Round\s+/, "");
+  const perDay = (T) => (T.dailyLimit === 1 ? "1 member coffee a day" : `${T.dailyLimit} a day, bring a friend`);
+
+  /** The offer's markup. notNow: sign-up only. headingTag: h1 on its own screen. */
+  function offerHtml({ notNow = false, from = null } = {}) {
+    const cfg = S.planConfig();
+    const P = cfg.pass, X = cfg.plus;
+    const pct = Math.round(P.discount * 100);
+    const g = from ? S.brandGathering(from) : null;
+    const row = (T) => html`<label class="po-plan">
+      <input class="sr-only" type="radio" name="po-tier" value="${T.tier}" ${tier === T.tier ? raw("checked") : ""}>
+      <span class="po-plan__main">
+        <span class="po-plan__name">${shortName(T)}</span>
+        <span class="po-plan__line">${perDay(T)}</span>
+      </span>
+      <span class="po-plan__price num">${fmt.rs(T.price)} a month</span>
+    </label>`;
+    return html`<div class="wl po" data-po>
+      <div class="po-ring">${ui.logoRing({ filled: 15, cls: "po-ring__svg" })}</div>
+      <div class="wl-head">
+        <h1 class="wl-title" tabindex="-1">${P.name}</h1>
+        <p class="wl-line">${pct}% off a coffee a day at every partner café, and the right to book every gathering.</p>
+      </div>
+      ${g ? html`<p class="po-for">To book ${g.title}</p>` : ""}
+      <ul class="po-points" role="list">
+        <li>${pct}% off at the till, every day</li>
+        <li>Book workshops and gatherings</li>
+        <li>Cancel any time</li>
+      </ul>
+      <fieldset class="po-plans">
+        <legend class="sr-only">Choose a plan</legend>
+        ${row(P)}${row(X)}
+      </fieldset>
+      <div class="wl-foot po-foot">
+        <button type="button" class="btn btn--primary btn--block wl-pill" data-po-get="${from || ""}">Get the Pass</button>
+        ${notNow ? html`<button type="button" class="btn btn--quiet wl-look" data-po-not>Not now</button>` : ""}
+      </div>
+    </div>`;
+  }
+
+  /** Delegated clicks and changes for any offer on screen. Returns true when handled. */
+  function handle(e, ctx) {
+    const t = e.target;
+    if (t.name === "po-tier") { tier = t.value; return true; }
+    const get = t.closest?.("[data-po-get]");
+    if (get) {
+      LCC.appPlan.start({ mode: "pass" });
+      LCC.appPlan.draft.passTier = tier;
+      LCC.appPlan.draft.returnTo = get.dataset.poGet || null; // a gathering to go back to after the card
+      ctx.go("#/app/plan/pay");
+      return true;
+    }
+    return false;
+  }
+
+  LCC.passOffer = { html: offerHtml, handle };
+
+  /* #/app/offer(/:gatheringId): the offer on its own (no "Not now") */
+  REG.offer = (ctx, from) => {
+    const { view } = ctx;
+    if (!S.isFree()) return { redirect: from ? `#/app/gatherings/${from}` : "#/app/pass" };
+    const onEvent = (e) => handle(e, ctx);
+    return {
+      html: html`<div class="flow welcome" data-step="offer">
+          <div class="screen-bar">
+            <button type="button" class="icon-btn" data-back="${from ? `#/app/gatherings/${from}` : "#/app"}" aria-label="Back">${ui.icon("chevronLeft")}</button>
+          </div>
+          <div class="app-screen flow__body">${offerHtml({ from })}</div>
+        </div>`.s,
+      mount() {
+        view.addEventListener("click", onEvent);
+        view.addEventListener("change", onEvent);
+        requestAnimationFrame(() => $(".wl-title", view)?.focus({ preventScroll: true }));
+        return () => { view.removeEventListener("click", onEvent); view.removeEventListener("change", onEvent); };
       },
     };
   };

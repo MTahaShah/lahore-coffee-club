@@ -54,8 +54,8 @@
     // Prices are per month, tax included. Plus: the second coffee is for the
     // same visit (same branch, within secondCupMinutes of the first), so it can
     // be for a friend. No member-facing savings figures anywhere.
-    pass: { id: "pass", tier: "pass", name: "The Round Pass", price: 399, discount: 0.20, dailyLimit: 1, taxIncluded: true },
-    plus: { id: "plus", tier: "plus", name: "The Round Pass Plus", price: 699, discount: 0.20, dailyLimit: 2, taxIncluded: true,
+    pass: { id: "pass", tier: "pass", name: "The Round Pass", price: 400, discount: 0.20, dailyLimit: 1, taxIncluded: true },
+    plus: { id: "plus", tier: "plus", name: "The Round Pass Plus", price: 650, discount: 0.20, dailyLimit: 2, taxIncluded: true,
       secondCupMinutes: 30 },
     packDays: 45,         // a pack's cups last this many days from purchase
     packDailyLimit: 1,    // pack cups a member can use in a day, at any café (no per-café limit)
@@ -1410,6 +1410,14 @@
     invitedBy: mumtaz.id, memberNo: 471, memberSince: daysAgo(2, 140), cycle: cycleOf("m_saad_r"), cycleStartedAt: daysAgo(2, 140), renewsAt: daysAgo(2, 140) + 30 * DAY,
   });
 
+  /* Accounts pass: a free account (signed up, chose "Not now"). No plan,
+     no membership number, nothing in the ledger. Demo menu: "Sana: free
+     account". Sign in again with 0300 5550188 to land here.            */
+  members.push({
+    id: "m_sana_free", firstName: "Sana", lastName: "Malik", pronoun: "her", plan: null, free: true, visits: {}, cafesTried: [],
+    phone: "+92 300 5550188", memberSince: daysAgo(12, 140), cycle: cycleOf("m_sana_free"), cycleStartedAt: daysAgo(12, 140), renewsAt: daysAgo(12, 140) + 30 * DAY,
+  });
+
   /* Payout history per branch ---------------------------------------------
      The last three months, newest first, paid on the 5th of the next
      month. Brands with several branches are paid to one account; the
@@ -1453,7 +1461,7 @@
     for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; }
     const PREFIX = ["300", "301", "321", "322", "331", "333", "345", "302"];
     members.forEach((m, i) => {
-      if (!m.memberNo) m.memberNo = free.shift();
+      if (!m.memberNo && !m.free) m.memberNo = free.shift(); // free accounts get a number only with the Pass
       if (!m.initials) m.initials = `${m.firstName[0]}${(m.lastName || "")[0] || ""}`.toUpperCase();
       if (!m.phone) m.phone = `+92 ${PREFIX[i % PREFIX.length]} ${String(1000000 + Math.floor(rnd() * 8999999)).slice(0, 7)}`;
       if (!m.memberSince) m.memberSince = daysAgo(20 + Math.floor(rnd() * 200));

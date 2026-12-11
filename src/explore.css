@@ -400,3 +400,62 @@
   .stage.is-explore .xp-top { grid-template-columns: 1fr minmax(0, 720px) 1fr; grid-template-areas: "brand split links"; padding-bottom: var(--space-3); }
   .stage.is-explore .xp-split { width: 100%; }
 }
+
+/* =====================================================================
+   Accounts pass: the Pass offer (app-offer.js), in sign-up, on a free
+   account's Pass tab and at #/app/offer. Same calm style as Welcome.
+   ===================================================================== */
+.welcome[data-step="offer"] .flow__body { display: flex; flex-direction: column; }
+.phone__screen .pass-offer { display: flex; flex-direction: column; min-height: 100%; padding-inline: var(--space-5); }
+.app-view > .enter:has(> .pass-offer) { min-height: 100%; display: flex; flex-direction: column; }
+.pass-offer { flex: 1; }
+.po { gap: 0; }
+.po-ring { padding-top: var(--space-2); }
+.po-ring__svg {
+  display: block;
+  width: 56px;
+  height: auto;
+  --rb-face: var(--logo-face);
+  --rb-side: var(--logo-side);
+  --rb-top: var(--logo-top);
+}
+.po .wl-head { margin-top: var(--space-5); }
+.po-for { margin: var(--space-3) 0 0; font-size: var(--fs-14); font-weight: 500; color: var(--ink); }
+.po-points { display: grid; gap: var(--space-2); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+.po-points li { position: relative; padding-left: var(--space-4); font-size: var(--fs-16); line-height: 1.45; color: var(--ink); }
+/* A short accent tick: one small accent use, no icons in circles */
+.po-points li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 2px; border-radius: 1px; background: var(--accent); }
+.po-plans { display: grid; gap: var(--space-3); min-width: 0; margin: var(--space-6) 0 0; padding: 0; border: 0; }
+.po-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 72px;
+  padding: var(--space-4) var(--space-5);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-input);
+  cursor: pointer;
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+}
+.po-plan:has(input:checked) { border-color: var(--primary); background: var(--surface); }
+.po-plan:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.po-plan__main { display: grid; gap: 2px; min-width: 0; }
+.po-plan__name { font-size: var(--fs-16); font-weight: 600; color: var(--ink); }
+.po-plan__line { font-size: var(--fs-14); color: var(--ink-2); }
+.po-plan__price { flex: none; font-size: var(--fs-14); font-weight: 500; color: var(--ink); }
+.po-foot { gap: var(--space-2); }
+.po-foot .wl-look { font-size: var(--fs-16); }
+
+/* "Get the Pass" as a small link inside a quiet line (café and brand pages) */
+.po-link { display: inline-block; padding: 12px 0; margin: -12px 0; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* Tickets tab, free account */
+.g-free { display: grid; justify-items: start; gap: var(--space-4); }
+
+/* The card, after the Pass payment */
+.issued .wl-title { margin: 0; }
+.issued .wl-title:focus { outline: none; }
+/* A long gathering name wraps inside the button instead of widening the screen */
+.phone__screen .issued .wl-pill { height: auto; min-height: 54px; padding-block: var(--space-3); white-space: normal; line-height: 1.3; text-align: center; }
+.issued__actions { min-width: 0; }
+.issued .wl-title { text-wrap: balance; }

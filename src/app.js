@@ -194,7 +194,10 @@
         if (a === "order" && REG.order) return { key: "order", tab: "home", flow: true, make: () => REG.order(ctx, b) };
         if (a === "plan" && b === "pay" && REG.pay) return { key: "plan/pay", tab: "home", flow: true, make: () => REG.pay(ctx) };
         if (a === "plan" && REG.plan) return { key: "plan", tab: "home", flow: true, make: () => REG.plan(ctx) };
+        // Accounts pass: the Club needs a membership number; a free account sees the offer
+        if (a === "club" && S.isFree()) return { key: "club", tab: "profile", make: () => ({ redirect: "#/app/offer" }) };
         if (a === "club" && REG.club) return { key: "club", tab: "profile", slide: true, make: () => REG.club(ctx) };
+        if (a === "offer" && REG.offer) return { key: `offer/${b || ""}`, tab: "pass", flow: true, make: () => REG.offer(ctx, b || null) };
         if (a === "rewards") return { key: "rewards", tab: "home", make: () => ({ redirect: "#/app/club" }) };
         if (a === "gift" && REG.gift) return { key: "gift", tab: "home", flow: true, make: () => REG.gift(ctx) };
         if (a === "welcome" && b === "card" && REG.issued) return { key: "welcome/card", tab: "home", flow: true, make: () => REG.issued(ctx) };
@@ -269,7 +272,8 @@
         // Plan and payment are a focused flow: no tab bar
         $(".phone__screen", el).classList.toggle("is-flow", !!r.flow);
         // The pass is the moment at the counter: a black screen (BRAND.md)
-        $(".phone__screen", el).classList.toggle("theme-dark", r.tab === "pass");
+        // (a free account's Pass tab is the offer, on Paper)
+        $(".phone__screen", el).classList.toggle("theme-dark", r.tab === "pass" && !r.flow && !S.isFree());
         // Explore pass: Explore is white, and from 744px wide it drops the phone frame (explore.css)
         $(".stage", el).classList.toggle("is-explore", r.key === "home");
         view.setAttribute("aria-labelledby", `tab-${r.tab}`);
@@ -386,7 +390,7 @@
       /* ---------------- Screens ---------------- */
       const SCREENS = {
         home: () => REG.explore(ctx), // Explore pass: Explore replaces Home (the old Home: #/app/home)
-        pass: passScreen,
+        pass: () => (S.isFree() ? freePassScreen() : passScreen()), // Accounts pass: no QR without the Pass
       };
 
       /* Home ------------------------------------------------------------ */
@@ -409,7 +413,7 @@
               </div>
               <div class="home__hello">
                 <h1 class="t-title home__greet${`Salaam, ${m.firstName}`.length > 20 ? " is-long" : ""}">Salaam, ${m.firstName}</h1>
-                <p class="t-small t-muted num">${fmt.lcc(m.memberNo)}</p>
+                ${m.memberNo != null ? html`<p class="t-small t-muted num">${fmt.lcc(m.memberNo)}</p>` : ""}
               </div>
               <div class="home__body" data-home-body>${homeBodyHtml()}</div>
             </div>`.s,
@@ -619,20 +623,24 @@
             <span class="phero__cam" aria-hidden="true">${icon(m.photo ? "sliders" : "plus", { size: 14 })}</span>
           </button>
           <h1 class="t-title phero__name">${S.fullName(m)}</h1>
-          <p class="phero__line num">${fmt.lcc(m.memberNo)} · ${c.founding ? "Founding Member" : c.level.name}</p>
+          <p class="phero__line num">${m.memberNo == null ? m.phone : `${fmt.lcc(m.memberNo)} · ${c.founding ? "Founding Member" : c.level.name}`}</p>
         </div>`;
       }
 
       function profileMainHtml() {
         const m = member();
         const L = profileLines();
+        // Accounts pass: a free account has "Your plan: Free" with Get the Pass, and no Club (it needs a number)
+        const free = S.isFree(m);
         return html`
           ${profileHeroHtml(m)}
           ${group("member", "Membership", html`
-            ${ui.menuRow({ label: "Plan", line: L.plan, lineKey: "plan", href: "#/app/profile/plan" })}
+            ${free
+              ? ui.menuRow({ label: "Your plan", line: "Free", value: "Get the Pass", href: "#/app/offer" })
+              : ui.menuRow({ label: "Plan", line: L.plan, lineKey: "plan", href: "#/app/profile/plan" })}
             ${ui.menuRow({ label: "My cups", line: L.cups, lineKey: "cups", href: "#/app/cups" })}
             ${ui.menuRow({ label: "Pickup orders", line: L.pickups, lineKey: "pickups", href: "#/app/profile/pickups" })}
-            ${ui.menuRow({ label: "Club", line: `${fmt.num(S.beans().balance)} Beans · passport, perks, invites`, href: "#/app/club" })}`)}
+            ${free ? "" : ui.menuRow({ label: "Club", line: `${fmt.num(S.beans().balance)} Beans · passport, perks, invites`, href: "#/app/club" })}`)}
           ${group("around", "Around Lahore", html`
             ${ui.menuRow({ label: "Cafés", line: "Every partner café, on a list and a map", href: "#/app/cafes" })}
             ${ui.menuRow({ label: "Circles", line: "Your coffee groups and their rounds", href: "#/app/circles" })}`)}
@@ -866,6 +874,21 @@
 
       /* Pass ------------------------------------------------------------ */
       const CD_C = 2 * Math.PI * 8;
+      /** Accounts pass: a free account's Pass tab is the offer (no "Not now", no QR). */
+      function freePassScreen() {
+        const onEvent = (e) => LCC.passOffer?.handle(e, ctx);
+        return {
+          html: html`<div class="app-screen welcome pass-offer" data-screen-bar>${LCC.passOffer ? LCC.passOffer.html() : ""}</div>`.s,
+          mount() {
+            view.addEventListener("click", onEvent);
+            view.addEventListener("change", onEvent);
+            return () => { view.removeEventListener("click", onEvent); view.removeEventListener("change", onEvent); };
+          },
+          // Bought the Pass on another screen, or the presenter switched member: redraw as the real pass
+          on: { plan: () => ctx.rerender() },
+        };
+      }
+
       function passScreen() {
         let timer = null, backTimer = null, lastCode = null;
         let cafesOpen = false; // "Cups by café": closed by default

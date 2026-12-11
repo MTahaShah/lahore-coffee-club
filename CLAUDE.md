@@ -239,6 +239,7 @@ favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edi
 - `app-welcome.js` — onboarding (`#/app/welcome`: welcome, phone, code,
   name, area) and card issue (`#/app/welcome/card`); `LCC.onboarding`
   (`signedOut()` for "Look around first")
+- `app-offer.js` — the Pass offer (`LCC.passOffer`, `#/app/offer(/:gatheringId)`)
 - `app-explore.js`, `explore.css` — Explore, the home (`#/app`), and the
   welcome / sign-in styles; Explore without the phone frame from 744px
 - `club.css` — styles for the Club tab, gifting and onboarding
@@ -299,12 +300,59 @@ This order overrides any order implied by the spec.
     (wallets off until there is a server)
 23. [x] Explore pass: welcome, phone sign-in (+92, 6-digit code) and the
     airy Explore home, frameless from 744px (member app only)
+24. [x] Accounts pass: the Pass offer after sign-up, free browse-only
+    accounts ("Not now"), the membership number given with the Pass
 
 Build order was 1, 2, 3, 4, 4.5, 6, 7, 5, 8, 9, 10 (6 and 7 came first on request).
 The user's "Pass E" is Pass 9 here.
 
 **Rule: build one pass at a time, then stop and report. Do not start the
 next pass until asked.**
+
+## Accounts pass (overrides the Explore pass sign-up and "Member numbers" where they differ)
+
+- Every person has an account (internal id, phone, name, plan). A free
+  account has no plan (`select.isFree`): no membership number, nothing in
+  the ledger. The number comes with the first paid plan
+  (`actions.choosePlan` assigns `club.membersIssued + 1`; `checkout`
+  returns `numbered`), with the usual `purchase` entry (`pass: true`,
+  tier, price). Pack and legacy plan holders are paying members. Code
+  that prints a number guards `memberNo == null` (Profile shows the
+  phone; the pickup confirmation the name; the Club redirects to the
+  offer). Counter, Admin and invite lookups already skip accounts without
+  a number.
+- Sign-in: Code → a phone we know (`select.memberByPhone`, last 10
+  digits) signs in to that account and goes to Explore, never the offer.
+  A new phone → "What should we call you?" (one field; "Have an
+  invitation code?" behind a closed disclosure) → the account is created
+  free → the Pass offer with "Not now" → Explore. The area step and the
+  step counters are gone.
+- The Pass offer (`app-offer.js`, `LCC.passOffer`, styles in
+  `explore.css`): small logo ring, "The Round Pass", "20% off a coffee a
+  day at every partner café, and the right to book every gathering.",
+  three lines (20% off at the till, every day · Book workshops and
+  gatherings · Cancel any time), Pass and Pass Plus rows from
+  PLAN_CONFIG (Pass selected), "Get the Pass" (straight to the payment
+  for that tier), "Not now" in sign-up only. Also on a free account's Pass
+  tab (on Paper, no QR) and at `#/app/offer` / `#/app/offer/:gatheringId`.
+  The Pass gives the right to book; tickets are still paid (a discount may
+  come later). No savings figures (BRAND rule kept).
+- After a payment that gave the number: the card screen
+  (`#/app/welcome/card`): the card, "You’re in. You’re No. X.", then
+  "Back to <gathering>" when bought from one (`appPlan.draft.returnTo`),
+  else "Show my pass".
+- A free account can browse everything; it can't book ("Get the Pass to
+  book" on a gathering; the book route redirects to the offer), get member
+  prices (café and brand pages: "20% off with the Pass · Get the Pass"),
+  or show a pass. Tickets tab: "Your tickets will show here once you have
+  the Pass." with Get the Pass. Profile: name, phone, "Your plan: Free ·
+  Get the Pass", no Club row. Explore has no upsell.
+- Counter: a number that isn't found reads "No member with this number"
+  / "Charge the full price." (typed or scanned).
+- Prices: Pass Rs 400, Pass Plus Rs 650 a month (PLAN_CONFIG).
+- Demo: Sana Malik (`m_sana_free`, phone 0300 5550188), a free account;
+  Demo menu → "Sana: free account". Signing in with Mumtaz's phone (0300
+  1234567) or Sana's goes straight to Explore.
 
 ## Explore pass (member app; overrides Tabs, Home and the welcome intro where they differ)
 
@@ -728,8 +776,8 @@ Prototype listing."). A cup's list price at a café is its latte.
 
 ## Static pass pass (overrides the Plans pass on Pass prices and the Pass QR)
 
-- `PLAN_CONFIG.pass` Rs 399 (1 a day) and `PLAN_CONFIG.plus` "LCC Pass Plus"
-  Rs 699 (2 a day, the second at the same branch within `secondCupMinutes`
+- `PLAN_CONFIG.pass` Rs 400 (1 a day) and `PLAN_CONFIG.plus` "LCC Pass Plus"
+  Rs 650 (2 a day; Rs 399 / 699 until the Accounts pass, the second at the same branch within `secondCupMinutes`
   30 of the first), tax included, `paysBack` lines. `member.plan.tier`
   "plus" (missing = "pass"); `select.passTier(member | plan | id)`. Purchase
   and pass-sale entries carry `tier`; pass sales also `cupNo` (1 | 2).
@@ -1180,7 +1228,8 @@ Prototype listing."). A cup's list price at a café is its latte.
   month's total; My cafés members spend them from `balance().bonus`
   (redeem entries carry `bonus: true`).
 - Member numbers: first 500 are Founding; new members get
-  `club.membersIssued + 1` (No. 0487 in the demo). Invite code = first name
+  `club.membersIssued + 1` (No. 0487 in the demo), since the Accounts pass
+  only when they first pay for a plan (never at sign-up). Invite code = first name
   + three letters (MUMTAZ-JB9; see Pass 9).
 - Club tab: the passport is the 3D passport (passport3d.js, realistic
   pass, `src/vendor/passport.js`): black leather, Cortado foil wordmark and

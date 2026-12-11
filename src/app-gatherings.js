@@ -55,6 +55,11 @@
 
   /** My tickets: booked seats still to come (or today's), each a link to its QR. */
   function ticketsHtml() {
+    // Accounts pass: a free account books nothing, so this is where the Pass is offered
+    if (S.isFree() && !LCC.onboarding?.signedOut?.()) return html`<div class="g-free">
+      <p class="t-body">Your tickets will show here once you have the Pass.</p>
+      <a class="btn btn--secondary" href="#/app/offer">Get the Pass</a>
+    </div>`;
     const list = S.ticketsOf().filter((x) => !x.gathering.past || sameDay(x.gathering.at));
     if (!list.length) return "";
     return html`<ul role="list" class="glist">${list.map(({ ticket, gathering: g, checkIn }) => html`<li>
@@ -86,6 +91,9 @@
       if (x.past) return html`<button type="button" class="btn btn--secondary btn--block" disabled>This one has finished</button>`;
       if (x.left <= 0) return html`<button type="button" class="btn btn--secondary btn--block" disabled>Every seat is taken</button>
         <p class="t-micro t-faint">The next one is announced here first.</p>`;
+      // Accounts pass: a free account sees everything, but booking starts with the Pass
+      if (S.isFree() && !LCC.onboarding?.signedOut?.()) return html`<a class="btn btn--primary btn--block" href="#/app/offer/${x.id}">Get the Pass to book</a>
+        <p class="t-micro t-faint num">${x.left} of ${x.seats} seats left. Tickets are ${fmt.rs(x.price)}, one coffee included.</p>`;
       return html`<a class="btn btn--primary btn--block num" href="#/app/gatherings/${x.id}/book">Book a seat · ${fmt.rs(x.price)}</a>
         <p class="t-micro t-faint num">${x.left} of ${x.seats} seats left. One coffee included.</p>`;
     }
@@ -125,7 +133,9 @@
               <ul role="list" class="ginc">
                 <li>${icon("check", { size: 18 })}<span>One coffee included, made by ${x.brand.name}</span></li>
                 <li>${icon("check", { size: 18 })}<span>A seat for ${Math.round((x.durationMin || 90) / 15) * 15} minutes, everything you need on the table</span></li>
-                <li>${icon("check", { size: 18 })}<span>Your member offer on anything else: ${offer.short}</span></li>
+                ${S.isFree() || LCC.onboarding?.signedOut?.()
+                  ? html`<li>${icon("check", { size: 18 })}<span>With the Pass: ${offer.short} on anything else</span></li>`
+                  : html`<li>${icon("check", { size: 18 })}<span>Your member offer on anything else: ${offer.short}</span></li>`}
               </ul>
             </section>
             <p class="t-micro t-faint">Demo listing: the date, host and seats are sample data.</p>
@@ -145,6 +155,7 @@
     const g = S.brandGathering(id);
     const kit = LCC.appOrder?.payKit;
     if (!g || !kit) return { redirect: "#/app/gatherings" };
+    if (S.isFree()) return { redirect: `#/app/offer/${id}` }; // Accounts pass: booking needs the Pass
     if (g.mine) return { redirect: `#/app/tickets/${g.mine.id}` };
     if (!g.canBook) return { redirect: `#/app/gatherings/${id}` };
     const pay = kit.state();

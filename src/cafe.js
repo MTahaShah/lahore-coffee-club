@@ -291,8 +291,9 @@
         if (!query) return html`<p class="ct-empty t-small t-muted">Results show from the first digit.</p>`;
         const res = S.counterSearch(query, branch().id);
         if (!res.results.length) {
-          return html`<div class="ct-msg" role="alert"><p class="ct-msg__title">${res.digits ? "Number not found" : "No one by that name here"}</p>
-            <p class="t-small t-muted">${res.digits ? "Check the number with them, or try their name or the last 4 digits of their phone." : "Names only find members who use this café. Try their number."}</p></div>`;
+          // Accounts pass: free accounts have no number, so a number that isn't found is charged in full
+          return html`<div class="ct-msg" role="alert"><p class="ct-msg__title">${res.digits ? "No member with this number" : "No one by that name here"}</p>
+            <p class="t-small t-muted">${res.digits ? "Charge the full price." : "Names only find members who use this café. Try their number."}</p></div>`;
         }
         return html`<p class="sr-only">${res.total} ${res.total === 1 ? "member matches" : "members match"}</p>
           <ul class="ct-results" role="list">
@@ -1220,7 +1221,7 @@
         if (e.target.matches("[data-find]")) {
           e.preventDefault();
           // A USB or Bluetooth scanner reading the static pass types "LCC-0042" and Enter
-          if (STATIC_QR.test(query.trim())) { const sm = S.memberByNo(query.trim()); query = ""; mode = "number"; paintTab(); if (sm) return pickMember(sm.id, "scan"); message = { title: "Number not found", line: "That pass isn’t a member of The Round. Ask for their number." }; return paintPanel(); }
+          if (STATIC_QR.test(query.trim())) { const sm = S.memberByNo(query.trim()); query = ""; mode = "number"; paintTab(); if (sm) return pickMember(sm.id, "scan"); message = { title: "No member with this number", line: "Charge the full price." }; return paintPanel(); }
           if (mode === "code") return query.length === 6 ? checkCode() : (message = { title: `That’s ${query.length} digit${query.length === 1 ? "" : "s"}`, line: "Codes have six." }, paintPanel());
           const res = S.counterSearch(query, branch().id);
           if (res.results.length === 1 || (res.results[0] && String(res.results[0].member.memberNo) === query)) pickMember(res.results[0].member.id, "number", { verified: res.results[0].match === "phone" });

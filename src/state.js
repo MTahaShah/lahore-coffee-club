@@ -636,6 +636,15 @@
       if (list.length) { out.extras = list.map((x) => ({ id: x.id, label: x.label, price: x.price })); out.extrasPaid = list.reduce((n, x) => n + x.price, 0); }
       return out;
     },
+    /** Accounts pass: a free account has no plan (and no membership number,
+        nothing in the ledger). It can browse, not book or show a pass. */
+    isFree(m = select.member()) { return !!m && !m.plan; },
+    /** Sign-in: the account on this phone (the last 10 digits match), if any. */
+    memberByPhone(phone) {
+      const d = String(phone || "").replace(/\D/g, "").slice(-10);
+      if (d.length !== 10) return null;
+      return Object.values(state.members).find((m) => !m.background && String(m.phone || "").replace(/\D/g, "").slice(-10) === d) || null;
+    },
     /** A member by number: 42, "42", "LCC 42", "LCC-0042", "No. 0042". */
     memberByNo(no) {
       const n = Number(String(no ?? "").replace(/^\s*(LCC|No\.?)[\s-]*/i, "").replace(/\s/g, ""));
@@ -2784,6 +2793,9 @@
       const member = state.members[memberId];
       const now = Date.now();
       const entries = [];
+      // Accounts pass: the membership number comes with the first paid plan, never at sign-up
+      // BACKEND: the next number from a sequence (never reused), in the same transaction
+      if (member.memberNo == null) { member.memberNo = state.club.membersIssued + 1; state.club.membersIssued = member.memberNo; }
       // Close the old cycle: one expire entry per bucket that still has cups
       const old = select.balance(member.id);
       if (old.type === "mycafes") {
@@ -2843,8 +2855,10 @@
             return;
           }
           const labels = { jazzcash: "JazzCash", easypaisa: "Easypaisa", card: "Card" };
+          const hadNo = select.member().memberNo != null;
           actions.choosePlan(plan, { payment: { method: labels[method] || method, last4: digits.slice(-4) } });
-          resolve({ ok: true, quote: q, member: select.member() });
+          // numbered: this payment gave the member their number (the card is issued next)
+          resolve({ ok: true, quote: q, member: select.member(), numbered: !hadNo });
         }, 1600);
       });
     },
@@ -2993,7 +3007,7 @@
         id: uid("m"),
         firstName, lastName, phone, area,
         initials: `${firstName[0] || ""}${lastName[0] || ""}`.toUpperCase(),
-        memberNo: state.club.membersIssued + 1,
+        memberNo: null, // Accounts pass: given with the Pass (choosePlan), not at sign-up
         memberSince: now,
         cycle: uid("c"), cycleStartedAt: now, renewsAt: addMonths(now, 1),
       });
