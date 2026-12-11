@@ -396,7 +396,7 @@
       const renewLine = () => S.planDateLine(member());
 
       /** The Home ring: the logo's own bricks (ui.logoRing, 15 of them).
-          Cup packs: a gold brick per cup left (up to 15), the rest empty
+          Cup packs: a Cortado brick per cup left (up to 15), the rest empty
           outlines; the number is cups left. LCC Pass: one brick per member
           coffee this pass month. No savings figures.                       */
       function ringSpec() {

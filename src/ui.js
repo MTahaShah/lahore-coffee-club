@@ -129,7 +129,7 @@
   /* The logo ring as a meter ---------------------------------------------
      The brick ring from the logo (src/logos/ring.svg), brick for brick:
      its three layers (face, side, top) split into the 15 bricks, ordered
-     clockwise from the gap at 3 o'clock. Filled bricks are gold in the
+     clockwise from the gap at 3 o'clock. Filled bricks are Cortado in the
      logo's own three tones; the rest are empty placeholders, a beige
      outline of the brick's face. Used by the Home ring.               */
   let logoBricks = null;
@@ -178,7 +178,7 @@
     const ordered = [...bricks.slice(gapAfter + 1), ...bricks.slice(0, gapAfter + 1)];
     return (logoBricks = { bricks: ordered, viewBox: vb.join(" ") });
   }
-  /** filled: bricks in gold (the rest outlined). Returns markup; total is the logo's brick count. */
+  /** filled: bricks in the accent (the rest outlined). Returns markup; total is the logo's brick count. */
   function logoRing({ filled = 0, cls = "", stagger = false } = {}) {
     const { bricks, viewBox } = readLogoBricks();
     const n = Math.max(0, Math.min(bricks.length, Math.round(filled)));

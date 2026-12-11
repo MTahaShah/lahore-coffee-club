@@ -25,16 +25,33 @@ behaviour).
   "No. 42", "LCC 42" and "LCC-0042"). Internal names stay: the `LCC`
   namespace, `lcc:` events and keys, `lcc-` classes and ids, file names.
 - Colour: Ink (#0B0B0B), Paper (#FAF8F4) and Stone (#E9E5DD) do the work
-  in both modes; Gold (#C2A878) is the one accent, for small things only
-  (see "Where accents are allowed" in BRAND.md: ring bricks, logo bricks,
-  the active tab, eyebrows, one highlight per screen). Never Gold as text
-  on light (use `--accent-text` = Gold deep #775C38; Gold on dark). No
-  brown backgrounds anywhere. Tokens live in `src/base.css`: neutrals
-  (`--bg`, `--surface`, `--surface-2`, `--ink`…`--ink-4`, `--line`,
-  `--primary` = Ink on light, Paper on dark), `--accent-text`, fixed
-  `--accent`, `--accent-deep`, `--black`, `--cream` (Paper), `--stone`,
-  status colours (the same in both modes). `--espresso`, `--mocha` and
-  `--roast` are gone.
+  in both modes; the accent is small things only (see "Where accents are
+  allowed" in BRAND.md: ring bricks, logo bricks, the active tab, eyebrows,
+  one highlight per screen). No brown backgrounds anywhere. Two flavours,
+  same neutrals, only the accent changes (tokens in `src/base.css`):
+
+  | Coffee (Cortado) | Light (`:root`) | Dark |
+  |---|---|---|
+  | `--accent` | #8C5A2E | #C8945E |
+  | `--accent-deep` | #6E4422 | #6E4422 |
+  | `--accent-text` | #8C5A2E (5.5:1 on Paper) | #C8945E (7.4:1 on Ink) |
+  | `--logo-face` / `-side` / `-top` | #8C5A2E / #6E4422 / #472B15 | #C8945E / #8C5A2E / #6E4422 |
+  | `--card-ring` (card is Ink in both) | #C8945E | #C8945E |
+
+  | Matcha (`[data-flavour="matcha"]`, base.css 2b) | Light | Dark |
+  |---|---|---|
+  | `--accent` | #6E8B3D | #A6C46A |
+  | `--accent-deep` | #3F5A22 | #3F5A22 |
+  | `--accent-text` | #4E6A25 | #A6C46A |
+  | `--logo-face` / `-side` / `-top` | #6E8B3D / #3F5A22 / #26361A | #A6C46A / #6E8B3D / #3F5A22 |
+  | `--card-bg` / `--card-ring` | #0C100D / #A6C46A | same |
+
+  Never `--accent` (#C8945E dark Cortado) as text on light (2.5:1); use
+  `--accent-text`. Gold (#C2A878 / #775C38 / #4A341E) is retired. Other
+  tokens: neutrals (`--bg`, `--surface`, `--surface-2`, `--ink`…`--ink-4`,
+  `--line`, `--primary` = Ink on light, Paper on dark), `--black`,
+  `--cream` (Paper), `--stone`, status colours (the same in both modes).
+  `--espresso`, `--mocha` and `--roast` are gone.
 - No member-facing savings figures or per-cup estimates. Our prices come
   from public menus and may not match the counter, so members never see
   "You save Rs X", a member price next to a menu price, "Pays for itself
@@ -73,7 +90,7 @@ behaviour).
   the graphic, not a logo. `build.sh` inlines them as
   `<template id="logo-NAME">`; render with `ui.logo(name)`. Colours come
   from `--logo-ink` (= `--ink`), `--logo-face`, `--logo-side`, `--logo-top`
-  (gold tones #C2A878 / #775C38 / #4A341E). `ui.logoRing` reads ring.svg's
+  (Cortado tones #8C5A2E / #6E4422 / #472B15 on light, #C8945E / #8C5A2E / #6E4422 on dark). `ui.logoRing` reads ring.svg's
   polygons by layer (the fill names the layer).
 - Brick ring: `ui.brickRing()`, one brick per cup, gap at 3 o'clock, used
   cups outlined (Home ring in `--accent-text`). The Pass has no ring (Calm
@@ -135,7 +152,7 @@ favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edi
   `apple-touch-icon-180.png`, `favicon-32.png`; Ink square, Gold ring,
   Paper R)
 - `vendor/passport.js` — the prototype's own 3D passport module, a
-  rebranded copy of `waitlist/js/passport.js` (name, Gold / Paper palette,
+  rebranded copy of `waitlist/js/passport.js` (name, Cortado / Paper palette,
   Montserrat and Versailles, new logo proportions). The two are separate
   now: change this one, never the waitlist's
 - `data.js` — seed: 12 real Lahore cafés plus 2 listed "Menu coming soon" (prototype demo data, see "Real cafés pass"), the Double Shot brand (7 branches,
@@ -615,10 +632,10 @@ Prototype listing."). A cup's list price at a café is its latte.
 
 - The Home ring is the logo's own brick ring (`ui.logoRing`): the 15 bricks
   of `src/logos/ring.svg` (face, side and top layers matched per brick),
-  clockwise from the gap at 3 o'clock. Filled bricks are gold in the logo's
+  clockwise from the gap at 3 o'clock. Filled bricks are Cortado in the logo's
   three tones (`--rb-face/side/top` on `.ring--home`; Matcha has its own),
-  the rest a golden-beige outline of the brick face.
-- Cup packs: one gold brick per cup left (up to 15); big number, "cups
+  the rest a soft Cortado outline of the brick face.
+- Cup packs: one Cortado brick per cup left (up to 15); big number, "cups
   left" under it. LCC Pass: one brick per member coffee this pass month,
   "member coffees this month" on two lines (the savings flip was removed in the Real
   cafés pass). With a pickup waiting the ring shrinks to 132px and the
@@ -1037,7 +1054,7 @@ Prototype listing."). A cup's list price at a café is its latte.
   `club.membersIssued + 1` (No. 0487 in the demo). Invite code = first name
   + three letters (MUMTAZ-JB9; see Pass 9).
 - Club tab: the passport is the 3D passport (passport3d.js, realistic
-  pass, `src/vendor/passport.js`): black leather, gold foil wordmark and
+  pass, `src/vendor/passport.js`): black leather, Cortado foil wordmark and
   ring, a light Stone deboss with "MEMBERSHIP PASSPORT" in Versailles, Paper pages,
   opens in 900ms, pages turn in 700ms, leans toward the mouse; reduced
   motion jumps. In Matcha it uses `MATCHA` from passport.js (the member
@@ -1071,7 +1088,7 @@ Prototype listing."). A cup's list price at a café is its latte.
   top right; name and "Founding Member" (or the level) bottom left;
   `No. 0042` bottom right. Card tokens `--card-bg`, `--card-ring`,
   `--card-ink`, `--card-muted`, `--card-edge` in `base.css` (coffee
-  #0B0B0B / Gold #C2A878 / Paper; Matcha #0C100D / #A6C46A / foam), the same in
+  #0B0B0B / Cortado #C8945E / Paper; Matcha #0C100D / #A6C46A / foam), the same in
   light and dark. Shown on the Club tab and the onboarding issue screen
   (no longer in the profile drawer since the Neatness pass); type scales with the card width (cqw).
   Tap (a real button over the card) turns it over, 400ms rotateY,

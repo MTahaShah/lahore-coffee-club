@@ -120,10 +120,10 @@
 .club-next__row .num { min-width: 96px; text-align: right; }
 
 /* Coffee passport: a closed book that opens ----------------------------
-   Ink cover (no brown surfaces), the wordmark in Paper with gold bricks,
+   Ink cover (no brown surfaces), the wordmark in Paper with Cortado bricks,
    the ring, and the title in Versailles foil (as the 3D passport in
    src/vendor/passport.js). Pages are --surface. Stamps are ink in
-   --accent-text, the text-safe gold in both modes. */
+   --accent-text, the text-safe accent in both modes. */
 .passport { display: grid; gap: var(--space-4); }
 .pbook-stage { padding: var(--space-2) 0; overflow: clip; overflow-clip-margin: 24px; }
 .pbook {

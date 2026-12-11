@@ -10,11 +10,11 @@ Replaces the old Lahore Coffee Club `docs/BRAND.md`. This file wins over anythin
 - Internal code names stay as they are: the `LCC` JavaScript namespace, `lcc:` storage keys and events, `lcc-` CSS classes and ids, file names. Renaming them gains nothing and breaks saved state.
 
 ## Direction
-Extremely minimal, quietly premium. Ink and Paper do the main work in both modes, Stone separates things, Gold is the single accent (about 10% of a screen or less). No brown backgrounds anywhere. Green only in Matcha mode.
+Extremely minimal, quietly premium. Ink and Paper do the main work in both modes, Stone separates things, Cortado is the single accent (about 10% of a screen or less). No brown backgrounds anywhere. Green only in Matcha mode.
 
 ## Logos (`src/logos/`, use as-is, never retype or rebuild in HTML/CSS)
 All three are vector shapes (no fonts needed) and take their colours from CSS variables, so one file works in light, dark and Matcha:
-`--logo-ink` (letters), `--logo-face`, `--logo-side`, `--logo-top` (the 3D bricks). Each has a gold fallback inside the SVG.
+`--logo-ink` (letters), `--logo-face`, `--logo-side`, `--logo-top` (the 3D bricks). Each has a Cortado (light) fallback inside the SVG.
 
 | File | What | Use |
 |---|---|---|
@@ -31,37 +31,52 @@ Clear space: the height of the THE line around the wordmark; one brick width aro
 Base palette (fixed, both modes):
 ```
 --black: #0B0B0B  (Ink)    --cream: #FAF8F4 (Paper)    --stone: #E9E5DD
---accent: #C2A878  (Gold)  --accent-deep: #775C38 (Gold deep)
 --status-quiet: #4E7D5B  --status-moderate: #C9962B  --status-packed: #B5503C
 ```
 
-Light mode:
+Neutrals, light mode:
 ```
 --bg: #FAF8F4          --surface: #F2EFE9      --surface-2: #E9E5DD
 --ink: #0B0B0B         --ink-2: #5F5E5C        --ink-3: #8E8D8A     --ink-4: #BDBAB4 (decoration/placeholders only)
 --line: #E9E5DD        --line-strong: #D6D1C7
 --primary: #0B0B0B     --primary-hover: #2A2A29   --on-primary: #FAF8F4   --primary-soft: #E9E5DD
---accent-text: #775C38   (Gold deep: 5.9:1 on --bg, the only gold allowed as text on light)
---logo-ink: var(--ink) --logo-face: #C2A878  --logo-side: #775C38  --logo-top: #4A341E
 ```
 
-Dark mode (`prefers-color-scheme`, the theme toggle, and `.theme-dark` surfaces):
+Neutrals, dark mode (`prefers-color-scheme`, the theme toggle, and `.theme-dark` surfaces):
 ```
 --bg: #0B0B0B          --surface: #1E1E1D      --surface-2: #2A2A28
 --ink: #FAF8F4         --ink-2: #A6A5A2        --ink-3: #777674     --ink-4: #4A4947
 --line: #2A2A28        --line-strong: #3A3A38
 --primary: #FAF8F4     --primary-hover: #E9E5DD   --on-primary: #0B0B0B   --primary-soft: #2A2A28
---accent-text: #C2A878   (8.6:1 on --bg)
---logo-ink: var(--ink) --logo-face: #C2A878  --logo-side: #775C38  --logo-top: #4A341E
 ```
 
-Never: Gold `#C2A878` as text on light (2.2:1). Gold backgrounds in the product UI.
+The two flavours share these neutrals; only the accent, the logo bricks and the member card change.
 
-### Matcha mode (member app only, `[data-flavour="matcha"]`)
-Keep the existing Matcha mechanism and its green accent tokens (`--accent`, `--accent-deep`, `--accent-text`, the card tokens). Change only:
-- Neutrals: use the same Ink/Paper/Stone neutrals as coffee (drop the green-tinted porcelain and tea-leaf inks), so Matcha reads as "same brand, green accent".
-- Bricks, light: `--logo-face: #6E8B3D; --logo-side: #3F5A22; --logo-top: #26361A`.
-- Bricks, dark: `--logo-face: #A6C46A; --logo-side: #6E8B3D; --logo-top: #3F5A22`.
+### Coffee: Cortado (default)
+
+| Token | Light (`:root`) | Dark |
+|---|---|---|
+| `--accent` (rings, bars, bricks) | `#8C5A2E` | `#C8945E` |
+| `--accent-deep` | `#6E4422` | `#6E4422` |
+| `--accent-text` | `#8C5A2E` (5.5:1 on `--bg`) | `#C8945E` (7.4:1 on `--bg`) |
+| `--logo-face` | `#8C5A2E` | `#C8945E` |
+| `--logo-side` | `#6E4422` | `#8C5A2E` |
+| `--logo-top` | `#472B15` | `#6E4422` |
+| `--card-bg` / `--card-ring` (member card, same in both) | `#0B0B0B` / `#C8945E` | same |
+
+### Matcha (member app only, `[data-flavour="matcha"]`)
+
+| Token | Light | Dark |
+|---|---|---|
+| `--accent` | `#6E8B3D` | `#A6C46A` |
+| `--accent-deep` | `#3F5A22` | `#3F5A22` |
+| `--accent-text` | `#4E6A25` (AA on every light surface) | `#A6C46A` |
+| `--logo-face` | `#6E8B3D` | `#A6C46A` |
+| `--logo-side` | `#3F5A22` | `#6E8B3D` |
+| `--logo-top` | `#26361A` | `#3F5A22` |
+| `--card-bg` / `--card-ring` / `--card-ink` (same in both) | `#0C100D` / `#A6C46A` / `#EEF1E6` | same |
+
+Never: light Cortado `#C8945E` as text on light (2.5:1); use `--accent-text`. Accent backgrounds in the product UI. Gold (`#C2A878`, `#775C38`, `#4A341E`) is retired.
 
 ### Where accents are allowed (nowhere else)
 - The filled bricks of the cups-left ring and any `ui.brickRing`.

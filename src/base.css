@@ -46,7 +46,7 @@
 
 /* ---------------------------------------------------------------------
    1. Tokens (light): docs/BRAND.md. Ink and Paper do the main work in
-   both modes, Stone separates things, Gold is the single accent (the
+   both modes, Stone separates things, Cortado is the single accent (the
    brick ring, the logo bricks, the active tab, eyebrows, one highlight
    per screen), never a large surface or text on light.
    --------------------------------------------------------------------- */
@@ -58,11 +58,11 @@
   --white: #FFFFFF;
   --cream: #FAF8F4;          /* Paper */
   --stone: #E9E5DD;
-  --accent: #C2A878;         /* Gold: rings, bars, bricks; never text on light */
-  --accent-deep: #775C38;    /* Gold deep */
+  --accent: #8C5A2E;         /* Cortado: rings, bars, bricks */
+  --accent-deep: #6E4422;    /* Cortado deep */
   /* Member card: the same in light and dark */
   --card-bg: #0B0B0B;
-  --card-ring: #C2A878;      /* gold, lit on the rings only */
+  --card-ring: #C8945E;      /* Cortado light, lit on the rings only */
   --card-ink: #FAF8F4;
   --card-muted: rgba(250, 248, 244, 0.62);
   --card-edge: rgba(250, 248, 244, 0.10);
@@ -84,17 +84,17 @@
   --primary-hover: #2A2A29;
   --on-primary: #FAF8F4;
   --primary-soft: #E9E5DD;   /* selected chips, earned badges (neutral) */
-  --accent-text: #775C38;    /* Gold deep: the only gold allowed as text on light */
+  --accent-text: #8C5A2E;    /* Cortado as text: 5.5:1 on --bg */
   --danger: #A33D24;         /* validation text, not a status */
   --bezel: #0B0B0B;
   --scrim: rgba(11, 11, 11, 0.32);
   --shadow-float: none;      /* hairlines, no shadows */
 
-  /* Logos: letters in ink, the bricks in the three gold tones */
+  /* Logos: letters in ink, the bricks in the three Cortado tones */
   --logo-ink: var(--ink);
-  --logo-face: #C2A878;
-  --logo-side: #775C38;
-  --logo-top: #4A341E;
+  --logo-face: #8C5A2E;
+  --logo-side: #6E4422;
+  --logo-top: #472B15;
 
   /* Type */
   --font-display: "Versailles", Georgia, "Times New Roman", serif;
@@ -168,15 +168,16 @@
     --primary-hover: #E9E5DD;
     --on-primary: #0B0B0B;
     --primary-soft: #2A2A28;
-    --accent-text: #C2A878;
+    --accent: #C8945E;           /* Cortado on dark */
+    --accent-text: #C8945E;
     --danger: #E9A08A;
     --bezel: #2A2A28;
     --scrim: rgba(0, 0, 0, 0.6);
     /* Logo on dark */
     --logo-ink: var(--ink);
-    --logo-face: #C2A878;
-    --logo-side: #775C38;
-    --logo-top: #4A341E;
+    --logo-face: #C8945E;
+    --logo-side: #8C5A2E;
+    --logo-top: #6E4422;
   }
 }
 
@@ -196,15 +197,16 @@
   --primary-hover: #E9E5DD;
   --on-primary: #0B0B0B;
   --primary-soft: #2A2A28;
-  --accent-text: #C2A878;
+  --accent: #C8945E;           /* Cortado on dark */
+  --accent-text: #C8945E;
   --danger: #E9A08A;
   --bezel: #2A2A28;
   --scrim: rgba(0, 0, 0, 0.6);
   /* Logo on dark */
   --logo-ink: var(--ink);
-  --logo-face: #C2A878;
-  --logo-side: #775C38;
-  --logo-top: #4A341E;
+  --logo-face: #C8945E;
+  --logo-side: #8C5A2E;
+  --logo-top: #6E4422;
 }
 
 /* ---------------------------------------------------------------------

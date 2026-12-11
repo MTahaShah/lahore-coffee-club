@@ -232,11 +232,11 @@
 .photo-sheet__face { display: grid; place-items: center; }
 .ring__center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .ring__cap:empty { display: none; }
-/* Home ring: the logo's bricks (ui.logoRing). Gold in the logo's three
+/* Home ring: the logo's bricks (ui.logoRing). Cortado in the logo's three
    tones for what's there (an accent use: the cups-left bricks); empty
-   places are a golden-beige outline of the brick. Matcha: its own tones. */
+   places are a soft Cortado outline of the brick. Matcha: its own tones. */
 .ring--home {
-  --rb-face: var(--accent); --rb-side: var(--accent-deep); --rb-top: #4A341E; --rb-line: color-mix(in srgb, var(--accent) 55%, transparent);
+  --rb-face: var(--logo-face); --rb-side: var(--logo-side); --rb-top: var(--logo-top); --rb-line: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 [data-flavour="matcha"] .ring--home { --rb-face: #A6C46A; --rb-side: #6E8B3D; --rb-top: #3F5A22; --rb-line: rgba(166, 196, 106, 0.55); }
 .logo-ring { overflow: visible; }

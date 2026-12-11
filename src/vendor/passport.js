@@ -1,17 +1,17 @@
 /* The Round prototype: the passport as a real object (three.js r170).
    A rebranded copy of waitlist/js/passport.js (the live waitlist site keeps
    its own, unchanged); the two are now separate files. Changes here: the
-   name, the Gold / Paper palette, Montserrat and Versailles, and the new
+   name, the Cortado / Paper palette, Montserrat and Versailles, and the new
    wordmark's and ring's proportions.
    Same size, pages, stamps and moving parts as the passport in scene.js, so it can replace it without
    changing the story or the timing; only the making is new:
    - covers are rounded, bevelled boxes in black leather (MeshPhysicalMaterial, roughness ~0.7, clearcoat 0.15)
    - leather grain, blind deboss and foil areas are generated once into canvas maps (colour, normal,
      roughness/metalness), from the master logo SVGs; no image files
-   - foil is gold metal (metalness 1, roughness ~0.25), so it reflects the room environment as the
+   - foil is Cortado metal (metalness 1, roughness ~0.25), so it reflects the room environment as the
      passport turns: the sheen comes from the light, not from a loop
    - the page block is real geometry: a stack of slightly uneven rounded sheets
-   - pages are Paper with a faint guilloche, stamps are inked in Gold deep, a little uneven
+   - pages are Paper with a faint guilloche, stamps are inked in Cortado, a little uneven
    createContactShadow() is the one soft ground shadow (baked, two layers), driven by the passport's corners. */
 
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
@@ -141,7 +141,7 @@ function guilloche(w, h) {
 /* the leather is the slow part (about a second): made once per texture size, reused by every passport after */
 const LEATHER = new Map();
 /* colours: coffee by default; the member app passes MATCHA in Matcha mode (the member card's tokens) */
-export const COFFEE = { ring: ["#C2A878", "#9E865B", "#DCC8A0"], word: "#C8AF80", deboss: [214, 206, 190], ink: "#775C38", leather: [1, 0.99, 0.975] };
+export const COFFEE = { ring: ["#C8945E", "#A6743F", "#DDB48A"], word: "#CF9E6C", deboss: [214, 206, 190], ink: "#8C5A2E", leather: [1, 0.99, 0.975] };
 export const MATCHA = { ring: ["#A6C46A", "#7E9A48", "#C4DB92"], word: "#B2CB7A", deboss: [207, 214, 192], ink: "#3F5A22", leather: [0.94, 1, 0.95] };
 
 /* ---------- the passport ----------
@@ -297,7 +297,7 @@ export async function createPassport(THREE, { renderer, ringSvg, wordmarkSvg, si
     (sp.mrz || []).forEach((l, i) => fitTracked(x, l, PAD, (1300 + i * 72) * k, TW - PAD * 2));
     return c;
   }
-  /* stamps: Gold deep ink (green in Matcha), a little uneven: pressure varies across the stamp, the edges break up */
+  /* stamps: Cortado ink (green in Matcha), a little uneven: pressure varies across the stamp, the edges break up */
   const SLOTS = [[286, 560], [738, 560], [286, 1110], [738, 1110]].map(([u, v]) => [u * k, v * k]);
   const rs = prng(9);
   function inkStamp(name, shape, tilt, top = "LAHORE", bottom = "THE ROUND") {
