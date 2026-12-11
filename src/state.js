@@ -1307,7 +1307,7 @@
         endsAt, past: endsAt < at, started: g.at <= at, today: startOfDay(g.at) === startOfDay(at), mine, checkedIn: mine ? ix.checkIn.get(mine.id) || null : null,
         canBook: !mine && endsAt > at && taken < g.seats,
         place: cafe ? select.pickupPlace(cafe.id) : "",
-        typeLabel: { workshop: "Workshop", cupping: "Cupping", circle: "Circle" }[g.type] || "Gathering",
+        typeLabel: { workshop: "Workshop", cupping: "Cupping", circle: "Circle", reading: "Reading", run: "Run" }[g.type] || "Gathering",
       };
     },
     /** Café gatherings, soonest first. upcoming: not finished yet. */

@@ -59,6 +59,13 @@
     sun: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M6 18l1.4-1.4M16.6 7.4L18 6"/>',
     // A coffee bean: an oval on the diagonal with its S-shaped crease (Beans, the club's points)
     bean: '<ellipse cx="12" cy="12" rx="6" ry="8.75" transform="rotate(40 12 12)"/><path d="M15.9 6.9c-2.6 1.2-2.4 3.6-3.6 5.1s-3.5 1.6-4.2 5.1"/>',
+    // Explore pass: sign-in back chevron, the Tickets tab and the category row
+    chevronLeft: '<path d="M14.5 6l-6 6 6 6"/>',
+    ticket: '<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4V7.5z"/><path d="M14.5 6.5v1.5M14.5 11.25v1.5M14.5 16v1.5"/>',
+    book: '<path d="M12 6.75C10.5 5.4 8.25 4.75 4 4.75v13c4.25 0 6.5.65 8 2 1.5-1.35 3.75-2 8-2v-13c-4.25 0-6.5.65-8 2zM12 6.75v13"/>',
+    route: '<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h6.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H16"/>',
+    jug: '<path d="M7.5 4.5h8l-.75 3.5c1.6 1.1 2.25 2.75 2.25 4.75v6a1.25 1.25 0 0 1-1.25 1.25h-8.5A1.25 1.25 0 0 1 6 18.75v-6c0-2 .65-3.65 2.25-4.75L7.5 4.5z"/><path d="M15.5 4.5l3-1"/>',
+    cup: '<path d="M5 9h11v4.5a5.5 5.5 0 0 1-5.5 5.5A5.5 5.5 0 0 1 5 13.5V9z"/><path d="M16 10.5h1.25a2.5 2.5 0 0 1 0 5H16M8.5 3.5v2.5M12.5 3.5v2.5"/>',
   };
   function icon(name, { size = 24, label } = {}) {
     const a11y = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true" focusable="false"';

@@ -960,6 +960,8 @@
     /** What the member can use here, from the ledger. My cafés and the old
         tiers aren't sold any more, so there's no "Add to my plan" here. */
     function actionHtml() {
+      // Signed out ("Look around first"): the plain offer, nobody's balance (Explore pass)
+      if (LCC.onboarding?.signedOut?.()) return html`<p class="t-small t-muted num" data-here-line><strong>Members: ${S.memberOffer(c.id).short}, one a day</strong></p>`;
       const m = ctx.member();
       const here = S.cafeBalance(m.id, c.id);
       if (here.type === "pass") {
@@ -1023,10 +1025,10 @@
               </ul>
             </section>
 
-            <section class="app-section" aria-labelledby="visits-h">
+            ${LCC.onboarding?.signedOut?.() ? "" : html`<section class="app-section" aria-labelledby="visits-h">
               <h2 class="eyebrow app-section__title" id="visits-h">Your visits</h2>
               <div data-visits>${visitsHtml()}</div>
-            </section>
+            </section>`}
           </div>
           <div class="sticky-action">
             <button type="button" class="btn btn--primary btn--block" data-start-order="${c.id}">Order for pickup</button>
@@ -1042,7 +1044,7 @@
         return () => view.removeEventListener("scroll", onScroll);
       },
       on: {
-        redeem: ({ entry }) => { if (entry.memberId === ctx.member().id) $("[data-visits]", view).innerHTML = visitsHtml().s; },
+        redeem: ({ entry }) => { const v = $("[data-visits]", view); if (v && entry.memberId === ctx.member().id) v.innerHTML = visitsHtml().s; },
         plan: () => { $("[data-detail-action]", view).innerHTML = actionHtml().s; },
         ledger: () => { $("[data-detail-action]", view).innerHTML = actionHtml().s; },
         tick: paintOpen,

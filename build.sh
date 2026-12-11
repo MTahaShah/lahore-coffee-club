@@ -41,6 +41,7 @@ CSS_FILES=(
   app.css
   club.css
   history.css
+  explore.css
   admin.css
 )
 
@@ -103,6 +104,7 @@ JS_FILES=(
   app-gatherings.js
   app-circles.js
   app-welcome.js
+  app-explore.js
 )
 
 # Inert module text: id -> file (paths from the repo root)

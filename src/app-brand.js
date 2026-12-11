@@ -44,12 +44,15 @@
     };
 
     /** What this drink costs the member: the Pass's member price, or what a cup covers. */
-    const coverLine = (p) => (S.isPass()
+    const coverLine = (p) => (LCC.onboarding?.signedOut?.() ? `Members: ${S.memberOffer(b.id).short}, one a day` : S.isPass()
       ? `Member offer: ${S.memberOffer(b.id).short} with ${S.passTier().name}${S.passToday().used ? " tomorrow; today it’s full price" : ", at the counter"}.`
       : p.included ? "Included in your cup." : `Cup + ${fmt.rs(p.topUp)}. Your cups cover up to ${fmt.rs(cover)}; you pay the difference at the till.`);
 
     /* ---------------- Your cups ---------------- */
     function cupsHtml() {
+      // Signed out ("Look around first"): the plain offer, nobody's cups (Explore pass)
+      if (LCC.onboarding?.signedOut?.()) return html`<p class="brand-cups__line">Members: ${S.memberOffer(b.id).short}</p>
+          <p class="t-small t-muted">One a day at any of the ${S.branches(b.id).length} branches. Sign in to see yours.</p>`;
       const m = ctx.member();
       const { opt, here } = cups();
       if (S.isPass()) {

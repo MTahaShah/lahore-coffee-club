@@ -127,7 +127,7 @@ Live: https://lcc-omega.vercel.app (Vercel). The café
 view's "Pair a phone" QR always points here (`LIVE_URL` in `sync.js`), with
 `#/app/pass?room=XXXX`, even when the café window runs locally.
 
-Routes: `#/` and any unknown route open `#/app` (the landing page was
+Routes: `#/` and any unknown route open `#/app` (Explore since the Explore pass; the landing page was
 removed in the Round rebrand; its waitlist and partner forms went with
 it), `#/app` member app (phone frame), `#/cafe` the counter
 (`#/cafe/<branchId>` sets the device up for a branch), `#/partner` owner
@@ -236,8 +236,11 @@ favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edi
   rounds from all your Circles and gatherings with an RSVP, soonest first;
   Your Circles; Recent, activity from all your Circles), a Circle
   (`#/app/circles/:id`) and its invitation link (`#/app/circles/:id/join`)
-- `app-welcome.js` — onboarding (`#/app/welcome`) and card issue
-  (`#/app/welcome/card`); `LCC.onboarding`
+- `app-welcome.js` — onboarding (`#/app/welcome`: welcome, phone, code,
+  name, area) and card issue (`#/app/welcome/card`); `LCC.onboarding`
+  (`signedOut()` for "Look around first")
+- `app-explore.js`, `explore.css` — Explore, the home (`#/app`), and the
+  welcome / sign-in styles; Explore without the phone frame from 744px
 - `club.css` — styles for the Club tab, gifting and onboarding
 - `manifest.json`, `sw.js` — installable app (PWA). `build.sh` copies them,
   and the icons (`logos/app-icon-192.png`, `-512`, `-maskable-512`,
@@ -294,12 +297,63 @@ This order overrides any order implied by the spec.
     large titles, detail sheets, one motion curve (demo/extraction)
 22. [x] Gathering ticket: wallet-style ticket, Save image, wallet pass data
     (wallets off until there is a server)
+23. [x] Explore pass: welcome, phone sign-in (+92, 6-digit code) and the
+    airy Explore home, frameless from 744px (member app only)
 
 Build order was 1, 2, 3, 4, 4.5, 6, 7, 5, 8, 9, 10 (6 and 7 came first on request).
 The user's "Pass E" is Pass 9 here.
 
 **Rule: build one pass at a time, then stop and report. Do not start the
 next pass until asked.**
+
+## Explore pass (member app; overrides Tabs, Home and the welcome intro where they differ)
+
+- Explore (`app-explore.js`, `explore.css`) is the member app's home at
+  `#/app` (the old Home stays at `#/app/home`). Search pill ("Find a café or
+  gathering" over "Anywhere in Lahore · Any day") opens a Search sheet
+  (`#explore-sheet`: What, Where, When; "Show N results"). Categories:
+  This week (the week's gatherings, one then two cafés in turn), Workshops
+  (workshop, cupping), Reading (reading, Book Circle), Runs, Quiet cafés
+  (quiet now, then "All cafés and the map" → `#/app/cafes`). Cards: photo
+  16:11 (20:19 wide), radius 16, a white pill ("Coffee included";
+  a green dot + "Quiet now" only when the café really is quiet), title,
+  place and time, price (gatherings), the café's own member offer or the
+  latte's menu price. One card per café brand (its nearest branch).
+- Photos: `photo` on cafés (`PHOTOS` map in data.js, by id) and on
+  gatherings; null draws a Stone block labelled "Photo coming soon". No
+  remote images.
+- Tabs: Explore · Tickets · Pass · Profile (ids `home`, `circles`, `pass`,
+  `profile`); the active tab's icon is `--accent-text`, no bar. Tickets is
+  the gatherings screen (`#/app/gatherings`, title "Tickets"). Profile is
+  a tab root (no back arrow) with a new "Around Lahore" group (Cafés,
+  Circles). Cafés and the map have no tab; their routes highlight Explore.
+- From 744px wide Explore drops the phone frame (`.stage.is-explore`):
+  full width, content max 1760px, 40px sides, top bar (The Round; What /
+  Where / When pill with an Ink search button, on its own row under 1128px;
+  Your Pass, Tickets, avatar), grid `repeat(auto-fill, minmax(260px, 1fr))`,
+  gaps 40 / 24, no tab bar, sheets 560px centred. Every other screen keeps
+  the phone frame for now (all pages go responsive with the real app).
+- Welcome (`#/app/welcome`): intro (the logo ring builds 55ms a brick, then
+  the words rise 8px; "The Round", "Continue with phone number", "Look
+  around first", the terms line), phone (fixed +92, 10 digits starting 3,
+  stored "+92 300 1234567"), code (six boxes over one
+  `autocomplete="one-time-code"` input, any 6 digits, resend countdown
+  from 0:30), then name, area, plan, payment and the card as before.
+  "Look around first" browses signed out (`LCC.onboarding.signedOut()`):
+  Explore shows "Sign in" instead of the account links; Tickets, Pass,
+  Profile, a booking and other personal routes lead to the welcome screen.
+  Ends when the new member is created or on "Back to Mumtaz's demo".
+  Café, brand and gathering pages then show the plain offer ("Members:
+  20% off coffee, one a day"), no visits, cups or booked ticket.
+- Approved brief exceptions (these screens only): Explore is white
+  (#FFFFFF, Ink in dark mode); the search pill and the wide What / Where /
+  When pill have a soft shadow (0 3px 12px rgba(11,11,11,.08)); "The
+  Round" on the welcome screen is Montserrat SemiBold 34 (not the
+  wordmark), its line 17px at 65% ink; sign-in buttons are 54px Ink pills;
+  sign-in titles are Montserrat SemiBold 28, not Versailles.
+- Demo data: two more Extraction gatherings, "Quiet reading hour"
+  (reading, Gulberg, next Monday 8 am) and "Saturday morning run" (run,
+  DHA Phase 6, Saturday 7 am); `typeLabel` knows Reading and Run.
 
 ## Gathering ticket pass (overrides the Community-first ticket screen)
 

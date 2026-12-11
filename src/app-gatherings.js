@@ -32,7 +32,9 @@
   };
   const when = (g) => `${dayLabel(g.at)} · ${fmt.time(g.at)}`;
   const branchName = (g) => (g.cafe?.branch ? `${g.brand?.name || g.cafe.name} · ${g.cafe.branch.split(" · ")[0]}` : g.place);
-  const seatsLine = (g) => (g.mine ? "Your seat is booked" : g.past ? "Finished" : g.left <= 0 ? "Full" : `${g.left} of ${g.seats} seats left`);
+  // Signed out ("Look around first"): nobody's ticket shows (Explore pass)
+  const mineOf = (g) => (LCC.onboarding?.signedOut?.() ? null : g.mine);
+  const seatsLine = (g) => (mineOf(g) ? "Your seat is booked" : g.past ? "Finished" : g.left <= 0 ? "Full" : `${g.left} of ${g.seats} seats left`);
   // Versailles titles are five words at most (BRAND.md); longer ones are Montserrat
   const titleCls = (t) => (t.split(/\s+/).length <= 5 ? "t-title" : "t-h2 g-title--long");
 
@@ -43,7 +45,7 @@
       <span class="gcard__title">${g.title}</span>
       <span class="t-small t-muted">${branchName(g)}</span>
       <span class="gcard__foot t-small num">
-        ${g.mine ? html`<span class="badge">Booked</span>` : html`<span>${g.past ? "Finished" : g.left <= 0 ? "Full" : `${g.left} seats left`} · ${fmt.rs(g.price)}, coffee included</span>`}
+        ${mineOf(g) ? html`<span class="badge">Booked</span>` : html`<span>${g.past ? "Finished" : g.left <= 0 ? "Full" : `${g.left} seats left`} · ${fmt.rs(g.price)}, coffee included</span>`}
       </span>
     </a></li>`;
   }
@@ -79,7 +81,7 @@
 
     function actionHtml() {
       const x = g();
-      if (x.mine) return html`<a class="btn btn--primary btn--block" href="#/app/tickets/${x.mine.id}">See your ticket</a>
+      if (mineOf(x)) return html`<a class="btn btn--primary btn--block" href="#/app/tickets/${x.mine.id}">See your ticket</a>
         <p class="t-micro t-faint">${x.checkedIn ? `Checked in at ${fmt.time(x.checkedIn.at)}.` : "Show the QR, or give your name, at the counter."}</p>`;
       if (x.past) return html`<button type="button" class="btn btn--secondary btn--block" disabled>This one has finished</button>`;
       if (x.left <= 0) return html`<button type="button" class="btn btn--secondary btn--block" disabled>Every seat is taken</button>

@@ -326,23 +326,32 @@
     { id: "ex-latte-art", brandId: EX.id, type: "workshop", title: "Latte art basics", cafeId: "ex-gulberg", at: atToday(17), durationMin: 90,
       host: { name: "Owais", bio: "Head barista at Extraction Gulberg. Pours a decent tulip on a busy Saturday." },
       seats: 16, seatsTaken: 11, price: 2500, coffeeValue: EX_LATTE,
-      line: "Steam milk, pour a heart, then a tulip. Small group, one jug each, and your coffee of choice after.", demo: true },
+      line: "Steam milk, pour a heart, then a tulip. Small group, one jug each, and your coffee of choice after.", photo: null, demo: true },
     { id: "ex-cupping", brandId: EX.id, type: "cupping", title: "Cupping: what our roastery is drinking", cafeId: "ex-gulberg", at: nextDow(2, 17), durationMin: 75,
       host: { name: "Extraction roastery team", bio: "The people who roast Extraction’s beans, with this month’s lots on the table." },
       seats: 20, seatsTaken: 12, price: 1800, coffeeValue: EX_LATTE,
-      line: "Five coffees side by side, slurped from spoons. No experience needed; you’ll learn to taste what’s in the cup.", demo: true },
+      line: "Five coffees side by side, slurped from spoons. No experience needed; you’ll learn to taste what’s in the cup.", photo: null, demo: true },
     { id: "ex-sketch", brandId: EX.id, type: "workshop", title: "Sketch & sip", cafeId: "ex-dha6", at: nextDow(3, 16, 30), durationMin: 120,
       host: { name: "Hania", bio: "Illustrator who draws Lahore’s cafés in ink and watercolour." },
       seats: 24, seatsTaken: 9, price: 2000, coffeeValue: EX_LATTE,
-      line: "Draw the room you’re sitting in. Paper, pens and a small paint set provided; bring nothing but yourself.", demo: true },
+      line: "Draw the room you’re sitting in. Paper, pens and a small paint set provided; bring nothing but yourself.", photo: null, demo: true },
     { id: "ex-book-circle", brandId: EX.id, type: "circle", title: "Book Circle", cafeId: "ex-legends", at: nextDow(4, 18), durationMin: 90,
       host: { name: "Mahnoor", bio: "Runs a reading group that meets in a different café each month." },
       seats: 30, seatsTaken: 14, price: 1500, coffeeValue: EX_LATTE,
-      line: "This month: short stories. Read one or read none; the conversation is the point.", demo: true },
+      line: "This month: short stories. Read one or read none; the conversation is the point.", photo: null, demo: true },
     { id: "ex-pourover", brandId: EX.id, type: "workshop", title: "Pour-over evening", cafeId: "ex-gulberg", at: pastEventAt, durationMin: 90,
       host: { name: "Owais", bio: "Head barista at Extraction Gulberg." },
       seats: 20, seatsTaken: 18, price: 1800, coffeeValue: EX_LATTE,
-      line: "Three brewers, one coffee, and a long argument about which was best.", demo: true },
+      line: "Three brewers, one coffee, and a long argument about which was best.", photo: null, demo: true },
+    // Explore pass: the Reading and Runs categories (DEMO DATA, upcoming only)
+    { id: "ex-quiet-reading", brandId: EX.id, type: "reading", title: "Quiet reading hour", cafeId: "ex-gulberg", at: nextDow(1, 8), durationMin: 60,
+      host: { name: "Mahnoor", bio: "Runs a reading group that meets in a different café each month." },
+      seats: 18, seatsTaken: 7, price: 1200, coffeeValue: EX_LATTE,
+      line: "Bring the book you keep meaning to finish. An hour of reading, phones away, then coffee and a short chat.", photo: null, demo: true },
+    { id: "ex-saturday-run", brandId: EX.id, type: "run", title: "Saturday morning run", cafeId: "ex-dha6", at: nextDow(6, 7), durationMin: 75,
+      host: { name: "Usman", bio: "Runs most mornings in DHA and knows every quiet loop." },
+      seats: 25, seatsTaken: 10, price: 1000, coffeeValue: EX_LATTE,
+      line: "An easy 5 km loop at chatting pace, starting and finishing at the café. Coffee after, on the terrace.", photo: null, demo: true },
   ];
   // Branches read the brand menu as their drinks (one cup each; any top-up is separate)
   const brandDrinks = (b) => b.menu.map((d) => ({ id: d.id, name: d.name, price: d.hot ?? d.iced, credits: 1 }));
@@ -1450,6 +1459,13 @@
       if (!m.memberSince) m.memberSince = daysAgo(20 + Math.floor(rnd() * 200));
     });
   })();
+
+  /* Photos (Explore pass): a local image path per café id, null until real
+     photos exist (Explore then shows a Stone block of the same size).
+     Gatherings carry their own photo field above. No remote images. */
+  const PHOTOS = {};
+  cafes.forEach((c) => { c.photo = PHOTOS[c.id] || null; });
+  comingSoon.forEach((c) => { c.photo = PHOTOS[c.id] || null; });
 
   LCC.data = {
     seededAt: now,

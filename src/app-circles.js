@@ -410,7 +410,7 @@
     let unbind = null;
     return {
       html: html`<div class="app-screen circles-tab">
-          <h1 class="t-title">Gatherings</h1>
+          <h1 class="t-title">Tickets</h1>
           <div data-cbody>${bodyHtml()}</div>
         </div>`.s,
       mount() {

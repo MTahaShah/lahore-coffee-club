@@ -37,16 +37,22 @@
     },
   };
 
+  // Explore pass: Explore · Tickets · Pass · Profile. Internal ids stay ("home"
+  // is Explore at #/app, "circles" the gatherings screen at #/app/gatherings);
+  // Cafés opens from Explore's Quiet cafés and from Profile.
   const TABS = [
-    { id: "home",    label: "Home",    icon: "home" },
-    { id: "cafes",   label: "Cafés",   icon: "store" },
+    { id: "home",    label: "Explore", icon: "search" },
+    { id: "circles", label: "Tickets", icon: "ticket" },
     { id: "pass",    label: "Pass",    icon: "qr" },
-    { id: "circles", label: "Gatherings", icon: "circles" }, // Community-first pass: gatherings lead, Circles follow (#/app/gatherings)
+    { id: "profile", label: "Profile", icon: "user" },
   ]; // Calm-down pass: four tabs at most; the Club lives in Profile (#/app/club)
-  /** The Circles tab's icon: a small brick ring (ui.brickRing), thin outlines, at 24px. */
-  const tabRing = () => ui.brickRing({ total: 6, filled: 6, size: 24, radius: 8, length: 5, twist: 14, cls: "tab__ring" });
   const tabFromPath = (path) => (TABS.some((t) => t.id === path[0]) ? path[0] : "home");
   const hrefFor = (id) => (id === "home" ? "#/app" : id === "circles" ? "#/app/gatherings" : `#/app/${id}`);
+  /* Signed out ("Look around first"): only Explore, cafés and a gathering's
+     page are open; everything personal leads to the welcome screens. */
+  const PRIVATE = ["pass", "profile", "cups", "order", "plan", "club", "rewards", "gift", "group", "circles", "circle", "tickets", "home"];
+  const needsSignIn = (path) => !!LCC.onboarding?.signedOut?.()
+    && (PRIVATE.includes(path[0]) || (path[0] === "gatherings" && (!path[1] || path[2] === "book")));
 
   /* -------------------------------------------------------------------
      Map geometry. data.js stores café/area positions on a 1000 x 800
@@ -127,7 +133,7 @@
                 ${TABS.map((t) => html`
                   <button type="button" role="tab" class="tab" id="tab-${t.id}" data-tab="${t.id}"
                     aria-controls="app-view" aria-selected="false" tabindex="-1">
-                    ${t.id === "circles" ? tabRing() : icon(t.icon)}
+                    ${icon(t.icon)}
                     <span>${t.label}</span>
                   </button>`)}
               </div>
@@ -144,6 +150,7 @@
               <div class="sheet" id="photo-sheet" role="dialog" aria-modal="true" aria-labelledby="photo-title" aria-hidden="true"></div>
               <div class="toast-region" style="position:absolute;bottom:104px" role="status" aria-live="polite"></div>
               <div class="sheet" id="wallet-sheet" role="dialog" aria-modal="true" aria-labelledby="wallet-title" aria-hidden="true"></div>
+              <div class="sheet" id="explore-sheet" role="dialog" aria-modal="true" aria-labelledby="xs-title" aria-hidden="true"></div>
               <div class="cup-alert-region" data-cup-alerts aria-live="assertive"></div>
               <input type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true" data-photo-input>
             </div>
@@ -157,15 +164,18 @@
       /* ---------------- Routing inside the app ---------------- */
       function resolve(path) {
         const [a = "home", b] = path;
+        if (needsSignIn(path)) return { key: "signin", tab: "home", make: () => ({ redirect: "#/app/welcome" }) };
+        // The old Home (before the Explore pass) stays reachable here
+        if (path[0] === "home") return { key: "home-old", tab: "home", make: homeScreen };
         // A chain's page (a brand that sells its own plans); single cafés open their café page
         const brandId = b && (S.brand(b)?.plans.length || S.brand(b)?.chain ? b : S.cafe(b)?.chainId);
         // Calm-down pass: details (café, brand, gathering, ticket) open as bottom sheets over the screen you were on
-        if (a === "cafes" && brandId && REG.brand) return { key: `cafes/${brandId}`, tab: "cafes", sheet: true, make: () => REG.brand(sctx, brandId) };
-        if (a === "cafes" && b && S.cafe(b) && REG.cafeDetail) return { key: `cafes/${b}`, tab: "cafes", sheet: true, make: () => REG.cafeDetail(sctx, b) };
-        if (a === "cafes" && b && LCC.comingSoonCafe?.(b) && REG.soonDetail) return { key: `cafes/${b}`, tab: "cafes", sheet: true, make: () => REG.soonDetail(sctx, b) };
-        if (a === "cafes" && REG.cafes) return { key: "cafes", tab: "cafes", make: () => REG.cafes(ctx) };
+        if (a === "cafes" && brandId && REG.brand) return { key: `cafes/${brandId}`, tab: "home", sheet: true, make: () => REG.brand(sctx, brandId) };
+        if (a === "cafes" && b && S.cafe(b) && REG.cafeDetail) return { key: `cafes/${b}`, tab: "home", sheet: true, make: () => REG.cafeDetail(sctx, b) };
+        if (a === "cafes" && b && LCC.comingSoonCafe?.(b) && REG.soonDetail) return { key: `cafes/${b}`, tab: "home", sheet: true, make: () => REG.soonDetail(sctx, b) };
+        if (a === "cafes" && REG.cafes) return { key: "cafes", tab: "home", make: () => REG.cafes(ctx) };
         // The busy map now sits in the Cafés tab (Map selected)
-        if (a === "map") return { key: "map", tab: "cafes", make: () => { REG.cafesView?.("map"); active.on?.cafesView?.("map"); return { redirect: "#/app/cafes" }; } };
+        if (a === "map") return { key: "map", tab: "home", make: () => { REG.cafesView?.("map"); active.on?.cafesView?.("map"); return { redirect: "#/app/cafes" }; } };
         // Gatherings (Community-first pass): the tab is the Circles tab, with gatherings first
         if (a === "gatherings" && b && path[2] === "book" && REG.gatheringPay) return { key: `gatherings/${b}/book`, tab: "circles", flow: true, make: () => REG.gatheringPay(ctx, b) };
         if (a === "gatherings" && b && REG.gathering) return { key: `gatherings/${b}`, tab: "circles", sheet: true, make: () => REG.gathering(sctx, b) };
@@ -178,19 +188,19 @@
         if (a === "circle") return { key: "circle", tab: "circles", make: () => ({ redirect: b ? `#/app/circles/${b}${path[2] === "join" ? "/join" : ""}` : "#/app/circles" }) };
         if (a === "group" && b && REG.group) return { key: `group/${b}`, tab: "home", flow: true, make: () => REG.group(ctx, b) };
         if (a === "order" && b === "done" && path[2] && REG.orderDone) return { key: `order/done/${path[2]}`, tab: "home", flow: true, make: () => REG.orderDone(ctx, path[2]) };
-        if (a === "profile") return { key: b ? `profile/${b}` : "profile", tab: "home", slide: true, make: () => profileScreen(b) };
-        if (a === "cups" && REG.cups) return { key: "cups", tab: "home", flow: true, make: () => REG.cups(ctx) };
+        if (a === "profile") return { key: b ? `profile/${b}` : "profile", tab: "profile", slide: !!b, make: () => profileScreen(b) };
+        if (a === "cups" && REG.cups) return { key: "cups", tab: "profile", flow: true, make: () => REG.cups(ctx) };
         if (a === "order" && b === "pay" && REG.orderPay) return { key: "order/pay", tab: "home", flow: true, make: () => REG.orderPay(ctx) };
         if (a === "order" && REG.order) return { key: "order", tab: "home", flow: true, make: () => REG.order(ctx, b) };
         if (a === "plan" && b === "pay" && REG.pay) return { key: "plan/pay", tab: "home", flow: true, make: () => REG.pay(ctx) };
         if (a === "plan" && REG.plan) return { key: "plan", tab: "home", flow: true, make: () => REG.plan(ctx) };
-        if (a === "club" && REG.club) return { key: "club", tab: "home", slide: true, make: () => REG.club(ctx) };
+        if (a === "club" && REG.club) return { key: "club", tab: "profile", slide: true, make: () => REG.club(ctx) };
         if (a === "rewards") return { key: "rewards", tab: "home", make: () => ({ redirect: "#/app/club" }) };
         if (a === "gift" && REG.gift) return { key: "gift", tab: "home", flow: true, make: () => REG.gift(ctx) };
         if (a === "welcome" && b === "card" && REG.issued) return { key: "welcome/card", tab: "home", flow: true, make: () => REG.issued(ctx) };
         if (a === "welcome" && REG.welcome) return { key: "welcome", tab: "home", flow: true, make: () => REG.welcome(ctx) };
         const tab = tabFromPath(path);
-        return { key: tab, tab, make: SCREENS[tab] };
+        return { key: tab, tab, make: SCREENS[tab] || SCREENS.home };
       }
 
       let detail = { key: null, cleanup: null, on: {} }; // the detail sheet's screen, if open
@@ -225,7 +235,7 @@
         if (r.sheet) {
           // The screen under the sheet: whatever was showing, unless that was a focused flow (or nothing yet)
           if (!active.key || active.flow) {
-            const base = basePath || [r.tab === "circles" ? "gatherings" : r.tab];
+            const base = basePath || (r.tab === "circles" ? ["gatherings"] : r.tab === "home" ? [] : [r.tab]);
             const br = resolve(base);
             const bs = br.make();
             if (!bs.redirect) renderView(br, bs, base, false);
@@ -260,6 +270,8 @@
         $(".phone__screen", el).classList.toggle("is-flow", !!r.flow);
         // The pass is the moment at the counter: a black screen (BRAND.md)
         $(".phone__screen", el).classList.toggle("theme-dark", r.tab === "pass");
+        // Explore pass: Explore is white, and from 744px wide it drops the phone frame (explore.css)
+        $(".stage", el).classList.toggle("is-explore", r.key === "home");
         view.setAttribute("aria-labelledby", `tab-${r.tab}`);
         // Pushed screens (profile pages, the Club, focused flows) slide in from the right (300ms, transform only)
         const slide = (r.slide || r.flow) && forward && !ui.reducedMotion();
@@ -373,7 +385,7 @@
 
       /* ---------------- Screens ---------------- */
       const SCREENS = {
-        home: homeScreen,
+        home: () => REG.explore(ctx), // Explore pass: Explore replaces Home (the old Home: #/app/home)
         pass: passScreen,
       };
 
@@ -621,6 +633,9 @@
             ${ui.menuRow({ label: "My cups", line: L.cups, lineKey: "cups", href: "#/app/cups" })}
             ${ui.menuRow({ label: "Pickup orders", line: L.pickups, lineKey: "pickups", href: "#/app/profile/pickups" })}
             ${ui.menuRow({ label: "Club", line: `${fmt.num(S.beans().balance)} Beans · passport, perks, invites`, href: "#/app/club" })}`)}
+          ${group("around", "Around Lahore", html`
+            ${ui.menuRow({ label: "Cafés", line: "Every partner café, on a list and a map", href: "#/app/cafes" })}
+            ${ui.menuRow({ label: "Circles", line: "Your coffee groups and their rounds", href: "#/app/circles" })}`)}
           ${group("settings", "Settings", html`
             ${ui.menuRow({ label: "Privacy", href: "#/app/profile/privacy" })}
             ${ui.menuRow({ label: "Appearance", value: L.look, href: "#/app/profile/look", attrs: { "data-look-row": "" } })}`)}
@@ -696,7 +711,7 @@
         return {
           html: html`<div class="profile${page ? " profile--sub" : ""}" data-profile>
               <div class="screen-bar">
-                <button type="button" class="icon-btn" data-back="${page ? "#/app/profile" : "#/app"}" aria-label="Back">${icon("arrowLeft")}</button>
+                ${page ? html`<button type="button" class="icon-btn" data-back="#/app/profile" aria-label="Back">${icon("arrowLeft")}</button>` : ""}
               </div>
               <div class="app-screen profile__body">
                 ${page ? html`<h1 class="t-title profile__title" tabindex="-1" data-focus-title>${SUB_TITLES[page]}</h1>
