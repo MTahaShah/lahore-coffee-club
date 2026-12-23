@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app-circles.js
+   Three Pours — app-circles.js
    Circles: small private groups (up to 12), in their own tab.
 
      #/app/circles      the Circles tab: Your circles (one card each: area,
@@ -12,7 +12,7 @@
      #/app/circles/:id/join  the invitation link ("Add them to your circle")
    Old #/app/circle/... links redirect here (app.js).
 
-   The mark is the brick ring (ui.brickRing): one brick per member slot,
+   The mark is the seat ring (ui.seatRing): one seat per member slot,
    joined members filled, empty slots outlined. The logo isn't redrawn.
 
    Privacy: members see each other's café and time, after the fact, never
@@ -30,16 +30,14 @@
   const max = () => S.circleRules().maxMembers;
   const LIVE = () => (LCC.sync ? LCC.sync.liveUrl : `${location.href.split("#")[0]}`);
   const joinUrl = (c) => `${LIVE()}${LCC.sync ? LCC.sync.withRoom(`#/app/circles/${c.id}/join`) : `#/app/circles/${c.id}/join`}`;
-  const shareText = (c) => `Join ${c.name}, my Circle on The Round. We see where each other has had coffee, and call rounds together: ${joinUrl(c)}`;
+  const shareText = (c) => `Join ${c.name}, my Circle on Three Pours. We see where each other has had coffee, and call rounds together: ${joinUrl(c)}`;
   const waHref = (c) => `https://wa.me/?text=${encodeURIComponent(shareText(c))}`;
   const count = (c) => Object.keys(c.members).length;
 
-  /** The mark: one brick per member slot. */
+  /** The mark: one seat per member slot. */
   function ringHtml(c, { large = false } = {}) {
     const n = count(c);
-    const svg = large
-      ? ui.brickRing({ total: max(), filled: n, size: 200, radius: 82, length: 24, twist: 14 })
-      : ui.brickRing({ total: max(), filled: n, size: 48, radius: 18, length: 9, twist: 14 });
+    const svg = ui.seatRing({ total: max(), filled: n, size: large ? 200 : 48 });
     return html`<span class="circle-ring${large ? " circle-ring--lg" : ""}" role="img" aria-label="${n} of ${max()} members">
       ${svg}
       ${large ? html`<span class="circle-ring__center" aria-hidden="true"><span class="circle-ring__n num">${n}</span><span class="t-micro t-faint num">of ${max()}</span></span>` : ""}
@@ -259,8 +257,8 @@
     else if (g.left <= 0) note = "Every seat is taken. The next one is announced here first.";
     else if (!g.canRsvp) note = `RSVP opens ${fmt.longDate(g.opensAt)}. Founding Members and Connoisseurs book first.`;
     else if (g.priority && !g.openToAll) note = `Founding Members and Connoisseurs book first. Opens to every member on ${fmt.longDate(g.opensAt)}.`;
-    return html`<article class="round card gather-item" aria-label="${title}, hosted by The Round">
-      <p class="t-micro t-faint">Hosted by The Round</p>
+    return html`<article class="round card gather-item" aria-label="${title}, hosted by Three Pours">
+      <p class="t-micro t-faint">Hosted by Three Pours</p>
       <p class="t-body"><strong>${title}</strong></p>
       <p class="t-small t-muted num">${fmt.date(g.at)} · ${fmt.time(g.at)} · ${title.includes(g.cafe.name) ? g.area.name : `${g.cafe.name}, ${g.area.name}`}${g.inviteOnly ? "" : ` · ${g.left} of ${g.seats} seats left`}</p>
       ${g.inviteOnly ? "" : html`<div class="round__answers" role="group" aria-label="Will you be there?">
@@ -331,7 +329,7 @@
     }
 
     /* The two sheets: every club event, and all recent activity */
-    const eventsSheetHtml = () => ui.sheetPanel({ id: "events-title", title: "From the club", subtitle: "Events The Round runs itself, open to members.", cls: "circles-sheet",
+    const eventsSheetHtml = () => ui.sheetPanel({ id: "events-title", title: "From the club", subtitle: "Events Three Pours runs itself, open to members.", cls: "circles-sheet",
       body: html`<ul role="list" class="event-list">${clubEvents().map(eventRowHtml)}</ul>` });
     const activitySheetHtml = () => ui.sheetPanel({ id: "activity-title", title: "Recent activity", subtitle: `From all your Circles, the last ${S.circleRules().activityDays} days.`, cls: "circles-sheet",
       body: activityListHtml(recentRows()) });
@@ -661,7 +659,7 @@
       const m = ctx.member();
       if (!cc || cc.closed) {
         return html`<div class="stack table__wait" style="--stack-gap:var(--space-3)">
-          ${ui.logoRing({ filled: 15, cls: "ring-loader", stagger: true })}
+          ${ui.pourLoader({ cls: "ring-loader" })}
           <h1 class="t-h2">Finding the Circle…</h1>
           <p class="t-small t-muted">It appears as soon as a member’s phone is online. Keep this open.</p>
         </div>`;

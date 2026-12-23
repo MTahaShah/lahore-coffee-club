@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — partner.js
+   Three Pours — partner.js
    The owner dashboard (#/partner). Sign in with an executive PIN (6
    digits): the brand owner's sees every branch with per-branch totals
    (demo: Double Shot 000000, Drip 111111), a branch's sees that
@@ -285,9 +285,9 @@
           </div>
           <div class="pd-grid2">
             <div class="pd-card">
-              <h3 class="eyebrow">The Round Pass</h3>
+              <h3 class="eyebrow">Three Pours Pass</h3>
               <p class="t-body num">Pass cups: ${fmt.num(split.pass.cups)} · Discount given ${fmt.rs(split.pass.discount)} · Paid by members ${fmt.rs(split.pass.paid)}</p>
-              <p class="t-small t-faint">Members paid you at the counter. No payout from The Round for these.</p>
+              <p class="t-small t-faint">Members paid you at the counter. No payout from Three Pours for these.</p>
             </div>
             <div class="pd-card">
               <h3 class="eyebrow">Cup packs</h3>
@@ -302,8 +302,8 @@
       }
 
       /* Gatherings (Community-first pass): at the top of Live. Upcoming
-         gatherings per branch, seats booked (each a coffee The Round pays
-         for), what The Round owes for included coffees this month, new
+         gatherings per branch, seats booked (each a coffee Three Pours pays
+         for), what Three Pours owes for included coffees this month, new
          faces who came through a gathering; the member offer the café
          sets; and "Host a gathering here" (demo only).                   */
       const SLOTS = ["Tue 4–6 pm", "Wed 4–6 pm", "Thu 5–7 pm", "Sat 9–11 am"];
@@ -319,10 +319,10 @@
         return html`<div class="pd-month pd-gather">
           <div class="pd-card">
             <h3 class="eyebrow">Gatherings</h3>
-            <p class="t-body">We bring people in during your quiet hours. Every ticket includes one coffee, paid to you by The Round. We handle tickets and tell members.</p>
+            <p class="t-body">We bring people in during your quiet hours. Every ticket includes one coffee, paid to you by Three Pours. We handle tickets and tell members.</p>
             <div class="pd-stats">
               ${stat("Included coffees this month", fmt.num(g.served), "guests checked in at your counter")}
-              ${stat("The Round owes you", fmt.rs(g.owed), "this month, for coffees included in tickets")}
+              ${stat("Three Pours owes you", fmt.rs(g.owed), "this month, for coffees included in tickets")}
               ${stat("Seats booked ahead", fmt.num(g.booked), `guaranteed paid cups, ${fmt.rs(g.guaranteed)} when they come`)}
               ${stat("New faces through gatherings", fmt.num(g.newFaces), `first coffee with you was at a gathering · ${g.cameBack} back since`)}
             </div>
@@ -342,7 +342,7 @@
             <form class="pd-card" data-offer-form>
               <h3 class="eyebrow">Your member offer</h3>
               <p class="t-body"><strong data-offer-text>${o.text}</strong></p>
-              <p class="t-small t-muted">You set this. Members see it in the app; your counters apply it to The Round Pass members’ coffee of the day. A small offer keeps them coming back.</p>
+              <p class="t-small t-muted">You set this. Members see it in the app; your counters apply it to Three Pours Pass members’ coffee of the day. A small offer keeps them coming back.</p>
               <div class="pd-offer">
                 <label class="field"><span class="field__label">Off</span><span class="select"><select class="input" name="percent" data-offer ${owner() ? "" : raw("disabled")}>${[10, 15, 20, 25, 30].map((n) => html`<option value="${n}" ${sel(n, o.percent)}>${n}%</option>`)}</select></span></label>
                 <label class="field"><span class="field__label">Drinks</span><span class="select"><select class="input" name="applies" data-offer ${owner() ? "" : raw("disabled")}><option value="all" ${sel("all", appliesKey)}>Every drink</option><option value="espresso" ${sel("espresso", appliesKey)}>Espresso and milk drinks</option></select></span></label>
@@ -413,7 +413,7 @@
           const e = x.entry;
           return html`<li class="pd-feed__row pd-feed__row--report${x.report ? " enter" : ""}"><span class="pd-feed__time num">${fmt.time(x.at)}</span><span class="badge badge--accent">Report</span>
             <span class="pd-feed__main"><span><strong>“Not you”</strong> from ${shortName(S.member(x.report.memberId))}${e ? html` · ${S.entryDrinkName(e)} at ${fmt.time(e.at)}` : ""}</span>
-              <span class="pd-feed__meta t-small t-faint">${e ? `Ref ${e.ref || S.redemptionRef(e)} · served by ${S.staffMember(e.staffId)?.name || "the counter"}` : ""}${where} · The Round has a copy and will be in touch</span></span></li>`;
+              <span class="pd-feed__meta t-small t-faint">${e ? `Ref ${e.ref || S.redemptionRef(e)} · served by ${S.staffMember(e.staffId)?.name || "the counter"}` : ""}${where} · Three Pours has a copy and will be in touch</span></span></li>`;
         }
         const o = x.order;
         return html`<li class="pd-feed__row"><span class="pd-feed__time num">${fmt.time(x.at)}</span><span class="badge">Pickup</span>
@@ -519,7 +519,7 @@
           <div class="pd-stats">
             ${stat("This month so far", fmt.rs(m.earned), `${pl(m.cups, "cup")} and ${pl(m.paidCount, "paid order")}`)}
             ${stat("Pack cups", fmt.rs(m.cupEarned), m.rates.length === 1 ? `at ${Math.round(m.rates[0].rate * 100)}%, this month’s rate step` : `at each branch’s rate step: ${[...new Set(m.rates.map((r) => `${Math.round(r.rate * 100)}%`))].join(" · ")}`)}
-            ${stat("Paid orders", fmt.rs(m.paidNet), `after The Round’s ${m.feePct}% fee`)}
+            ${stat("Paid orders", fmt.rs(m.paidNet), `after the Three Pours ${m.feePct}% fee`)}
             ${m.paidThisMonth ? stat("This month", "Paid", `on ${fmt.longDate(m.paidThisMonth)} to the ${m.account.label} ending ${m.account.last4}`)
               : stat("Next payout", fmt.longDate(m.nextAt), `to the ${m.account.label} ending ${m.account.last4}`)}
           </div>
@@ -707,7 +707,7 @@
         if (f.matches("[data-hostreq]")) {
           const res = A.requestGathering(session.brandId, { branchId: f.elements.branch.value, slot: f.elements.slot.value, capacity: f.elements.capacity.value });
           if (!res.ok) return ui.toast(res.message, { iconName: "info" });
-          paint(); return ui.toast("Request noted (demo). The Round’s team would reply within two days.", { duration: 4200 });
+          paint(); return ui.toast("Request noted (demo). The Three Pours team would reply within two days.", { duration: 4200 });
         }
         if (f.matches("[data-rename]")) { A.renameBranch(f.dataset.rename, f.elements.name.value); paint(); return ui.toast("Name saved."); }
         if (f.matches("[data-pinform]")) {

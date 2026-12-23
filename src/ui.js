@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — ui.js
+   Three Pours — ui.js
    Small DOM helpers behind the components in base.css: safe templating,
    icons, toast, bottom sheet, number animation, and live bindings that
    keep status pills and “X min ago” text in sync with the store.
@@ -92,109 +92,113 @@
 
   /* Logos ----------------------------------------------------------------
      The real SVGs from src/logos/, inlined by build.sh as
-     <template id="logo-NAME">. Their fills read --logo-ink, --logo-face,
-     --logo-side and --logo-top, so CSS sets the colours (ink for type, coffee tones for bricks).
-     name: wordmark | monogram-horizontal | ring | app-icon-mark          */
+     <template id="logo-NAME">. Their fills read --logo-ink (the wordmark),
+     --logo-face (the accent centre), --logo-base (the Ink cup) and
+     --logo-cream (the Stone pours), so CSS sets the colours.
+     name: mark (under ~120px) | mark-full (120px or wider) | wordmark (160px
+     or wider) | mark-animated (the loading screen)                     */
   const logoCache = {};
-  function logo(name, { label = "The Round", cls = "" } = {}) {
+  function logo(name, { label = "Three Pours", cls = "" } = {}) {
     if (!(name in logoCache)) {
       const tpl = document.getElementById(`logo-${name}`);
       logoCache[name] = tpl
-        ? tpl.innerHTML.trim().replace(/\s(role|aria-label)="[^"]*"/g, "").replace("<svg ", '<svg aria-hidden="true" focusable="false" ')
+        ? tpl.innerHTML.trim().replace(/<metadata>[\s\S]*?<\/metadata>/g, "").replace(/\s(role|aria-label)="[^"]*"/g, "").replace("<svg ", '<svg aria-hidden="true" focusable="false" ')
         : null;
     }
     const svg = logoCache[name];
     const a11y = label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"';
-    if (!svg) return raw(`<span class="logo logo--${name} logo--text ${cls}" ${a11y}>The Round</span>`);
+    if (!svg) return raw(`<span class="logo logo--${name} logo--text ${cls}" ${a11y}>Three Pours</span>`);
     return raw(`<span class="logo logo--${name} ${cls}" ${a11y}>${svg}</span>`);
   }
 
-  /* Brick ring -----------------------------------------------------------
-     The brand's signature graphic: one brick per cup on a ring, with one
-     gap at 3 o'clock. Bricks run clockwise from the gap; the first `filled`
-     are solid, the rest (used cups) are outlined. Flat in the interface.
-     Colours come from CSS (.brick-ring: color for bricks, --brick-line). */
-  function brickRing({ total = 0, filled = 0, size = 200, radius = 82, length = 22, twist = 14, cls = "", stagger = false } = {}) {
-    const c = size / 2;
-    if (!total) {
-      return raw(`<svg class="brick-ring ${cls}" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false"><circle class="brick-ring__empty" cx="${c}" cy="${c}" r="${radius}"/></svg>`);
-    }
-    const slots = total + 1;                       // one empty slot: the gap at 3 o'clock
-    const step = 360 / slots;
-    const arc = (2 * Math.PI * radius) / slots;
-    const width = Math.max(4, Math.min(length * 0.5, arc * 0.45));
-    let out = "";
-    for (let i = 0; i < total; i++) {
-      const angle = (i + 1) * step;                // 0deg = 3 o'clock, clockwise in SVG
-      const on = i < filled;
-      out += `<g transform="translate(${c} ${c}) rotate(${angle.toFixed(2)}) translate(${radius} 0) rotate(${twist})">` +
-        `<rect class="brick${on ? " is-full" : " is-used"}"${stagger && on ? ` style="--i:${i}"` : ""} x="${(-length / 2).toFixed(2)}" y="${(-width / 2).toFixed(2)}" width="${length}" height="${width.toFixed(2)}" rx="${Math.min(2.5, width / 3).toFixed(2)}"/></g>`;
-    }
-    return raw(`<svg class="brick-ring ${cls}" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">${out}</svg>`);
+  /* Pour rings -----------------------------------------------------------
+     The brand's graphic: three thin rings, outer to
+     inner, from the mark's own ring lines. A 366 box, radii 178 / 161 / 144,
+     4-unit lines, over a track. Colours are tokens (--pour-1/2/3,
+     --pour-track: Stone, light, deep; Matcha has its own), never a hex.
+     Each ring starts at 12 o'clock and runs clockwise.                  */
+  const POUR_R = [178, 161, 144];
+  function pourRings({ values = [1, 1, 1], stroke = 4, track = true, stagger = false } = {}) {
+    return POUR_R.map((r, i) => {
+      const v = Math.max(0, Math.min(1, values[i] == null ? 1 : values[i]));
+      return (track ? `<circle class="pt-track" cx="183" cy="183" r="${r}" stroke-width="${stroke}"/>` : "") +
+        `<circle class="pt-ring pt-ring--${i + 1}" data-pour="${i}"${stagger ? ` style="--i:${i}"` : ""} cx="183" cy="183" r="${r}" stroke-width="${stroke}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${(100 * (1 - v)).toFixed(2)}" transform="rotate(-90 183 183)"/>`;
+    }).join("");
+  }
+  /** Three rings as a timer around something (the QR). values: how full
+      each ring is, 0–1, outer first. Update with ui.setPourTimer(el, values). */
+  function pourTimer({ values = [1, 1, 1], cls = "" } = {}) {
+    return raw(`<svg class="pour-timer ${cls}" viewBox="0 0 366 366" aria-hidden="true" focusable="false">${pourRings({ values })}</svg>`);
+  }
+  function setPourTimer(el, values = [1, 1, 1]) {
+    const svg = el && (el.matches?.("svg") ? el : el.querySelector?.("svg.pour-timer"));
+    if (!svg) return;
+    svg.querySelectorAll(".pt-ring").forEach((c, i) => {
+      const v = Math.max(0, Math.min(1, values[i] == null ? 1 : values[i]));
+      c.setAttribute("stroke-dashoffset", (100 * (1 - v)).toFixed(2));
+    });
+  }
+  /** The loader: the same three rings lighting one after another, over and
+      over (no spinners). All three show with reduced motion. */
+  function pourLoader({ cls = "" } = {}) {
+    return raw(`<svg class="pour-loader ${cls}" viewBox="0 0 366 366" aria-hidden="true" focusable="false">${pourRings({ stroke: 14, track: false, stagger: true })}</svg>`);
   }
 
-  /* The logo ring as a meter ---------------------------------------------
-     The brick ring from the logo (src/logos/ring.svg), brick for brick:
-     its three layers (face, side, top) split into the 15 bricks, ordered
-     clockwise from the gap at 3 o'clock. Filled bricks are Cortado in the
-     logo's own three tones; the rest are empty placeholders, a beige
-     outline of the brick's face. Used by the Home ring.               */
-  let logoBricks = null;
-  function readLogoBricks() {
-    if (logoBricks) return logoBricks;
-    const tpl = document.getElementById("logo-ring");
-    const svg = tpl && (tpl.content || tpl).querySelector("svg");
-    if (!svg) return (logoBricks = { bricks: [], viewBox: "0 0 100 100" });
-    // ring.svg: one <polygon> per brick and layer, the layer named by its
-    // fill (var(--logo-face | side | top)). Older files: one <path> per layer.
-    const polys = [...svg.querySelectorAll("polygon")];
-    const layers = polys.length
-      ? ["face", "side", "top"].map((k) => polys
-        .filter((p) => (p.getAttribute("style") || p.getAttribute("fill") || "").includes(`--logo-${k}`))
-        .map((p) => "M" + (p.getAttribute("points") || "").trim().split(/\s+/).join("L") + "Z"))
-      : [...svg.querySelectorAll("path")].map((p) => (p.getAttribute("d") || "").split(/(?=M)/).map((x) => x.trim()).filter(Boolean));
-    const centre = (d) => {
-      const n = (d.match(/-?\d+(\.\d+)?/g) || []).map(Number);
-      let x = 0, y = 0, k = 0;
-      for (let i = 0; i + 1 < n.length; i += 2) { x += n[i]; y += n[i + 1]; k++; }
-      return { x: x / (k || 1), y: y / (k || 1) };
-    };
-    const [face = [], ...rest] = layers;
-    const faces = face.map((d) => ({ d, c: centre(d) }));
-    // Match each layer's sub-path to the nearest face (one brick = face + side + top)
-    const parts = rest.map((list) => list.map((d) => ({ d, c: centre(d) })));
-    // Centre the ring itself (not the file's canvas): a square viewBox around
-    // the bricks' bounding box, so the number in the middle sits dead centre
-    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    layers.flat().forEach((d) => {
-      const n = (d.match(/-?\d+(\.\d+)?/g) || []).map(Number);
-      for (let i = 0; i + 1 < n.length; i += 2) { x0 = Math.min(x0, n[i]); x1 = Math.max(x1, n[i]); y0 = Math.min(y0, n[i + 1]); y1 = Math.max(y1, n[i + 1]); }
-    });
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    const half = Math.max(x1 - x0, y1 - y0) / 2 + 2;
-    const vb = [cx - half, cy - half, half * 2, half * 2].map((v) => Number(v.toFixed(2)));
-    const bricks = faces.map((f) => {
-      const near = (list) => list.reduce((best, p) => (Math.hypot(p.c.x - f.c.x, p.c.y - f.c.y) < Math.hypot(best.c.x - f.c.x, best.c.y - f.c.y) ? p : best), list[0])?.d || "";
-      const angle = (Math.atan2(f.c.y - cy, f.c.x - cx) * 180) / Math.PI;
-      return { face: f.d, side: parts[0] ? near(parts[0]) : "", top: parts[1] ? near(parts[1]) : "", angle: (angle + 360) % 360 };
-    });
-    // Clockwise from 3 o'clock, starting just past the gap (the widest space between neighbours)
-    bricks.sort((a, b) => a.angle - b.angle);
-    let gapAfter = bricks.length - 1, widest = -1;
-    bricks.forEach((b, i) => { const next = bricks[(i + 1) % bricks.length]; const w = (next.angle - b.angle + 360) % 360; if (w > widest) { widest = w; gapAfter = i; } });
-    const ordered = [...bricks.slice(gapAfter + 1), ...bricks.slice(0, gapAfter + 1)];
-    return (logoBricks = { bricks: ordered, viewBox: vb.join(" ") });
+  /* Seat ring -------------------------------------------------------------
+     Small round seats in a circle, one per place (a Circle's members, the
+     cups in a pack), from 12 o'clock clockwise. The first `filled` are in
+     the accent, the rest outlined. Colours from CSS (.seat-ring).       */
+  function seatRing({ total = 0, filled = 0, size = 48, cls = "", stagger = false } = {}) {
+    const c = size / 2;
+    if (!total) {
+      return raw(`<svg class="seat-ring ${cls}" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false"><circle class="seat-ring__empty" cx="${c}" cy="${c}" r="${(c - 2).toFixed(2)}"/></svg>`);
+    }
+    const line = Math.max(1, size / 160);
+    // Seats as large as the circle allows: a third of the gap between neighbours, at most 7% of the size
+    const ringR0 = c - line;
+    const seatR = Math.max(1.5, Math.min(size * 0.07, (Math.PI * ringR0 / total) * 0.62));
+    const ringR = c - seatR - line;
+    let out = "";
+    for (let i = 0; i < total; i++) {
+      const a = (i / total) * 2 * Math.PI - Math.PI / 2;
+      const on = i < filled;
+      out += `<circle class="seat${on ? " is-full" : " is-empty"}"${stagger && on ? ` style="--i:${i}"` : ""} cx="${(c + ringR * Math.cos(a)).toFixed(2)}" cy="${(c + ringR * Math.sin(a)).toFixed(2)}" r="${(on ? seatR : seatR - line / 2).toFixed(2)}" stroke-width="${line.toFixed(2)}"/>`;
+    }
+    return raw(`<svg class="seat-ring ${cls}" viewBox="0 0 ${size} ${size}" aria-hidden="true" focusable="false">${out}</svg>`);
   }
-  /** filled: bricks in the accent (the rest outlined). Returns markup; total is the logo's brick count. */
-  function logoRing({ filled = 0, cls = "", stagger = false } = {}) {
-    const { bricks, viewBox } = readLogoBricks();
-    const n = Math.max(0, Math.min(bricks.length, Math.round(filled)));
-    const body = bricks.map((b, i) => (i < n
-      ? `<g class="lr-brick is-full"${stagger ? ` style="--i:${i}"` : ""}><path class="lr-face" d="${b.face}"/><path class="lr-side" d="${b.side}"/><path class="lr-top" d="${b.top}"/></g>`
-      : `<g class="lr-brick is-empty"><path class="lr-outline" d="${b.face}"/></g>`)).join("");
-    return raw(`<svg class="logo-ring ${cls}" viewBox="${viewBox}" aria-hidden="true" focusable="false">${body}</svg>`);
+
+  /* Cups in a month ---------------------------------------------------------
+     A real calendar, weeks starting Monday. A day with a coffee is a filled
+     circle in --accent-text (Cortado, green in Matcha) with a thin Stone
+     ring inside and the day's number on it; past days are Stone; days to
+     come are dashed. cups: { [dayOfMonth]: count }. interactive: coffee
+     days are buttons (data-cup-day="YYYY-MM-DD") for the caller to handle. */
+  function cupMonth({ year, month, cups = {}, today = new Date(), interactive = false, cls = "" } = {}) {
+    const now = new Date(today);
+    const y = year ?? now.getFullYear(), mo = month ?? now.getMonth();
+    const days = new Date(y, mo + 1, 0).getDate();
+    const lead = (new Date(y, mo, 1).getDay() + 6) % 7;        // Monday first
+    const monthName = new Date(y, mo, 1).toLocaleDateString("en-GB", { month: "long" });
+    const isThisMonth = now.getFullYear() === y && now.getMonth() === mo;
+    const past = (d) => (y < now.getFullYear() || (y === now.getFullYear() && (mo < now.getMonth() || (isThisMonth && d <= now.getDate()))));
+    let cupDays = 0, cells = "";
+    for (let d = 1; d <= days; d++) {
+      const n = Number(cups[d]) || 0;
+      if (n) cupDays++;
+      const state = n ? "is-cup" : past(d) ? "is-past" : "is-future";
+      const todayCls = isThisMonth && d === now.getDate() ? " is-today" : "";
+      const label = `${d} ${monthName}${n ? `: ${n} ${n === 1 ? "coffee" : "coffees"}` : ""}`;
+      const style = d === 1 && lead ? ` style="grid-column-start:${lead + 1}"` : "";
+      const iso = `${y}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const inner = `<span class="cm-num num" aria-hidden="true">${d}</span><span class="sr-only">${esc(label)}</span>`;
+      cells += interactive && n
+        ? `<li class="cm-day ${state}${todayCls}"${style}><button type="button" class="cm-btn" data-cup-day="${iso}">${inner}</button></li>`
+        : `<li class="cm-day ${state}${todayCls}"${style}><span class="cm-btn">${inner}</span></li>`;
+    }
+    const heads = ["M", "T", "W", "T", "F", "S", "S"].map((h) => `<span>${h}</span>`).join("");
+    return raw(`<div class="cup-month ${cls}" role="group" aria-label="${esc(`${monthName} ${y}: ${cupDays} ${cupDays === 1 ? "day" : "days"} with coffee`)}">` +
+      `<div class="cup-month__head" aria-hidden="true">${heads}</div><ol class="cup-month__grid">${cells}</ol></div>`);
   }
-  const logoRingSize = () => readLogoBricks().bricks.length;
 
   /* Status pill --------------------------------------------------------- */
   /** Renders a pill bound to a café; it updates itself on store changes. */
@@ -544,9 +548,8 @@
   }
 
   LCC.ui = {
-    html, raw, esc, $, $$, icon, logo, brickRing,
-    logoRing,
-    logoRingSize, avatar,
+    html, raw, esc, $, $$, icon, logo,
+    pourTimer, setPourTimer, pourLoader, seatRing, cupMonth, avatar,
     cupIcon, statusPill, refreshStatusPills, refreshRelativeTimes,
     animateNumber, toast, openSheet, closeSheet, qrSvg,
     stepper, setStepper, segmented, selectSegment,

@@ -1,8 +1,8 @@
-# The Round
+# Three Pours
 
 **waitlist/ is the live waitlist site (lahorecoffeeclub.com). Never edit it in prototype passes.** (deploy/ stays as it is too.)
 
-The Round (formerly Lahore Coffee Club) is a clickable, high-fidelity prototype of a monthly coffee membership across
+Three Pours (formerly The Round, and before that Lahore Coffee Club) is a clickable, high-fidelity prototype of a monthly coffee membership across
 Lahore cafés. It is shown to café owners and potential members. There is no
 backend: all data is fictional and all state is in memory. One approved
 exception: live sync between devices over Supabase Realtime Broadcast
@@ -12,22 +12,28 @@ behaviour).
 
 ## Design
 
-**`docs/BRAND.md` is the design source of truth** (The Round; copied from
-`brand/BRAND.md`, which stays in the repo as the source of the assets in
-`brand/`). The old Lahore Coffee Club brand book is in
-`docs/archive/LCC-Brand-Book.pdf` (old name and look; layout ideas only).
+**`docs/three-pours/DESIGN.md` is the design source of truth** (the Three
+Pours handoff, 23 Dec 2026: pictures in `docs/three-pours/screens/`, the
+finished logos and fonts beside it). `docs/BRAND.md` is the same rules for
+building, rewritten from it; where they differ, DESIGN.md wins. `brand/`
+keeps The Round's assets as an archive (never edited). The old Lahore
+Coffee Club brand book is in `docs/archive/LCC-Brand-Book.pdf` (layout
+ideas only).
 
-- Name: people see "The Round", "The Round Cafés" (café app), "The Round
-  Admin", "The Round Pass" / "The Round Pass Plus" (`PLAN_CONFIG` names).
-  Never "LCC" or "Lahore Coffee Club" in visible text. Member numbers read
+- Name: people see "Three Pours", "Three Pours Cafés" (café app), "Three
+  Pours Admin", "Three Pours Pass" / "Three Pours Pass Plus" (`PLAN_CONFIG`
+  names; just "Pass" inside the app). Slogan "Stay for the third." on the
+  welcome screen and share image only. Never "The Round", "LCC" or
+  "Lahore Coffee Club" in visible text; possessives read "the Three Pours
+  team". Member numbers read
   "No. 42" (`fmt.lcc`) and the card number "No. 0042"; the static pass QR
   still encodes "LCC-0042" (machine-read; `memberByNo` takes "42",
   "No. 42", "LCC 42" and "LCC-0042"). Internal names stay: the `LCC`
   namespace, `lcc:` events and keys, `lcc-` classes and ids, file names.
 - Colour: Ink (#0B0B0B), Paper (#FAF8F4) and Stone (#E9E5DD) do the work
   in both modes; the accent is small things only (see "Where accents are
-  allowed" in BRAND.md: ring bricks, logo bricks, the active tab, eyebrows,
-  one highlight per screen). No brown backgrounds anywhere. Two flavours,
+  allowed" in BRAND.md: the pour rings, seats and coffee days, the mark's
+  centre, the active tab, eyebrows, one highlight per screen). No brown backgrounds anywhere. Two flavours,
   same neutrals, only the accent changes (tokens in `src/base.css`):
 
   | Coffee (Cortado) | Light (`:root`) | Dark |
@@ -35,15 +41,19 @@ behaviour).
   | `--accent` | #8C5A2E | #C8945E |
   | `--accent-deep` | #6E4422 | #6E4422 |
   | `--accent-text` | #8C5A2E (5.5:1 on Paper) | #C8945E (7.4:1 on Ink) |
-  | `--logo-face` / `-side` / `-top` | #8C5A2E / #6E4422 / #472B15 | #C8945E / #8C5A2E / #6E4422 |
+  | `--logo-face` | #8C5A2E | #C8945E |
+  | `--logo-base` / `--logo-cream` (cup, pours) | #0B0B0B / #E9E5DD | same |
+  | `--pour-1` / `-2` / `-3` / `--pour-track` (always on Ink) | #E9E5DD / #C8945E / #8C5A2E / #353533 | same |
   | `--card-ring` (card is Ink in both) | #C8945E | #C8945E |
 
-  | Matcha (`[data-flavour="matcha"]`, base.css 2b) | Light | Dark |
+  | Matcha (`[data-flavour="matcha"]` or `.kit-matcha`, base.css 2b) | Light | Dark |
   |---|---|---|
   | `--accent` | #6E8B3D | #A6C46A |
   | `--accent-deep` | #3F5A22 | #3F5A22 |
   | `--accent-text` | #4E6A25 | #A6C46A |
-  | `--logo-face` / `-side` / `-top` | #6E8B3D / #3F5A22 / #26361A | #A6C46A / #6E8B3D / #3F5A22 |
+  | `--logo-face` | #6E8B3D | #A6C46A |
+  | `--logo-base` / `--logo-cream` | #0B0B0B / #E9E5DD | same |
+  | `--pour-1` / `-2` / `-3` / `--pour-track` | #E9E5DD / #A6C46A / #6E8B3D / #353533 | same |
   | `--card-bg` / `--card-ring` | #0C100D / #A6C46A | same |
 
   Never `--accent` (#C8945E dark Cortado) as text on light (2.5:1); use
@@ -51,7 +61,7 @@ behaviour).
   tokens: neutrals (`--bg`, `--surface`, `--surface-2`, `--ink`…`--ink-4`,
   `--line`, `--primary` = Ink on light, Paper on dark), `--black`,
   `--cream` (Paper), `--stone`, status colours (the same in both modes).
-  `--espresso`, `--mocha` and `--roast` are gone.
+  `--espresso`, `--mocha`, `--roast`, `--logo-side` and `--logo-top` are gone.
 - No member-facing savings figures or per-cup estimates. Our prices come
   from public menus and may not match the counter, so members never see
   "You save Rs X", a member price next to a menu price, "Pays for itself
@@ -60,41 +70,51 @@ behaviour).
 - Dark mode is Ink with Paper text (`prefers-color-scheme`, the theme
   toggle, and `.theme-dark` for surfaces that are always dark, such as the
   pass screen).
-- Type: Versailles (`--font-display`, `src/fonts/Versailles-Regular.woff2`)
-  for display only, through `.t-title` (and `.pd-title`): capitals,
-  tracked `--track-display` (0.16em; 0.12em in the phone), five words at
-  most. Used on member app screen titles (Home greeting, Circles, My cups,
-  Choose your plan, Payment, Order for pickup, café and Circle names),
-  console page titles and section headings, the counter's setup screen.
-  Never on buttons, prices, labels, paragraphs or the counter's working
-  UI. Everything else is Montserrat (`--font-sans`; Light 300, Regular,
-  Medium, SemiBold 600; no weight above 600; `b`, `strong`, `th` are
-  600). Tabular figures (`.num`) for prices, counts and codes. Small caps
-  labels are Montserrat Medium 12px tracked 0.2em (`--track-caps`). No
-  Urdu font: `--font-urdu` is "Noto Sans Arabic". `build.sh` inlines the
-  fonts.
-- Member app type (Type tuning pass, end of `app.css`): under
-  `.phone__screen` the size tokens step down for Montserrat: body 15px,
-  secondary 13px, micro and eyebrows 11px (`--track-caps` 0.14em), sheet
-  and card titles 18px, big figures about 15% smaller; tracking -0.005em
-  (-0.01em from 18px), line height 1.45 (headings 1.25); inputs stay 16px
-  (iOS zoom); buttons 56px, 15px Medium. Versailles screen titles 21px
-  tracked 0.06em (the Home greeting stays on one line, 18px when the name
-  is long), profile name 22px. Profile rows 64px / 68px. The counter,
-  partner and admin keep the base sizes.
-- Logos: the SVGs in `src/logos/` (from `brand/app-logos/`), never retyped.
-  `wordmark.svg` (stacked THE / R◯UND) only where it is at least 160px wide
-  (welcome, console sign-in screens, the counter setup, the DOM passport
-  cover, print); `mark.svg` (ring with an R) everywhere small (app header,
-  Pass, wallet card, member card, gift card, admin header); `ring.svg` is
-  the graphic, not a logo. `build.sh` inlines them as
-  `<template id="logo-NAME">`; render with `ui.logo(name)`. Colours come
-  from `--logo-ink` (= `--ink`), `--logo-face`, `--logo-side`, `--logo-top`
-  (Cortado tones #8C5A2E / #6E4422 / #472B15 on light, #C8945E / #8C5A2E / #6E4422 on dark). `ui.logoRing` reads ring.svg's
-  polygons by layer (the fill names the layer).
-- Brick ring: `ui.brickRing()`, one brick per cup, gap at 3 o'clock, used
-  cups outlined (Home ring in `--accent-text`). The Pass has no ring (Calm
-  pass): the QR sits on a plain Paper rounded square on Ink.
+- Type: Juliett (`--font-display`, `src/fonts/Juliett-Regular.ttf` 400 and
+  `Juliett-Bold.ttf` 700, SIL OFL 1.1 with `Juliett-License.txt`; build.sh
+  inlines them as `font/ttf`) for display only, through `.t-title` (and
+  `.pd-title`): capitals only (keep `text-transform: uppercase`), tracked
+  `--track-display` 0.02em, five words at most. Sizes from DESIGN.md's
+  type table: screen title 36 (`.t-title`, the phone's `h1.t-title`),
+  name on Profile and console page titles 40 (`.phero__name`, `.ct-name`),
+  section headings Bold 22 (`.pd-title`), card titles Bold 20 (a phone
+  `.t-title` that isn't the h1; the passport's foil title); Regular from
+  26px up (a long Home greeting steps to 26), Bold for 19–24. "Rs" beside
+  a Juliett number is `.t-rs` (Montserrat Medium, 0.42em, 13px at least).
+  Never on buttons, prices, labels, paragraphs, table cells or the
+  counter's working UI. Everything else is Montserrat (`--font-sans`;
+  Light 300, Regular, Medium, SemiBold 600; no weight above 600; `b`,
+  `strong`, `th` are 600). Tabular figures (`.num`) for prices, counts and
+  codes. Small caps labels are Montserrat Medium 12px tracked 0.2em
+  (`--track-caps`). No Urdu font: `--font-urdu` is "Noto Sans Arabic".
+- Member app type: see the Calm-down pass (Montserrat sizes); Juliett
+  sizes as above. The counter, partner and admin keep the base sizes.
+- Logos: the SVGs in `src/logos/` (from `docs/three-pours/logos/`), never
+  redrawn or retyped. `mark.svg` (the Ink cup with three pours) under about
+  120px (app header, Explore top bar, Pass, wallet card, member card, gift
+  card, ticket, offer screen, admin header); `mark-full.svg` (with its ring
+  lines) at 120px or wider (welcome, the DOM and 3D passport covers);
+  `wordmark.svg` (THREE POURS on one line) at 160px or wider (console
+  sign-in and setup screens, passport cover, print); `mark-animated.svg`
+  the loading screen. `build.sh` inlines them as
+  `<template id="logo-NAME">`; render with `ui.logo(name)` (it drops the
+  files' C2PA metadata). Colours come from `--logo-face` (the accent),
+  `--logo-base` (the cup, Ink in both themes), `--logo-cream` (the pours,
+  Stone in both themes) and `--logo-ink` (= `--ink`, the wordmark).
+- Ring pieces (`ui.js`, styles in base.css; tokens only, never a hex):
+  `ui.pourTimer({ values })` three thin rings (radii 178 / 161 / 144 in a
+  366 box, 4-unit lines, `--pour-1/2/3` over `--pour-track`, from 12
+  o'clock clockwise; `ui.setPourTimer(el, values)` updates it), around the
+  ticket's QR; `ui.pourLoader()` the same rings lighting in turn, the only
+  loader (`.ring-loader` sizes it); `ui.seatRing({ total, filled, size })`
+  round seats in a circle (Circle members; the Home ring, one seat per cup,
+  up to 30; Pass members at least 15 places); `ui.cupMonth({ year, month,
+  cups, interactive })` a Monday-first calendar (coffee days
+  `--accent-text` with a thin Stone ring inside, past Stone, future
+  dashed; `data-cup-day` buttons when interactive). Not used on screens
+  yet: the Pass timer and the Profile calendar come in the member app
+  pass. The Pass has no ring for now: the QR sits on a plain Paper
+  rounded square on Ink.
 - Calm (member app only, under `.phone__screen`): 20px sides, 32px between
   sections, 24px card padding, cards without borders, list rows without
   dividers. One primary action per screen; secondary things go behind a
@@ -104,11 +124,12 @@ behaviour).
 - Matcha mode (member app only): a second flavour, `[data-flavour="matcha"]`
   on `<html>` in `base.css`. It keeps the coffee neutrals (Ink, Paper,
   Stone) and changes only the accent (#6E8B3D rings and bars, #4E6A25 text
-  on light, #A6C46A on dark), the member card tokens and the logo bricks
-  (light #6E8B3D / #3F5A22 / #26361A; dark #A6C46A / #6E8B3D / #3F5A22).
+  on light, #A6C46A on dark), the member card tokens, the pour rings
+  (#A6C46A / #6E8B3D) and the mark's centre (#6E8B3D light, #A6C46A dark).
   `router.js` owns flavour and Light / Dark / Auto (`LCC.theme`:
   `flavour()`, `mode()`, `setFlavour`, `setMode`), sets the attribute only
-  while `#/app` shows (café view, consoles and kit stay coffee),
+  while `#/app` shows (café view, consoles and kit stay coffee; `#/kit`
+  shows Matcha beside Coffee through `.kit-matcha`),
   crossfades 300ms (`.theme-fading`, none with reduced motion) and sets
   the theme-color metas from `--bg`. Switch: Appearance in the profile
   drawer. In Matcha, menus list matcha first and the Cafés list tags
@@ -131,11 +152,11 @@ Routes: `#/` and any unknown route open `#/app` (Explore since the Explore pass;
 removed in the Round rebrand; its waitlist and partner forms went with
 it), `#/app` member app (phone frame), `#/cafe` the counter
 (`#/cafe/<branchId>` sets the device up for a branch), `#/partner` owner
-dashboard, `#/admin` The Round Admin, `#/kit` component sheet (not in the
+dashboard, `#/admin` Three Pours Admin, `#/kit` component sheet (not in the
 switcher; for review).
 Any route can carry a sync room: `#/cafe?room=4821`, `#/app/pass?room=4821`.
 `index.html` is generated (one self-contained file: fonts, logos and
-favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edit `src/`, never `index.html`.
+favicon are inlined; `<title>` "Three Pours"; `cafe.html` "Three Pours Cafés"). Edit `src/`, never `index.html`.
 
 ## src/ layout
 
@@ -144,16 +165,18 @@ favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edi
   `<!-- @scripts -->` markers
 - `base.css` — brand tokens, light/dark themes, `@font-face`,
   typography, components, shells
-- `fonts/` — Versailles Regular, Montserrat Light / Regular / Medium /
-  SemiBold (woff2, from `brand/fonts/`)
-- `logos/` — `wordmark.svg`, `mark.svg`, `ring.svg` (from
-  `brand/app-logos/`), app icons and favicon (from `brand/app-icons/`:
-  `app-icon-1024/512/192.png`, `app-icon-maskable-512.png`,
-  `apple-touch-icon-180.png`, `favicon-32.png`; Ink square, Gold ring,
-  Paper R)
+- `fonts/` — Juliett Regular and Bold (TTF, with `Juliett-License.txt`,
+  from `docs/three-pours/fonts/`), Montserrat Light / Regular / Medium /
+  SemiBold (woff2)
+- `logos/` — `mark.svg`, `mark-full.svg`, `wordmark.svg`,
+  `mark-animated.svg` (from `docs/three-pours/logos/`), app icons and
+  favicon (`app-icon-1024/512/192.png`, `app-icon-maskable-512.png`,
+  `apple-touch-icon-180.png`, `favicon-32.png`; Cortado, from the same
+  folder). `ring.svg` is gone
 - `vendor/passport.js` — the prototype's own 3D passport module, a
   rebranded copy of `waitlist/js/passport.js` (name, Cortado / Paper palette,
-  Montserrat and Versailles, new logo proportions). The two are separate
+  Montserrat and Juliett, `mark-full.svg` and the one-line wordmark; the
+  cover's chip is three ring lines, stamps read THREE POURS). The two are separate
   now: change this one, never the waitlist's
 - `data.js` — seed: 12 real Lahore cafés plus 2 listed "Menu coming soon" (prototype demo data, see "Real cafés pass"), the Double Shot brand (7 branches,
   menu, plans), `BANDS` and `PLANS` (5 Explorer tiers), members with plans and
@@ -168,14 +191,18 @@ favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edi
 - `ledger.js` — `LCC.ledger`, the read side of the ledger by membership
   number: `cupsLeft`, `eligibleItems`, `ledgerFor`, `payoutFor`, and the
   admin-only `adjust`. Loads right after `state.js`
-- `ui.js` — templating, icons, logos (`ui.logo`), the brick ring
-  (`ui.brickRing`), toast, bottom sheet, steppers, live pills
+- `ui.js` — templating, icons, logos (`ui.logo`), the ring pieces
+  (`ui.pourTimer`, `ui.setPourTimer`, `ui.pourLoader`, `ui.seatRing`,
+  `ui.cupMonth`), toast, bottom sheet, steppers, live pills
 - `router.js` — hash router, top switcher (Member app, Counter
   with a branch menu, Partner dashboard; the presenter Demo menu), theme
   toggle, Pass 1 shells
 - `sync.js` — live sync per room: BroadcastChannel (same computer) and
   Supabase Realtime Broadcast (other devices), join handshake, `LCC.sync`
-- `kit.js` — `#/kit` component sheet wired to the real store
+- `kit.js` — `#/kit` component sheet wired to the real store; on top, the
+  Three Pours logo files, Juliett sizes and the four ring pieces, each in
+  Coffee and Matcha side by side (`.kit-matcha`; light or dark follows the
+  theme toggle), with a live pour timer
 - `cafe.css`, `cafe.js` — the counter (`#/cafe`): device setup with a
   branch code, shift (tap your name), keypad and member number search,
   Scan pass, 6-digit code, member card, drink picker, Redeem, Done, Undo;
@@ -184,8 +211,7 @@ favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edi
   Rules, Money, Insights, Members, Branches; `LCC.partnerMembers` (Your
   members, shared with the counter)
 - `app.css`, `app.js` — member app (`#/app/…`): shell, in-app routing, tab
-  bar (Home · Cafés · Pass · Gatherings since the Calm-down pass; the
-  Gatherings icon is a small `ui.brickRing`), Pass, Home, the busy map (`ctx.busyMap`, drawn in the
+  bar (Explore · Tickets · Pass · Profile since the Explore pass), Pass, Home (the seat ring), the busy map (`ctx.busyMap`, drawn in the
   Cafés tab), café sheet, club milestone toasts. Old links redirect:
   `#/app/map` → Cafés with Map, `#/app/circle/…` → `#/app/circles/…`
 - `app-cafes.js` — Cafés tab (one map + list screen, see "Cafés search
@@ -247,13 +273,13 @@ favicon are inlined; `<title>` "The Round"; `cafe.html` "The Round Cafés"). Edi
   and the icons (`logos/app-icon-192.png`, `-512`, `-maskable-512`,
   `apple-touch-icon-180.png`) into `icons/`, next to `index.html`. The service worker is network first; bump
   `CACHE_VERSION` to clear old caches
-- `manifest-cafe.json` — the café app, "The Round Cafés" (short name
-  "Round Cafés") (id `./?app=cafe`; the
-  member manifest is `./?app=member`). `build.sh` also writes `cafe.html`:
-  the same page with this manifest, "The Round Cafés" titles, opening on
+- `manifest-cafe.json` — the café app, "Three Pours Cafés" (short name
+  "Pours Cafés") (id `./?app=cafe`; the
+  member manifest is `./?app=member`, "Three Pours"). `build.sh` also writes `cafe.html`:
+  the same page with this manifest, "Three Pours Cafés" titles, opening on
   `#/cafe` when there's no route. Installed, the café view keeps the screen
   awake (Wake Lock, re-requested on return, silent if unsupported)
-- `og.png` (repo root) — 1200×630 link-preview image (from `brand/og.png`);
+- `og.png` (repo root) — 1200×630 link-preview image (from `docs/three-pours/logos/og.png`);
   referenced by absolute URL in the template's OG tags
 
 Script order matters: data → state → ledger → ui → router → surfaces. New files must
@@ -302,6 +328,14 @@ This order overrides any order implied by the spec.
     airy Explore home, frameless from 744px (member app only)
 24. [x] Accounts pass: the Pass offer after sign-up, free browse-only
     accounts ("Not now"), the membership number given with the Pass
+25. [x] Three Pours rebrand (prompt 1 of docs/three-pours/PROMPTS.md):
+    name, logo files, Juliett, tokens for all four looks, the ring pieces
+    (`pourTimer`, `pourLoader`, `seatRing`, `cupMonth`) replace the bricks,
+    loading screen, 3D passport, kit. On `main` (fast-forwarded from
+    `demo/extraction`; tag `before-three-pours` is the old main). No
+    screen layout changed
+26. [ ] Three Pours member app (prompt 2)
+27. [ ] Three Pours dashboards: counter, business, admin (prompt 3)
 
 Build order was 1, 2, 3, 4, 4.5, 6, 7, 5, 8, 9, 10 (6 and 7 came first on request).
 The user's "Pass E" is Pass 9 here.
@@ -328,7 +362,7 @@ next pass until asked.**
   free → the Pass offer with "Not now" → Explore. The area step and the
   step counters are gone.
 - The Pass offer (`app-offer.js`, `LCC.passOffer`, styles in
-  `explore.css`): small logo ring, "The Round Pass", "20% off a coffee a
+  `explore.css`): small mark (mark.svg), "Three Pours Pass", "20% off a coffee a
   day at every partner café, and the right to book every gathering.",
   three lines (20% off at the till, every day · Book workshops and
   gatherings · Cancel any time), Pass and Pass Plus rows from
@@ -376,13 +410,13 @@ next pass until asked.**
   a tab root (no back arrow) with a new "Around Lahore" group (Cafés,
   Circles). Cafés and the map have no tab; their routes highlight Explore.
 - From 744px wide Explore drops the phone frame (`.stage.is-explore`):
-  full width, content max 1760px, 40px sides, top bar (The Round; What /
+  full width, content max 1760px, 40px sides, top bar (the mark and Three Pours; What /
   Where / When pill with an Ink search button, on its own row under 1128px;
   Your Pass, Tickets, avatar), grid `repeat(auto-fill, minmax(260px, 1fr))`,
   gaps 40 / 24, no tab bar, sheets 560px centred. Every other screen keeps
   the phone frame for now (all pages go responsive with the real app).
-- Welcome (`#/app/welcome`): intro (the logo ring builds 55ms a brick, then
-  the words rise 8px; "The Round", "Continue with phone number", "Look
+- Welcome (`#/app/welcome`): intro (mark-full settles in over 420ms, then
+  the words rise 8px from 480ms; "Three Pours", "Continue with phone number", "Look
   around first", the terms line), phone (fixed +92, 10 digits starting 3,
   stored "+92 300 1234567"), code (six boxes over one
   `autocomplete="one-time-code"` input, any 6 digits, resend countdown
@@ -398,7 +432,7 @@ next pass until asked.**
   When pill have a soft shadow (0 3px 12px rgba(11,11,11,.08)); "The
   Round" on the welcome screen is Montserrat SemiBold 34 (not the
   wordmark), its line 17px at 65% ink; sign-in buttons are 54px Ink pills;
-  sign-in titles are Montserrat SemiBold 28, not Versailles.
+  sign-in titles are Montserrat SemiBold 28, not Juliett.
 - Demo data: two more Extraction gatherings, "Quiet reading hour"
   (reading, Gulberg, next Monday 8 am) and "Saturday morning run" (run,
   DHA Phase 6, Saturday 7 am); `typeLabel` knows Reading and Run.
@@ -412,7 +446,7 @@ next pass until asked.**
   accent: Cortado #C8945E or Matcha #A6C46A), the mark and the type,
   boarding-pass fields in two columns (Gathering, Café, Date, Time, Seat,
   Name; labels 12px Medium caps at 45%, values 16px Regular), the QR on a
-  Paper square inside `ui.brickRing` (15 bricks), "Turn your brightness up
+  Paper square inside `ui.pourTimer` (the three rings, full), "Turn your brightness up
   at the door." Seat = the order the ticket was booked in (open seating).
 - Buttons (12px apart): the official wallet badges (Apple on iPhone, iPad
   and Mac Safari; Google on Android; both elsewhere), then "Save image"
@@ -441,7 +475,7 @@ next pass until asked.**
   labels, a 2px accent bar on the active tab (no raised Pass button). The
   Club (`#/app/club`) is a pushed page from Profile → Membership → Club
   (back to Profile, title "Club"; the "One of the first 500." line is gone).
-- Large titles: a screen's `h1` is Versailles 28px, left; `largeTitle()`
+- Large titles: a screen's `h1` is Juliett 36px, left (Three Pours rebrand); `largeTitle()`
   in `app.js` puts the same words, 16px SemiBold centred, in the bar above
   once it scrolls away (`.screen-bar`, Home's `.app-top`, or a 44px
   `.screen-bar--root` it adds on tab screens). Screens with their own
@@ -457,8 +491,8 @@ next pass until asked.**
   price right; the band only when it isn't Classic). Fields are Stone
   wells without outlines (outlined on focus). Plan page has no repeated
   "Your plan" label.
-- Loading: `ui.logoRing({ filled: 15, cls: "ring-loader", stagger: true })`
-  (bricks light in turn) replaces every spinner; `.skeleton` is a Stone
+- Loading: `ui.pourLoader({ cls: "ring-loader" })` (the three pour rings
+  light in turn) replaces every spinner; `.skeleton` is a Stone
   block. No spinners.
 
 ## Cleaner layout pass (demo/extraction; overrides Type tuning, Calm and Home ring where they differ)
@@ -478,12 +512,12 @@ next pass until asked.**
   gift in Club; the date line is gone.
 - The ring (`.ring`, a size container): the number is 25cqw (3 digits
   19cqw), the label max(12px, 7.5cqw), both inside the inner circle
-  (67% of the width, ring.svg). Under 150px the label hides (the number
+  (about 80% of the width inside the seats). Under 150px the label hides (the number
   alone; the label sits under the ring and in aria-label). Labels: "this
   month", "cups left". On the Pass tab at 168px.
 - Pass tab: wallet buttons are quiet links ("Google Wallet", "Apple
   Wallet"). Café names wrap instead of "…". Plan cards: two short lines.
-- Versailles headings stay capitals (brand), not sentence case.
+- Juliett headings stay capitals (the font has no other case).
 
 ## Community-first Extraction pass (demo/extraction branch only)
 
@@ -497,7 +531,7 @@ next pass until asked.**
   `ticketsOf`, `ticket`, `gatheringsToday`, `gatheringStats`.
 - Tickets and check-ins are ledger entries (cups 0): `ticket` (price,
   payment, gatheringId; `actions.bookGathering`, simulated payment) and
-  `event-cup` (`ec_<ticketId>`, value = what The Round pays the café;
+  `event-cup` (`ec_<ticketId>`, value = what Three Pours pays the café;
   `actions.checkInTicket`). They sync as ledger entries. Not in Money /
   admin Payouts totals yet.
 - Member offer: `brand.memberOffer` { percent, appliesTo: "all" | [ids],
@@ -522,20 +556,24 @@ next pass until asked.**
 
 ## Loading screen
 
-- `src/logos/mark-animated.svg` (from `brand/app-logos/`; every brick a
-  `<g class="brick" style="--i:N">`, 0–14 clockwise from the gap, the R
-  `path.mark-r`), inlined into `<div id="splash" aria-hidden="true">`, the
+- `src/logos/mark-animated.svg` (from `docs/three-pours/logos/`: groups
+  `.mark-rings` (3, `--i` 0–2), `.mark-cup`, `.mark-pour` (3, `--i` 0–2),
+  and the cup's outline circle last), inlined into `<div id="splash" aria-hidden="true">`, the
   first thing in `<body>`, by `<!-- @splash -->` (also in `LOGO_FILES`).
   Its styles are `<style id="splash-css">` at the top of `<head>` (no web
   fonts, no JS files), so it paints before anything else.
-- CSS only: bricks from opacity 0, scale 0.6 and a 6px drop (written as
-  213 logo units) over 420ms, 55ms apart; the R fades in over 400ms from
-  900ms. Mark 112px (96px under 380px). Reduced motion: the whole mark at
-  once.
+- CSS only: the cup and its outline fade in (0–250ms), then the three
+  pours one after another (scale 0.6 to 1 from the cup's centre, 300ms
+  each, 200ms apart: from 250, 450, 650ms), then the three sets of ring
+  lines (from 950ms, 120ms apart, done by about 1360ms, inside the 1400ms
+  minimum). Mark 112px (96px under 380px). Colours: `--logo-face`
+  (Cortado #8C5A2E light, #C8945E dark; Matcha #6E8B3D / #A6C46A),
+  `--logo-base` Ink, `--logo-cream` Stone. Reduced motion: the whole mark
+  at once.
 - The inline script after it: once per tab (sessionStorage
   `lcc:splash-seen`), never with `?room=`. Colours: Paper on light, Ink
   on dark from `prefers-color-scheme` (Light / Dark / Auto isn't saved),
-  Matcha bricks when `lcc-flavour` is matcha and the route is the member
+  a Matcha mark when `lcc-flavour` is matcha and the route is the member
   app. It hides when `router.js` calls `LCC_SPLASH.ready()` (two frames
   after the first render) and 1400ms have passed (600ms with reduced
   motion): fade 300ms, the mark to 1.04, then removed. A tap removes it at
@@ -551,15 +589,15 @@ next pass until asked.**
   motion); the tab bar stays (tab Home). The back arrow and the browser's
   back both return where you came from (`back()` uses the trail).
 - Hero: `ui.avatar` 72px (a button: the photo sheet `#photo-sheet` with
-  Add / Change / Remove, the same photo logic), the name in Versailles
-  28px tracked 0.12em, "No. 42 · Founding Member" (or the level) in
+  Add / Change / Remove, the same photo logic), the name in Juliett
+  40px tracked 0.02em, "No. 42 · Founding Member" (or the level) in
   muted 14px, 32px below. Groups, each an eyebrow and one Surface card
   (`.pgroup`, `.pcard`, radius 16, 28px apart): Membership (Plan, My cups
   → `#/app/cups`, Pickup orders), Settings (Privacy, Appearance with
   "Coffee · Auto"), Support (Help, Message us on WhatsApp). Rows 64px (one
   line) or 72px (two), 20px sides, a hairline inset 20px between rows.
 - Sub-pages are routes: `#/app/profile/plan | pickups | privacy | look |
-  help`, the same slide, back arrow, a Versailles title (focused on
+  help`, the same slide, back arrow, a Juliett title (focused on
   arrival), the same cards. The page repaints live through `active.on`
   (ledger, pickup, order, plan, member, profile, theme changes).
 - The drawer is gone (`#profile-drawer`, `.sheet--drawer`, `drawer__*`,
@@ -583,9 +621,9 @@ next pass until asked.**
   "Latte Rs 699" on the right. Tags and "updated" are on the café page.
   Sheet header: "9 cafés" and the sort as quiet text with a chevron (a
   native select underneath).
-- Icons: `icons/` and the inlined favicon are the dark The Round icon
-  (Ink square, Gold ring, Paper R), from `brand/app-icons/`; both
-  manifests point at them. `sw.js` `CACHE_VERSION` "lcc-v11".
+- Icons: `icons/` and the inlined favicon are the Three Pours icon
+  (Cortado), from `docs/three-pours/logos/`; both manifests point at
+  them. `sw.js` `CACHE_VERSION` "lcc-v15" (Three Pours rebrand).
 
 ## Neatness pass (member app layout; overrides earlier drawer and sheet notes)
 
@@ -613,7 +651,7 @@ next pass until asked.**
   `--accent` once cheered. `circleActivity` rows carry `place`,
   `cafeName`, `badgeName` for this.
 - My cups: grouped by day (`dayGroups` mode "day") within the month:
-  drink, "Drip · 8:40 am · The Round Pass", a small note when there is
+  drink, "Drip · 8:40 am · Three Pours Pass", a small note when there is
   more (mods, top-up, undone), the amount paid or cups on the right.
 - Declutter: underlined links (`.btn--link`) only inside running text
   (onboarding's "Change number"); actions are `.btn--quiet` (no
@@ -807,13 +845,12 @@ Prototype listing."). A cup's list price at a café is its latte.
 
 ## Home ring (after the Payout pass)
 
-- The Home ring is the logo's own brick ring (`ui.logoRing`): the 15 bricks
-  of `src/logos/ring.svg` (face, side and top layers matched per brick),
-  clockwise from the gap at 3 o'clock. Filled bricks are Cortado in the logo's
-  three tones (`--rb-face/side/top` on `.ring--home`; Matcha has its own),
-  the rest a soft Cortado outline of the brick face.
-- Cup packs: one Cortado brick per cup left (up to 15); big number, "cups
-  left" under it. LCC Pass: one brick per member coffee this pass month,
+- The Home ring is `ui.seatRing` (Three Pours rebrand; the bricks are
+  gone): seats from 12 o'clock clockwise, filled in `--accent`, the rest a
+  soft accent outline (`--seat-line` on `.ring--home`), so Matcha follows.
+- Cup packs: one filled seat per cup left, outlined seats for cups used
+  (the pack's size, up to 30); big number, "cups left" under it. Pass: one
+  seat per member coffee this pass month (at least 15 places, up to 30),
   "member coffees this month" on two lines (the savings flip was removed in the Real
   cafés pass). With a pickup waiting the ring shrinks to 132px and the
   Pass caption is hidden.
@@ -1109,7 +1146,7 @@ Prototype listing."). A cup's list price at a café is its latte.
   (`#/app/circles/:id/join`, always the live site with the room). The host
   can remove members; anyone can leave (a leaving host hands over to the
   longest-standing member; the last one out closes it).
-- The mark: `ui.brickRing({ total: 12, filled: members })`, one brick per
+- The mark: `ui.seatRing({ total: 12, filled: members })`, one seat per
   member slot, joined filled (accent), empty slots hairline outlines.
   Small (48px) in the Club list, large (200px, "5 of 12") on the page.
 - Activity ("This week", `circleRules.activityDays` 7): drinks after the
@@ -1233,12 +1270,13 @@ Prototype listing."). A cup's list price at a café is its latte.
   + three letters (MUMTAZ-JB9; see Pass 9).
 - Club tab: the passport is the 3D passport (passport3d.js, realistic
   pass, `src/vendor/passport.js`): black leather, Cortado foil wordmark and
-  ring, a light Stone deboss with "MEMBERSHIP PASSPORT" in Versailles, Paper pages,
+  mark-full (the cup itself leather), a light Stone deboss with "MEMBERSHIP PASSPORT" in Juliett
+  and three ring lines for the chip, Paper pages,
   opens in 900ms, pages turn in 700ms, leans toward the mouse; reduced
   motion jumps. In Matcha it uses `MATCHA` from passport.js (the member
   card's colours: matcha foil and ring, foam deboss, matcha-green stamp
   ink, a green cast in the leather) and rebuilds on `lcc:flavour`. Without WebGL, the CSS book (Ink cover, the wordmark,
-  the ring, "Membership Passport" in Versailles foil; 360ms rotateY flip, crossfade with reduced motion). Page 1 is an ID page, then 4 stamps a page from
+  mark-full, "Membership Passport" in Juliett Bold foil; 360ms rotateY flip, crossfade with reduced motion). Page 1 is an ID page, then 4 stamps a page from
   `select.club().passport`. Stamps are ink in `--accent-text` (an accent
   use added on request). Badges are one "Badges · X of Y" row that opens a
   sheet (Earned with dates, Still to earn with progress). Earned dates are

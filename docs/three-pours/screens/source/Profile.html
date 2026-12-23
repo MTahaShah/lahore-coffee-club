@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Juliett;src:url("/_blob/1d2923b5b0221e367b794d7882cd6da5") format("truetype");font-weight:400}
+@font-face{font-family:Juliett;src:url("/_blob/002343bba503d98650db22e67d4492de") format("truetype");font-weight:700}
+body{margin:0;background:#FAF8F4}
+a{color:#0B0B0B;text-decoration:none}a:hover{color:#0B0B0B}
+.rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #8C5A2E;outline-offset:2px}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #FAF8F4; color: #0B0B0B; font-family: Montserrat, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<main class="rail" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 28px 20px; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px"><div style="display: flex; flex-direction: column; gap: 12px"><h1 style="margin: 0; font-family: Juliett, Montserrat, sans-serif; font-size: 40px; line-height: 1; font-weight: 400; letter-spacing: 0.02em">Danish<br>Hashmi</h1><span style="font-size: 14px; color: #5F5E5D">No. 150 · Gulberg</span></div><button type="button" aria-label="Change your photo" style="width: 80px; height: 80px; border-radius: 999px; border: 0; background: #E9E5DD; color: #0B0B0B; font-family: Juliett, Montserrat, sans-serif; font-size: 28px; cursor: pointer">DH</button></header>
+<section style="display: flex; flex-direction: column; gap: 16px"><div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-family: Juliett, Montserrat, sans-serif; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: 0.03em">Your December</h2><span style="font-size: 13px; color: #5F5E5D">9 coffees</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; justify-items: center"><sc-for list="{{ week }}" as="w" hint-placeholder-count="7"><span style="font-size: 12px; color: #5F5E5D">{{ w }}</span></sc-for><sc-for list="{{ days }}" as="b" hint-placeholder-count="32"><button type="button" onClick="{{ b.pick }}" disabled="{{ b.off }}" aria-label="{{ b.aria }}" aria-pressed="{{ b.on }}" style="width: 44px; height: 44px; box-sizing: border-box; padding: 0; border-radius: 999px; border: {{ b.line }}; background: {{ b.bg }}; box-shadow: {{ b.sh }}; color: {{ b.fg }}; font-family: Juliett, Montserrat, sans-serif; font-size: 17px; visibility: {{ b.vis }}; cursor: {{ b.cur }}">{{ b.n }}</button></sc-for></div>
+<div aria-live="polite" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #E9E5DD; padding-bottom: 14px"><span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">{{ cup.what }}</span><span style="font-size: 13px; color: #5F5E5D">{{ cup.when }}</span></span></div></section>
+<section style="display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-family: Juliett, Montserrat, sans-serif; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: 0.03em">Your cafés</h2><div style="display: flex; gap: 16px"><div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid #E9E5DD"><span style="font-family: Juliett, Montserrat, sans-serif; font-size: 34px; line-height: 1">4</span><span style="font-size: 13px; color: #5F5E5D">Kiln &amp; Bean</span></div><div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid #E9E5DD"><span style="font-family: Juliett, Montserrat, sans-serif; font-size: 34px; line-height: 1">3</span><span style="font-size: 13px; color: #5F5E5D">Slow Pour</span></div><div style="flex: 1 1 0; display: flex; flex-direction: column; gap: 8px; "><span style="font-family: Juliett, Montserrat, sans-serif; font-size: 34px; line-height: 1">2</span><span style="font-size: 13px; color: #5F5E5D">Noon Café</span></div></div></section>
+<section style="display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-family: Juliett, Montserrat, sans-serif; font-size: 20px; line-height: 1.2; font-weight: 700; letter-spacing: 0.03em">Pass and settings</h2><div style="background: #FFFFFF; border: 1px solid #E9E5DD; border-radius: 16px; padding: 0 16px"><div style="display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #E9E5DD"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><rect x="3" y="6" width="18" height="13" rx="2"></rect><path d="M3 10h18"></path></svg><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">Pass renews 8 January</span><span style="font-size: 13px; line-height: 1.4; color: #5F5E5D">Rs 400, one tap with JazzCash</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5E5D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 5l7 7-7 7"></path></svg></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #E9E5DD"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1h-15zM10 21h4"></path></svg><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">Gathering reminders</span><span style="font-size: 13px; line-height: 1.4; color: #5F5E5D">A day before, then 2 hours</span></span><button type="button" role="switch" aria-label="Gathering reminders" aria-checked="{{ on }}" onClick="{{ flip }}" style="width: 52px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; cursor: pointer"><span style="width: 52px; height: 30px; box-sizing: border-box; padding: 3px; border-radius: 999px; background: {{ track }}; display: flex; justify-content: {{ side }}"><span style="width: 24px; height: 24px; border-radius: 999px; background: #FFFFFF"></span></span></button></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #E9E5DD"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">Receipts and history</span><span style="font-size: 13px; line-height: 1.4; color: #5F5E5D">Download as a PDF</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5E5D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 5l7 7-7 7"></path></svg></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 0; "><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 20c1.2-3.5 4-5 7-5s5.800 1.500 7 5"></path></svg><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">Phone and details</span><span style="font-size: 13px; line-height: 1.4; color: #5F5E5D">Name, area, photo</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F5E5D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M9 5l7 7-7 7"></path></svg></div></div></section>
+</main><nav aria-label="Main" style="flex: 0 0 auto; height: 80px; box-sizing: border-box; padding: 10px 12px 18px; background: #FAF8F4; border-top: 1px solid #E9E5DD; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: #5F5E5D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg>Explore</a>
+<a href="Tickets.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: #5F5E5D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"></path></svg>Tickets</a>
+<a href="Pass.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: #5F5E5D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 19h2M19 14v2"></path></svg>Pass</a>
+<a href="Profile.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #0B0B0B"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C5A2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 auto"><circle cx="12" cy="8.5" r="3.5"></circle><path d="M5 20c1.2-3.5 4-5 7-5s5.800 1.500 7 5"></path></svg>Profile</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { on: true, day: 21 }; }
+  renderVals() {
+    const { on, day } = this.state, today = 22;
+    const K = 'Kiln & Bean', S = 'Slow Pour', N = 'Noon Café';
+    const cups = { 2: [N, 'flat white'], 4: [K, 'cappuccino'], 5: [S, 'latte'], 8: [K, 'Spanish latte'], 11: [S, 'latte'], 14: [K, 'Spanish latte'], 18: [K, 'cappuccino'], 19: [N, 'flat white'], 21: [S, 'latte'] };
+    const wk = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const lead = 1; // 1 December 2026 is a Tuesday, the week starts on Monday
+    const days = Array.from({ length: 31 + lead }, (_, i) => {
+      const n = i - lead + 1, c = cups[n], sel = n === day;
+      return { n: n > 0 ? n : '', vis: n > 0 ? 'visible' : 'hidden', on: sel, off: !c, cur: c ? 'pointer' : 'default',
+        bg: c ? '#8C5A2E' : n <= today ? '#E9E5DD' : 'transparent', fg: c ? '#FAF8F4' : '#5F5E5D', line: n > today ? '1px dashed #B9B1A1' : '0',
+        sh: (c ? 'inset 0 0 0 3px #8C5A2E, inset 0 0 0 5px #E9E5DD' : 'none') + (sel ? ', 0 0 0 2px #FAF8F4, 0 0 0 4px #0B0B0B' : ''),
+        aria: n + ' December' + (c ? ', ' + c[0] + ', ' + c[1] : n > today ? ', still to come' : ', no coffee'), pick: () => this.setState({ day: n }) };
+    });
+    const c = cups[day];
+    return { week: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], days, cup: { what: c[0] + ', ' + c[1], when: wk[day % 7] + ' ' + day + ' December' },
+      on, track: on ? '#0B0B0B' : '#8E8D8B', side: on ? 'flex-end' : 'flex-start', flip: () => this.setState({ on: !on }) };
+  }
+}
+</script>
+</body>
+</html>

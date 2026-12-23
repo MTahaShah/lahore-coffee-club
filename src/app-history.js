@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app-history.js
+   Three Pours — app-history.js
    #/app/cups, "My cups" (Profile → My cups): every transaction from the
    ledger (LCC.ledger.ledgerFor), newest first, plus pickups paid online
    (orders, not cups). Date, café, drink and mods, counter or pickup,
@@ -36,7 +36,7 @@
     if (e.type === "pass-sale" || e.pass) return S.passTier({ type: "pass", tier: e.tier }).name;
     if (e.bonus) return "Complimentary cup";
     if (e.packId) return `${S.tier(e.packId)?.name || "Cup"} pack`;
-    return { brand: `${S.brand(e.brandId)?.name || "Brand"} plan`, mycafes: "My cafés", explorer: "Cup pack", pass: "The Round Pass" }[e.planType] || "";
+    return { brand: `${S.brand(e.brandId)?.name || "Brand"} plan`, mycafes: "My cafés", explorer: "Cup pack", pass: "Three Pours Pass" }[e.planType] || "";
   }
 
   /** One row per thing that happened, newest first. */
@@ -68,13 +68,13 @@
           out.push({ ...base, what: "Café couldn’t make it, cup back", drink: o ? S.pickupDrinkName(o) : "" });
           break;
         }
-        case "reward": out.push({ ...base, what: "Complimentary cup", cafe: "The Round", note: e.reason === "beans" ? "From your Beans" : e.reason?.startsWith("passport") ? "Passport" : "" }); break;
+        case "reward": out.push({ ...base, what: "Complimentary cup", cafe: "Three Pours", note: e.reason === "beans" ? "From your Beans" : e.reason?.startsWith("passport") ? "Passport" : "" }); break;
         case "gift": out.push({ ...base, what: `Gift to ${e.toName || "a friend"}`, note: e.giftCode ? `Code ${e.giftCode}` : "" }); break;
         case "expire": out.push({ ...base, what: "Unused cups ended" }); break;
-        case "adjust": out.push({ ...base, what: e.cups > 0 ? "Added by The Round" : "Taken off by The Round", cafe: "The Round", note: e.reason }); break;
+        case "adjust": out.push({ ...base, what: e.cups > 0 ? "Added by Three Pours" : "Taken off by Three Pours", cafe: "Three Pours", note: e.reason }); break;
         case "ticket": { const g = S.brandGathering(e.gatheringId); out.push({ ...base, paid: e.price || 0, plain: true, what: `Gathering ticket, ${fmt.rs(e.price || 0)}`, drink: g ? g.title : "Gathering", note: "One coffee included" }); break; }
         case "event-cup": { const g = S.brandGathering(e.gatheringId); out.push({ ...base, what: "Included coffee, checked in", drink: g ? g.title : "Gathering" }); break; }
-        case "beans": out.push({ ...base, what: "Beans used", cafe: "The Round", note: e.title || "" }); break;
+        case "beans": out.push({ ...base, what: "Beans used", cafe: "Three Pours", note: e.title || "" }); break;
         default: break;
       }
     });
@@ -109,7 +109,7 @@
           <td>${r.channel || "–"}</td><td>${r.what}${r.note ? html`<br><span class="pr-faint">${r.note}</span>` : ""}</td><td class="pr-num">${signed(r.cups)}</td></tr>`)
           : html`<tr><td colspan="7">Nothing this month.</td></tr>`}</tbody>
       </table>
-      <p class="pr-foot">Printed ${fmt.date(Date.now())}. Every line comes from The Round’s ledger; entries are never changed or removed. Questions: WhatsApp 0310 0008242.</p>`.s;
+      <p class="pr-foot">Printed ${fmt.date(Date.now())}. Every line comes from the Three Pours ledger; entries are never changed or removed. Questions: WhatsApp 0310 0008242.</p>`.s;
     document.body.appendChild(root);
     const done = () => { root.remove(); window.removeEventListener("afterprint", done); };
     window.addEventListener("afterprint", done);
@@ -130,7 +130,7 @@
     const months = () => [...new Set(all().map((r) => monthKey(r.at)))].sort().reverse();
 
     /* Grouped by day within the month: the drink, then "Drip · 8:40 am ·
-       The Round Pass", anything else as a small note, the amount on the right. */
+       Three Pours Pass", anything else as a small note, the amount on the right. */
     function listHtml() {
       const rows = shown();
       if (!rows.length) return html`<p class="t-small t-muted">Nothing here yet.</p>`;

@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app-explore.js
+   Three Pours — app-explore.js
    Explore (#/app), the member app's home since the Explore pass: one
    search pill, a row of categories and a feed of photo cards that mixes
    gatherings and cafés. Airy on purpose: almost nothing else.
@@ -7,7 +7,7 @@
    Phone: the search pill, the category row, one column of cards
    (photo 16:11). From 744px wide the app shell drops the phone frame
    for this screen only (app.js adds .is-explore to the stage): a top bar
-   with The Round, a What / Where / When pill and the account links, then
+   with Three Pours, a What / Where / When pill and the account links, then
    a grid of the same cards (photo 20:19). explore.css has the layout.
 
    Signed out ("Look around first", LCC.onboarding.signedOut()): no
@@ -231,7 +231,7 @@
     }
     function paintFeed() { const f = $("[data-xp-feed]", view); if (f) f.innerHTML = feedHtml().s; }
     function paintCats() { $$("[data-xp-cat]", view).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.xpCat === XS.cat))); }
-    const topInner = () => html`<a class="xp-brand" href="#/app">${ui.logo("mark")}<span>The Round</span></a>
+    const topInner = () => html`<a class="xp-brand" href="#/app">${ui.logo("mark")}<span>Three Pours</span></a>
       ${pillHtml()}${splitHtml()}${linksHtml(ctx.member())}`;
 
     function openSearch(part) {

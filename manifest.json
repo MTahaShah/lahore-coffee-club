@@ -1,8 +1,8 @@
 {
   "id": "./?app=member",
-  "name": "The Round",
-  "short_name": "The Round",
-  "description": "The Round — coffee club. One monthly pass for Lahore’s best independent cafés. Prototype.",
+  "name": "Three Pours",
+  "short_name": "Three Pours",
+  "description": "Three Pours — coffee club. One monthly pass for Lahore’s best independent cafés. Prototype.",
   "start_url": "./#/app",
   "scope": "./",
   "display": "standalone",

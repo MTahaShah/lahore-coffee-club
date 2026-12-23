@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app-club.js
+   Three Pours — app-club.js
    Member app: the Club tab (#/app/club) and gifting (#/app/gift).
 
    Everything on the Club tab is earned by use and read from the ledger
@@ -56,7 +56,7 @@
     const no = cardNo(c);
     const plan = m.plan ? S.planLabel(m) : "No plan yet";
     const circles = S.circlesOf(m.id).length;
-    const front = `The Round member card, ${fullName(m)}, ${title}, ${no}`;
+    const front = `Three Pours member card, ${fullName(m)}, ${title}, ${no}`;
     const back = `Back of the card: member since ${fmt.monthYear(c.since)}, ${plan}, ${circles === 1 ? "1 Circle" : `${circles} Circles`}. Show your pass at any partner café.`;
     return html`<div class="mcard${flipped ? " is-flipped" : ""}${issuing ? " is-issuing" : ""}" data-mcard>
       <div class="mcard__inner">
@@ -223,7 +223,7 @@
           <button type="button" class="pbook__cover theme-dark" data-pbook-open aria-label="Open your coffee passport" ${book.open ? raw("hidden") : ""}>
             <span class="pbook__frame" aria-hidden="true"></span>
             <span class="pbook__wordmark">${ui.logo("wordmark")}</span>
-            <span class="pbook__crest">${ui.logo("ring", { label: null })}</span>
+            <span class="pbook__crest">${ui.logo("mark-full", { label: null })}</span>
             <span class="pbook__foil pbook__foil--title">Membership Passport</span>
             <span class="pbook__holder">${fullName(c.member)}</span>
           </button>
@@ -675,7 +675,7 @@
       const code = c.inviteCode;
       const n = S.beans().rules.referral;
       const url = `${LIVE_URL()}#/app/welcome?invite=${code}`;
-      const msg = `I’ve been using The Round. Join with my code ${code} and we’ll both receive ${n} Beans.\n${url}`;
+      const msg = `I’ve been using Three Pours. Join with my code ${code} and we’ll both receive ${n} Beans.\n${url}`;
       const invites = S.invitations(c.member.id);
       return html`<div class="card invite">
         <div class="invite__text">
@@ -852,7 +852,7 @@
   function giftMessage(g, from) {
     const where = g.cafeId ? `at ${S.cafe(g.cafeId).name}` : "at any partner café";
     return [
-      `${from.firstName} sent you ${fmt.cups(g.cups)} of coffee from The Round, to use ${where}.`,
+      `${from.firstName} sent you ${fmt.cups(g.cups)} of coffee from Three Pours, to use ${where}.`,
       g.message ? `“${g.message}”` : null,
       `Gift code: ${g.code}`,
       `It keeps for ${rules().giftExpiryDays} days, until ${fmt.longDate(g.expiresAt)}.`,

@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app-brand.js
+   Three Pours — app-brand.js
    Member app: a brand partner's page (#/app/cafes/doubleshot, also
    reached from any branch's row or pin). Your cups, the drinks menu with
    a Hot / Iced toggle (menu prices), ordering ("Use a cup"), branches.

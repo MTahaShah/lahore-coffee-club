@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — passport3d.js
+   Three Pours — passport3d.js
    The Club tab's passport as the real object: the prototype's own
    three.js passport (src/vendor/passport.js, a rebranded copy of the
    waitlist's; the two are now separate and waitlist/ is never edited),
@@ -75,7 +75,7 @@
     const g = await ensure();
     const key = JSON.stringify(content);
     if (g.key === key && g.pass) return g;
-    const p = await g.M.createPassport(g.M.THREE, { renderer: g.renderer, ringSvg: svgOf("ring"), wordmarkSvg: svgOf("wordmark"), size: 1024, pageScale: 0.75, content, palette: content.palette ? g.M[content.palette] : null });
+    const p = await g.M.createPassport(g.M.THREE, { renderer: g.renderer, markSvg: svgOf("mark-full"), wordmarkSvg: svgOf("wordmark"), size: 1024, pageScale: 0.75, content, palette: content.palette ? g.M[content.palette] : null });
     if (G !== g) { p.dispose(); return null; }                 // torn down while building
     if (g.pass) { g.scene.remove(g.pass.group); g.pass.dispose(); }
     g.pass = p; g.key = key; g.scene.add(p.group);

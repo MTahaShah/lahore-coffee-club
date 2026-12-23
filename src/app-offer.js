@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app-offer.js
+   Three Pours — app-offer.js
    Accounts pass: the Pass offer. One calm screen, three places:
      - sign-up, right after the name step (app-welcome.js), with "Not now"
      - the Pass tab of a free account (app.js), without "Not now"
@@ -20,7 +20,7 @@
 
   let tier = "pass"; // the plan row picked; Pass by default
 
-  const shortName = (T) => T.name.replace(/^The Round\s+/, "");
+  const shortName = (T) => T.name.replace(/^Three Pours\s+/, "");
   const perDay = (T) => (T.dailyLimit === 1 ? "1 member coffee a day" : `${T.dailyLimit} a day, bring a friend`);
 
   /** The offer's markup. notNow: sign-up only. headingTag: h1 on its own screen. */
@@ -38,7 +38,7 @@
       <span class="po-plan__price num">${fmt.rs(T.price)} a month</span>
     </label>`;
     return html`<div class="wl po" data-po>
-      <div class="po-ring">${ui.logoRing({ filled: 15, cls: "po-ring__svg" })}</div>
+      <div class="po-ring">${ui.logo("mark", { label: null, cls: "po-ring__svg" })}</div>
       <div class="wl-head">
         <h1 class="wl-title" tabindex="-1">${P.name}</h1>
         <p class="wl-line">${pct}% off a coffee a day at every partner café, and the right to book every gathering.</p>

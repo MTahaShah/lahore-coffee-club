@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app-welcome.js
+   Three Pours — app-welcome.js
    First-run flow (#/app/welcome) and the card being issued
    (#/app/welcome/card).
 
@@ -82,11 +82,11 @@
     function stepHtml() {
       const inviter = ob.invite && S.inviter(ob.invite);
       if (ob.step === "intro") {
-        // Explore pass: the ring builds brick by brick, then the words rise
+        // The mark (mark-full) settles in, then the words rise
         return html`<div class="wl wl--intro">
-          <div class="wl-ring">${ui.logoRing({ filled: 15, cls: "wl-ring__svg", stagger: true })}</div>
+          <div class="wl-ring">${ui.logo("mark-full", { label: null, cls: "wl-ring__svg" })}</div>
           <div class="wl-copy">
-            <h1 class="wl-name" tabindex="-1">The Round</h1>
+            <h1 class="wl-name" tabindex="-1">Three Pours</h1>
             <p class="wl-sub">Good coffee and good company, all over Lahore.</p>
             ${inviter ? html`<p class="welcome-invite">${icon("bean", { size: 18 })}<span>${inviter.firstName} invited you. You’ll both receive ${S.beans().rules.referral} Beans after your first plan or paid order.</span></p>` : ""}
           </div>

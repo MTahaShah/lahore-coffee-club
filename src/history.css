@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — history.css
+   Three Pours — history.css
    Member app: "My cups" (#/app/cups) and the pickup confirmation
    (#/app/order/done/:id). Then the print stylesheet for "Download PDF":
    on paper only #print-root shows, black on white, a clean table.
@@ -30,7 +30,7 @@
     display: block !important;
     color: #000; background: #fff;
     font-family: var(--font-sans, "Montserrat", sans-serif); font-size: 10pt; line-height: 1.35;
-    --logo-ink: #000; --logo-face: #8C5A2E; --logo-side: #6E4422; --logo-top: #472B15;
+    --logo-ink: #000; --logo-face: #8C5A2E; --logo-base: #0B0B0B; --logo-cream: #E9E5DD;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
   .pr-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12mm; padding-bottom: 4mm; border-bottom: 0.6pt solid #000; }

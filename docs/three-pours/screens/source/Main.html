@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Explore</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Juliett;src:url("/_blob/1d2923b5b0221e367b794d7882cd6da5") format("truetype");font-weight:400}
+@font-face{font-family:Juliett;src:url("/_blob/002343bba503d98650db22e67d4492de") format("truetype");font-weight:700}
+body{margin:0;background:#FAF8F4}
+a{color:#0B0B0B;text-decoration:none}a:hover{color:#0B0B0B}
+.rail{scrollbar-width:none}.rail::-webkit-scrollbar{display:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #8C5A2E;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FAF8F4; color: #0B0B0B; font-family: Montserrat, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <main class="rail" style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 24px 0 28px; display: flex; flex-direction: column; gap: 24px">
+    <header style="padding: 0 20px; display: flex; align-items: center; justify-content: space-between">
+      <h1 style="margin: 0; font-family: Juliett, Montserrat, sans-serif; font-size: 38px; line-height: 1; font-weight: 400; letter-spacing: 0.02em">Salam, Danish</h1>
+      <a href="Profile.dc.html" aria-label="Your profile" style="width: 44px; height: 44px; border-radius: 999px; background: #E9E5DD; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">DH</a>
+    </header>
+
+    <a href="Pass.dc.html" style="margin: 0 20px; background: #0B0B0B; color: #FAF8F4; border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 16px">
+      <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true" style="flex: 0 0 auto"><clipPath id="cup2"><circle cx="28.00" cy="28.00" r="28.00" fill="#000"></circle></clipPath><g clip-path="url(#cup2)"><circle cx="28.00" cy="28.00" r="28.00" fill="#0B0B0B"></circle><circle cx="28.00" cy="0.00" r="22.40" fill="#E9E5DD"></circle><circle cx="28.00" cy="0.00" r="14.93" fill="#0B0B0B"></circle><circle cx="28.00" cy="0.00" r="7.47" fill="#C8945E"></circle><circle cx="52.25" cy="42.00" r="22.40" fill="#E9E5DD"></circle><circle cx="52.25" cy="42.00" r="14.93" fill="#C8945E"></circle><circle cx="52.25" cy="42.00" r="7.47" fill="#E9E5DD"></circle><circle cx="3.75" cy="42.00" r="22.40" fill="#E9E5DD"></circle><circle cx="3.75" cy="42.00" r="14.93" fill="#C8945E"></circle><circle cx="3.75" cy="42.00" r="7.47" fill="#E9E5DD"></circle></g></svg>
+      <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px"><span style="font-family: Juliett, Montserrat, sans-serif; font-size: 19px; font-weight: 700; letter-spacing: 0.02em">Today’s coffee</span><span style="font-size: 14px; color: #C9C6C0">Your member price is ready</span></span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FAF8F4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+    </a>
+
+    <section style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; padding: 0 20px; font-family: Juliett, Montserrat, sans-serif; font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: 0.03em">Gatherings</h2>
+      <div class="rail" style="display: flex; gap: 8px; overflow-x: auto; padding: 0 20px">
+        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+          <button type="button" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="flex: 0 0 auto; height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid {{ f.line }}; background: {{ f.bg }}; color: {{ f.fg }}; font: 500 14px Montserrat, system-ui, sans-serif; cursor: pointer">{{ f.label }}</button>
+        </sc-for>
+      </div>
+      <div class="rail" style="display: flex; gap: 12px; overflow-x: auto; padding: 0 20px; scroll-snap-type: x proximity; scroll-padding: 20px">
+        <sc-if value="{{ show.craft }}" hint-placeholder-val="{{ true }}">
+        <a href="Gathering.dc.html" style="flex: 0 0 292px; scroll-snap-align: start; background: #FFFFFF; border: 1px solid #E9E5DD; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+          <span style="position: relative; display: block"><svg viewBox="0 0 292 176" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 200px" role="img" aria-label="A canvas tote bag being painted"><rect width="292" height="176" fill="#E9E5DD"></rect><rect y="138" width="292" height="38" fill="#D3CCBE"></rect><path d="M118 62c0-46 56-46 56 0" fill="none" stroke="#0B0B0B" stroke-width="6"></path><path d="M88 58h116l10 104H78z" fill="#FAF8F4"></path><path d="M186 58h18l10 104h-22z" fill="#DDD6C9"></path><clipPath id="cup3"><circle cx="142.00" cy="112.00" r="27.00" fill="#000"></circle></clipPath><g clip-path="url(#cup3)"><circle cx="142.00" cy="112.00" r="27.00" fill="#0B0B0B"></circle><circle cx="142.00" cy="85.00" r="21.60" fill="#E9E5DD"></circle><circle cx="142.00" cy="85.00" r="14.40" fill="#0B0B0B"></circle><circle cx="142.00" cy="85.00" r="7.20" fill="#8C5A2E"></circle><circle cx="165.38" cy="125.50" r="21.60" fill="#E9E5DD"></circle><circle cx="165.38" cy="125.50" r="14.40" fill="#8C5A2E"></circle><circle cx="165.38" cy="125.50" r="7.20" fill="#E9E5DD"></circle><circle cx="118.62" cy="125.50" r="21.60" fill="#E9E5DD"></circle><circle cx="118.62" cy="125.50" r="14.40" fill="#8C5A2E"></circle><circle cx="118.62" cy="125.50" r="7.20" fill="#E9E5DD"></circle></g><path d="M232 118h34l-4 40h-26z" fill="#0B0B0B"></path><path d="M242 118l-8-52M254 118l10-62" stroke="#0B0B0B" stroke-width="5" stroke-linecap="round"></path><path d="M230 68l7-1-2-22zM261 57l7 1 3-24z" fill="#8C5A2E"></path></svg><span style="position: absolute; top: 12px; left: 12px; width: 52px; padding: 8px 0 7px; border-radius: 12px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 3px"><span style="font-size: 12px; font-weight: 600">Sat</span><span style="font-family: Juliett, Montserrat, sans-serif; font-size: 26px; line-height: 1">26</span></span></span>
+          <span style="padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: Juliett, Montserrat, sans-serif; font-size: 20px; line-height: 1.1; font-weight: 700; letter-spacing: 0.02em">Tote bag painting</span><span style="font-size: 14px; color: #5F5E5D">5 PM · Slow Pour, Liberty</span><span style="display: flex; justify-content: space-between; padding-top: 6px; font-size: 14px"><span style="font-weight: 600">Rs 2,000</span><span style="color: #5F5E5D">8 seats left</span></span></span>
+        </a>
+        </sc-if>
+        <sc-if value="{{ show.read }}" hint-placeholder-val="{{ true }}">
+        <a href="Gathering.dc.html" style="flex: 0 0 292px; scroll-snap-align: start; background: #FFFFFF; border: 1px solid #E9E5DD; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+          <span style="position: relative; display: block"><svg viewBox="0 0 292 176" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 200px" role="img" aria-label="An open book beside a cup of coffee"><rect width="292" height="176" fill="#1E1E1D"></rect><path d="M30 142V54c30-14 58-12 80 4 22-16 50-18 80-4v88c-30-12-58-10-80 6-22-16-50-18-80-6z" fill="#FAF8F4"></path><path d="M110 58c22-16 50-18 80-4v88c-30-12-58-10-80 6z" fill="#E9E5DD"></path><path d="M46 76c18-5 34-4 48 3M46 94c18-5 34-4 48 3M46 112c18-5 34-4 34-3M126 79c14-7 30-8 48-3M126 97c14-7 30-8 48-3" fill="none" stroke="#8E8D8B" stroke-width="3" stroke-linecap="round"></path><circle cx="240" cy="98" r="34" fill="#E9E5DD"></circle><circle cx="240" cy="98" r="25" fill="#FAF8F4"></circle><circle cx="240" cy="98" r="20" fill="#8C5A2E"></circle><path d="M266 112l16 12" stroke="#FAF8F4" stroke-width="9" stroke-linecap="round"></path></svg><span style="position: absolute; top: 12px; left: 12px; width: 52px; padding: 8px 0 7px; border-radius: 12px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 3px"><span style="font-size: 12px; font-weight: 600">Sun</span><span style="font-family: Juliett, Montserrat, sans-serif; font-size: 26px; line-height: 1">27</span></span></span>
+          <span style="padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: Juliett, Montserrat, sans-serif; font-size: 20px; line-height: 1.1; font-weight: 700; letter-spacing: 0.02em">Silent reading hour</span><span style="font-size: 14px; color: #5F5E5D">11 AM · Quiet Hours, Fortress</span><span style="display: flex; justify-content: space-between; padding-top: 6px; font-size: 14px"><span style="font-weight: 600">Rs 900</span><span style="color: #5F5E5D">14 seats left</span></span></span>
+        </a>
+        </sc-if>
+        <sc-if value="{{ show.run }}" hint-placeholder-val="{{ true }}">
+        <a href="Gathering.dc.html" style="flex: 0 0 292px; scroll-snap-align: start; background: #FFFFFF; border: 1px solid #E9E5DD; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+          <span style="position: relative; display: block"><svg viewBox="0 0 292 176" preserveAspectRatio="xMidYMid slice" style="display: block; width: 100%; height: 200px" role="img" aria-label="Morning sun behind domes and minarets"><rect width="292" height="176" fill="#E9E5DD"></rect><circle cx="206" cy="74" r="36" fill="#C8945E"></circle><path d="M0 132h30V50l6-12 6 12v82h28c0-24 10-36 26-44 16 8 26 20 26 44h6c0-34 14-52 36-62 22 10 36 28 36 62h6c0-24 10-36 26-44 16 8 26 20 26 44h8V50l6-12 6 12v82h14v44H0z" fill="#B9B1A1"></path><path d="M0 146h292v30H0z" fill="#0B0B0B"></path><path d="M20 161h36M84 161h36M148 161h36M212 161h36" stroke="#FAF8F4" stroke-width="3"></path></svg><span style="position: absolute; top: 12px; left: 12px; width: 52px; padding: 8px 0 7px; border-radius: 12px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; gap: 3px"><span style="font-size: 12px; font-weight: 600">Wed</span><span style="font-family: Juliett, Montserrat, sans-serif; font-size: 26px; line-height: 1">30</span></span></span>
+          <span style="padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-family: Juliett, Montserrat, sans-serif; font-size: 20px; line-height: 1.1; font-weight: 700; letter-spacing: 0.02em">Morning run and coffee</span><span style="font-size: 14px; color: #5F5E5D">7 AM · Kiln &amp; Bean, Gulberg</span><span style="display: flex; justify-content: space-between; padding-top: 6px; font-size: 14px"><span style="font-weight: 600">Rs 700</span><span style="color: #5F5E5D">20 seats left</span></span></span>
+        </a>
+        </sc-if>
+      </div>
+    </section>
+
+    <section style="padding: 0 20px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Juliett, Montserrat, sans-serif; font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: 0.03em">Cafés near you</h2>
+      <div style="background: #FFFFFF; border: 1px solid #E9E5DD; border-radius: 16px; padding: 0 16px">
+        <a href="Cafe.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #E9E5DD"><span style="width: 44px; height: 44px; border-radius: 12px; background: #E9E5DD; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">KB</span><span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">Kiln &amp; Bean</span><span style="font-size: 13px; color: #5F5E5D">Gulberg · until 11 PM</span></span><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500"><span style="width: 8px; height: 8px; border-radius: 999px; background: #4E7D5B"></span>Quiet</span></a>
+        <a href="Cafe.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #E9E5DD"><span style="width: 44px; height: 44px; border-radius: 12px; background: #E9E5DD; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">NC</span><span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">Noon Café</span><span style="font-size: 13px; color: #5F5E5D">Gulberg · until 10 PM</span></span><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500"><span style="width: 8px; height: 8px; border-radius: 999px; background: #C9962B"></span>Moderate</span></a>
+        <a href="Cafe.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 14px 0"><span style="width: 44px; height: 44px; border-radius: 12px; background: #E9E5DD; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">SP</span><span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 14px; font-weight: 600">Slow Pour</span><span style="font-size: 13px; color: #5F5E5D">Liberty · until midnight</span></span><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500"><span style="width: 8px; height: 8px; border-radius: 999px; background: #B5503C"></span>Packed</span></a>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Main" style="flex: 0 0 auto; height: 80px; box-sizing: border-box; padding: 10px 12px 18px; background: #FAF8F4; border-top: 1px solid #E9E5DD; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C5A2E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.500"></circle><path d="M16 16l4 4"></path></svg>Explore</a>
+    <a href="Tickets.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: #5F5E5D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"></path></svg>Tickets</a>
+    <a href="Pass.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: #5F5E5D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 19h2M19 14v2"></path></svg>Pass</a>
+    <a href="Profile.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: #5F5E5D"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8.500" r="3.500"></circle><path d="M5 20c1.200-3.500 4-5 7-5s5.800 1.500 7 5"></path></svg>Profile</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { f: 'all' }; }
+  renderVals() {
+    const f = this.state.f;
+    const defs = [['all', 'This week'], ['craft', 'Workshops'], ['read', 'Reading'], ['run', 'Runs']];
+    return {
+      filters: defs.map(([id, label]) => ({ label, on: f === id, bg: f === id ? '#0B0B0B' : '#FFFFFF', fg: f === id ? '#FAF8F4' : '#0B0B0B', line: f === id ? '#0B0B0B' : '#E9E5DD', pick: () => this.setState({ f: id }) })),
+      show: { craft: f === 'all' || f === 'craft', read: f === 'all' || f === 'read', run: f === 'all' || f === 'run' }
+    };
+  }
+}
+</script>
+</body>
+</html>

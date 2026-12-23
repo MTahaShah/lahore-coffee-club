@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — data.js
+   Three Pours — data.js
    Seed data. Fictional, except one demo partner: Double Shot, a real
    Lahore chain, shown by name only (no logo; a neutral "DS" monogram).
    Timestamps are relative to page load so “updated 6 min ago” reads true.
@@ -54,8 +54,8 @@
     // Prices are per month, tax included. Plus: the second coffee is for the
     // same visit (same branch, within secondCupMinutes of the first), so it can
     // be for a friend. No member-facing savings figures anywhere.
-    pass: { id: "pass", tier: "pass", name: "The Round Pass", price: 400, discount: 0.20, dailyLimit: 1, taxIncluded: true },
-    plus: { id: "plus", tier: "plus", name: "The Round Pass Plus", price: 650, discount: 0.20, dailyLimit: 2, taxIncluded: true,
+    pass: { id: "pass", tier: "pass", name: "Three Pours Pass", price: 400, discount: 0.20, dailyLimit: 1, taxIncluded: true },
+    plus: { id: "plus", tier: "plus", name: "Three Pours Pass Plus", price: 650, discount: 0.20, dailyLimit: 2, taxIncluded: true,
       secondCupMinutes: 30 },
     packDays: 45,         // a pack's cups last this many days from purchase
     packDailyLimit: 1,    // pack cups a member can use in a day, at any café (no per-café limit)
@@ -306,7 +306,7 @@
 
   /* DEMO DATA: Extraction's gatherings (Community-first pass). Ticketed
      workshops, cuppings and Circles in the branches' quiet hours. Every
-     ticket includes one coffee, which The Round pays the café for at the
+     ticket includes one coffee, which Three Pours pays the café for at the
      latte's menu price (coffeeValue) when the member checks in at the
      counter (an event-cup ledger entry). seatsTaken is how many ticket
      entries the seed writes; seats left are counted from the ledger.

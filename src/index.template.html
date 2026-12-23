@@ -8,25 +8,28 @@
        colours, before the big stylesheet, so it paints first. No web fonts. -->
   <style id="splash-css">
     #splash { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center;
-      background: #FAF8F4; --logo-ink: #0B0B0B; --logo-face: #8C5A2E; --logo-side: #6E4422; --logo-top: #472B15;
+      background: #FAF8F4; --logo-ink: #0B0B0B; --logo-face: #8C5A2E; --logo-base: #0B0B0B; --logo-cream: #E9E5DD;
       transition: opacity 300ms ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    #splash.is-dark { background: #0B0B0B; --logo-ink: #FAF8F4; --logo-face: #C8945E; --logo-side: #8C5A2E; --logo-top: #6E4422; }
-    #splash.is-matcha { --logo-face: #6E8B3D; --logo-side: #3F5A22; --logo-top: #26361A; }
-    #splash.is-dark.is-matcha { --logo-face: #A6C46A; --logo-side: #6E8B3D; --logo-top: #3F5A22; }
-    #splash svg { display: block; width: 112px; height: auto; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+    #splash.is-dark { background: #0B0B0B; --logo-ink: #FAF8F4; --logo-face: #C8945E; }
+    #splash.is-matcha { --logo-face: #6E8B3D; }
+    #splash.is-dark.is-matcha { --logo-face: #A6C46A; }
+    #splash svg { display: block; width: 112px; height: auto; overflow: visible; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
     @media (max-width: 379px) { #splash svg { width: 96px; } }
-    /* Bricks build clockwise from the gap: 420ms each, 55ms apart. The bricks'
-       units are the logo's own (about 0.028 screen px each at 112px), so the
-       6px drop is written as 213 units. */
-    #splash .brick { opacity: 0; transform: translateY(-213px) scale(0.6);
-      animation: splash-brick 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(var(--i) * 55ms); }
-    #splash .mark-r { opacity: 0; animation: splash-r 400ms ease 900ms forwards; }
-    @keyframes splash-brick { to { opacity: 1; transform: none; } }
-    @keyframes splash-r { to { opacity: 1; } }
+    /* The cup fades in (0–250ms, with its outline), then the three pours one
+       after another (scale 0.6 to 1, 300ms each, 200ms apart: 250, 450,
+       650ms), then the ring lines (from 950ms, 120ms apart, done by 1360ms,
+       inside the 1400ms minimum). */
+    #splash .mark-cup, #splash svg > circle:last-of-type { opacity: 0; animation: splash-fade 250ms ease forwards; }
+    #splash .mark-pour { opacity: 0; transform: scale(0.6); transform-box: view-box; transform-origin: 500px 539px;
+      animation: splash-pour 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(250ms + var(--i) * 200ms); }
+    #splash .mark-rings { opacity: 0; transform: scale(0.92);
+      animation: splash-pour 290ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(950ms + var(--i) * 120ms); }
+    @keyframes splash-fade { to { opacity: 1; } }
+    @keyframes splash-pour { to { opacity: 1; transform: none; } }
     #splash.is-out { opacity: 0; pointer-events: none; }
     #splash.is-out svg { transform: scale(1.04); }
     @media (prefers-reduced-motion: reduce) {
-      #splash .brick, #splash .mark-r { animation: none; opacity: 1; transform: none; }
+      #splash .mark-cup, #splash svg > circle:last-of-type, #splash .mark-pour, #splash .mark-rings { animation: none; opacity: 1; transform: none; }
       #splash svg { transition: none; }
     }
   </style>
@@ -37,21 +40,21 @@
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="The Round">
-  <meta name="description" content="The Round — coffee club. One monthly pass for Lahore’s best independent cafés. Prototype.">
-  <title>The Round</title>
+  <meta name="apple-mobile-web-app-title" content="Three Pours">
+  <meta name="description" content="Three Pours — coffee club. One monthly pass for Lahore’s best independent cafés. Prototype.">
+  <title>Three Pours</title>
   <!-- Link previews (WhatsApp, iMessage, X…). The image is og.png in the repo root, rendered by headless Chrome. -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="The Round">
-  <meta property="og:title" content="The Round — coffee club">
+  <meta property="og:site_name" content="Three Pours">
+  <meta property="og:title" content="Three Pours — Stay for the third.">
   <meta property="og:description" content="Every café you love. One monthly pass, across Lahore’s cafés.">
   <meta property="og:url" content="https://lcc-omega.vercel.app/">
   <meta property="og:image" content="https://lcc-omega.vercel.app/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="The Round: Every café you love. One monthly pass.">
+  <meta property="og:image:alt" content="Three Pours: Stay for the third.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="The Round — coffee club">
+  <meta name="twitter:title" content="Three Pours — Stay for the third.">
   <meta name="twitter:description" content="Every café you love. One monthly pass, across Lahore’s cafés.">
   <meta name="twitter:image" content="https://lcc-omega.vercel.app/og.png">
 <!-- @favicon -->
@@ -64,8 +67,8 @@
   <script>
   /* Loading screen: once per tab (sessionStorage "lcc:splash-seen"), never
      with ?room= (pairing must feel instant). Colours: the system's light or
-     dark (Light / Dark / Auto isn't saved; Auto is the default), Matcha
-     bricks when "lcc-flavour" is matcha and the route is the member app.
+     dark (Light / Dark / Auto isn't saved; Auto is the default), a Matcha
+     mark when "lcc-flavour" is matcha and the route is the member app.
      Hides when the first screen has rendered (router.js calls
      LCC_SPLASH.ready()) and 1400ms have passed (600ms with reduced motion);
      a tap skips it; it is gone by 3000ms whatever happens. */

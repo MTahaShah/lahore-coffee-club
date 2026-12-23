@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — ticket-image.js
+   Three Pours — ticket-image.js
    "Save image" for a gathering ticket: the ticket card drawn onto a
    canvas at 3x and saved as a PNG. No libraries: the card is drawn from
    its own layout (each marked part measured where it sits), with the
@@ -13,7 +13,7 @@
                          tracking and alignment are read from its style)
      data-paint="box"    a filled rounded box (the QR's Paper square)
      data-paint="qr"     the QR; data-qr="<payload>"
-     data-paint="ring"   a ui.brickRing svg; data-ring="total,size,radius,length,twist"
+     data-paint="ring"   a ui.pourTimer svg (its circles drawn as they are)
      data-paint="logo"   a ui.logo svg; data-logo="mark"
 
    LCC.ticketImage.render(card, { scale }) -> Promise<Blob>
@@ -105,30 +105,33 @@
     x.fill(path, "nonzero");
   }
 
-  /** The same geometry as ui.brickRing, in the svg's box. */
+  /** The pour rings as drawn: each circle of the svg (tracks, then rings)
+      with its computed stroke colour, width and how full it is, in the
+      svg's own box (366 units), from 12 o'clock clockwise. */
   function paintRing(x, el, r) {
-    const [total, size, radius, length, twist] = el.dataset.ring.split(",").map(Number);
-    const brick = el.querySelector(".brick");
-    const fill = brick ? getComputedStyle(brick).fill : getComputedStyle(el).color;
-    const s = r.w / size, c = size / 2;
-    const slots = total + 1, step = 360 / slots;
-    const arc = (2 * Math.PI * radius) / slots;
-    const width = Math.max(4, Math.min(length * 0.5, arc * 0.45));
-    const rad = Math.PI / 180;
+    const svg = el.querySelector("svg");
+    if (!svg) return;
+    const vb = (svg.getAttribute("viewBox") || "0 0 366 366").split(/\s+/).map(Number);
     x.save();
     x.translate(r.x, r.y);
-    x.scale(s, s);
-    x.fillStyle = fill;
-    for (let i = 0; i < total; i++) {
-      x.save();
-      x.translate(c, c);
-      x.rotate((i + 1) * step * rad);
-      x.translate(radius, 0);
-      x.rotate(twist * rad);
-      roundRect(x, -length / 2, -width / 2, length, width, Math.min(2.5, width / 3));
-      x.fill();
-      x.restore();
-    }
+    x.scale(r.w / vb[2], r.h / vb[3]);
+    x.translate(-vb[0], -vb[1]);
+    x.lineCap = "round";
+    svg.querySelectorAll("circle").forEach((c) => {
+      const cs = getComputedStyle(c);
+      if (cs.stroke === "none" || cs.display === "none") return;
+      const cx = +c.getAttribute("cx"), cy = +c.getAttribute("cy"), rad = +c.getAttribute("r");
+      const len = +(c.getAttribute("pathLength") || 0);
+      const off = len ? parseFloat(c.getAttribute("stroke-dashoffset") || "0") : 0;
+      const part = len ? Math.max(0, Math.min(1, 1 - off / len)) : 1;
+      if (part <= 0) return;
+      x.strokeStyle = cs.stroke;
+      x.globalAlpha = parseFloat(cs.opacity) || 1;
+      x.lineWidth = +(c.getAttribute("stroke-width") || 1);
+      x.beginPath();
+      x.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + part * 2 * Math.PI);
+      x.stroke();
+    });
     x.restore();
   }
 
@@ -147,9 +150,9 @@
     x.translate(r.x, r.y);
     x.scale(r.w / vb[2], r.h / vb[3]);
     x.translate(-vb[0], -vb[1]);
-    svg.querySelectorAll("polygon, path").forEach((shape) => {
+    svg.querySelectorAll("polygon, path, circle").forEach((shape) => {
       x.save();
-      // Apply each ancestor <g transform="translate(a,b) scale(k)"> (mark.svg has one)
+      // Apply each ancestor <g transform="translate(a,b) scale(k)"> (older marks had one)
       const chain = [];
       for (let p = shape.parentElement; p && p !== svg; p = p.parentElement) chain.unshift(p.getAttribute("transform") || "");
       chain.forEach((tr) => {
@@ -158,13 +161,15 @@
       });
       const style = shape.getAttribute("style") || "";
       const fillDecl = /fill:\s*([^;]+)/.exec(style)?.[1] || shape.getAttribute("fill") || "";
-      const path = shape.tagName.toLowerCase() === "polygon"
-        ? new Path2D("M" + (shape.getAttribute("points") || "").trim().split(/\s+/).join("L") + "Z")
-        : new Path2D(shape.getAttribute("d") || "");
-      x.fillStyle = colour(fillDecl);
-      x.fill(path);
-      const strokeDecl = /stroke:\s*([^;]+)/.exec(style)?.[1];
-      if (strokeDecl) { x.strokeStyle = colour(strokeDecl); x.lineWidth = +(shape.getAttribute("stroke-width") || 1); x.lineJoin = "round"; x.stroke(path); }
+      const tag = shape.tagName.toLowerCase();
+      let path;
+      if (tag === "polygon") path = new Path2D("M" + (shape.getAttribute("points") || "").trim().split(/\s+/).join("L") + "Z");
+      else if (tag === "circle") { path = new Path2D(); path.arc(+shape.getAttribute("cx"), +shape.getAttribute("cy"), +shape.getAttribute("r"), 0, Math.PI * 2); }
+      else path = new Path2D(shape.getAttribute("d") || "");
+      // mark-full and mark.svg: the cup is a filled circle, the ring lines stroked circles with fill="none"
+      if (fillDecl.trim() !== "none") { x.fillStyle = colour(fillDecl); x.fill(path); }
+      const strokeDecl = /stroke:\s*([^;]+)/.exec(style)?.[1] || shape.getAttribute("stroke");
+      if (strokeDecl && strokeDecl.trim() !== "none") { x.strokeStyle = colour(strokeDecl); x.lineWidth = +(shape.getAttribute("stroke-width") || 1); x.lineJoin = "round"; x.stroke(path); }
       x.restore();
     });
     x.restore();

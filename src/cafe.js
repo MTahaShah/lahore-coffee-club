@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — cafe.js
+   Three Pours — cafe.js
    The counter (#/cafe), built for speed on a cheap Android phone held in
    one hand. Works for any brand: one branch or many.
 
@@ -535,7 +535,7 @@
             <span class="ct-mod__label t-small">Extras <span class="t-faint">· pay at counter</span></span>
             <div class="ct-extras" role="group" aria-label="Paid extras, pay at counter">${b.extras.map((x) => html`<button type="button" class="chip" data-extra="${x.id}" aria-pressed="${choices.extras.includes(x.id)}">${x.label}</button>`)}</div>
           </div>` : ""}
-          <p class="t-micro t-faint">Mods are free. Extras are paid at the counter, not charged through The Round.</p>`;
+          <p class="t-micro t-faint">Mods are free. Extras are paid at the counter, not charged through Three Pours.</p>`;
       }
       function paintMods() {
         const box = $("[data-mods]", el);
@@ -641,7 +641,7 @@
           <p class="ct-done__ref num">Ref ${entry.ref || S.redemptionRef(entry)}</p>
           ${modLine(entry) ? html`<p class="t-body">${modLine(entry)}</p>` : ""}
           ${entry.topUp || entry.extras?.length ? html`<p class="ct-collect">Collect at the counter: ${[entry.topUp ? "the top-up" : "", ...(entry.extras || []).map((x) => x.label.toLowerCase())].filter(Boolean).join(", ")}</p>` : ""}
-          <p class="cv-till">Ring it up on your till as: <strong>The Round member</strong></p>
+          <p class="cv-till">Ring it up on your till as: <strong>Three Pours member</strong></p>
           <p class="t-small t-faint num">${fmt.time(entry.at)} · ${plan.name}, ${fmt.cups(left)} left</p>
           <div class="ct-done__acts">
             <button type="button" class="btn btn--secondary" data-undo="${entry.id}">Undo</button>
@@ -775,7 +775,7 @@
           // The static member pass: the QR is the membership number
           const m = S.memberByNo(payload);
           const msg = $("[data-scan-msg]", el);
-          if (!m) { if (msg) msg.textContent = "That number isn’t a member of The Round. Ask for their number."; scanLoop = setTimeout(() => openScanLoopResume(), 1200); return; }
+          if (!m) { if (msg) msg.textContent = "That number isn’t a member of Three Pours. Ask for their number."; scanLoop = setTimeout(() => openScanLoopResume(), 1200); return; }
           ui.closeSheet($("#ct-scan-sheet", el));
           stopScan();
           if (tab !== "counter") showTab("counter");
@@ -784,7 +784,7 @@
         const [, memberId, code] = payload.split(":");
         const found = store.findMemberByCode(code);
         const msg = $("[data-scan-msg]", el);
-        if (!found || found.member.id !== memberId) { if (msg) msg.textContent = "That isn’t a pass from The Round. Try again, or ask for their number."; scanLoop = setTimeout(() => openScanLoopResume(), 1200); return; }
+        if (!found || found.member.id !== memberId) { if (msg) msg.textContent = "That isn’t a pass from Three Pours. Try again, or ask for their number."; scanLoop = setTimeout(() => openScanLoopResume(), 1200); return; }
         if (found.expired) { if (msg) msg.textContent = `That code has expired. Ask ${found.member.firstName} to open their pass again.`; scanLoop = setTimeout(() => openScanLoopResume(), 1500); return; }
         ui.closeSheet($("#ct-scan-sheet", el));
         stopScan();
@@ -858,7 +858,7 @@
             <div><dt>Placed</dt><dd><span data-rel-time="${o.placedAt}">${fmt.ago(o.placedAt)}</span></dd></div>
           </dl>
           ${o.items ? "" : html`<p class="t-small t-muted num">${ticketPayLine(o)}</p>`}
-          <p class="cv-till">Ring it up on your till as: <strong>The Round member</strong> <span class="t-muted num">· Ref ${S.pickupRef(o)}</span></p>
+          <p class="cv-till">Ring it up on your till as: <strong>Three Pours member</strong> <span class="t-muted num">· Ref ${S.pickupRef(o)}</span></p>
           ${acts}
         </li>`;
       }
@@ -921,7 +921,7 @@
       }
       /* Today's gathering (Community-first pass): the guest list for any
          gathering at this branch today, and Check in. Checking in writes the
-         included coffee (an event-cup entry): The Round pays the café for
+         included coffee (an event-cup entry): Three Pours pays the café for
          it. No money here, as everywhere at the counter. */
       function gatheringHtml() {
         const gs = S.gatheringsToday(branch().id);
@@ -967,7 +967,7 @@
         const res = A.advancePickup(id);
         if (!res.ok) return paintOrders();
         const o = res.order;
-        if (o.status === "collected") ui.toast(`${o.memberName}’s ${S.pickupDrinkName(o)} collected · ${S.pickupRef(o)}. Ring it up as The Round member.`, { duration: 4200 });
+        if (o.status === "collected") ui.toast(`${o.memberName}’s ${S.pickupDrinkName(o)} collected · ${S.pickupRef(o)}. Ring it up as Three Pours member.`, { duration: 4200 });
         else if (o.status === "ready") ui.toast(`${o.memberName} has been told it’s ready.`);
         paintOrders({ focusId: o.status === "collected" ? null : id });
         if (view === "member") paintPanel();

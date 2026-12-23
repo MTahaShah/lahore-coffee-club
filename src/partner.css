@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — partner.css
+   Three Pours — partner.css
    Owner dashboard (#/partner). Shares the counter's header and the café
    view's rail (.cv-body, .cv-tabs). Hairlines, no shadows; coffee only
    as small accents (the active rail mark, the busiest-hour bar).
@@ -25,7 +25,7 @@
 
 .pd-section { display: grid; gap: var(--space-5); }
 .pd-section__head { display: grid; gap: var(--space-1); }
-.pd-title { font-size: var(--fs-28); font-weight: 400; line-height: 1.15; }
+.pd-title { font-size: 22px; font-weight: 700; line-height: 1.2; }   /* Juliett Bold: section heading */
 .pd-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border-top: var(--hairline); border-left: var(--hairline); }
 .pd-stat { display: grid; gap: 2px; align-content: start; padding: var(--space-4); border-right: var(--hairline); border-bottom: var(--hairline); }
 .pd-stat__value { font-size: var(--fs-28); line-height: 1.1; color: var(--ink); }

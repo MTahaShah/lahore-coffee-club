@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app-cafes.js
+   Three Pours — app-cafes.js
    Member app: Cafés tab (#/app/cafes) and café detail (#/app/cafes/:id).
    The tab is one map + list screen (Cafés search pass): the Lahore map
    behind everything, a floating search bar and quick chips, and a bottom

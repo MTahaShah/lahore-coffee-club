@@ -1,8 +1,8 @@
 {
   "id": "./?app=cafe",
-  "name": "The Round Cafés",
-  "short_name": "Round Cafés",
-  "description": "The Round’s café counter: take member codes, set how busy you are, see payouts. Prototype.",
+  "name": "Three Pours Cafés",
+  "short_name": "Pours Cafés",
+  "description": "The Three Pours café counter: take member codes, set how busy you are, see payouts. Prototype.",
   "start_url": "./cafe.html#/cafe",
   "scope": "./",
   "display": "standalone",

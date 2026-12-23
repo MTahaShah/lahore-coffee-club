@@ -1,11 +1,11 @@
 /* =====================================================================
-   The Round — router.js
+   Three Pours — router.js
    Hash routes:
      #/            opens #/app (no landing page)
      #/app[/…]     member app (phone frame); sub-paths go to the app
      #/cafe[/id]   the counter (a branch id sets this device up for it)
      #/partner     owner dashboard
-     #/admin       The Round Admin panel (admin.js)
+     #/admin       Three Pours Admin panel (admin.js)
      #/kit         component sheet (not in the switcher; for review)
 
    Surfaces register as:
@@ -18,8 +18,8 @@
    ===================================================================== */
 (function () {
   "use strict";
-  // The page's own title: "The Round", or "The Round Cafés" in cafe.html
-  const BASE_TITLE = document.title || "The Round";
+  // The page's own title: "Three Pours", or "Three Pours Cafés" in cafe.html
+  const BASE_TITLE = document.title || "Three Pours";
   const LCC = (window.LCC = window.LCC || {});
   const { store, fmt, ui } = LCC;
   const { html, raw, $, icon } = ui;
@@ -157,7 +157,7 @@
           <button type="button" class="proto-bar__theme" data-menu-toggle="proto-demo-menu" aria-expanded="false" aria-controls="proto-demo-menu">Demo</button>
           <div class="proto-demo__menu" id="proto-demo-menu" role="menu" aria-label="Presenter" hidden>
             <button type="button" role="menuitem" data-demo="new">Start as a new member</button>
-            <button type="button" role="menuitem" data-demo="mumtaz">Mumtaz: The Round Pass</button>
+            <button type="button" role="menuitem" data-demo="mumtaz">Mumtaz: Three Pours Pass</button>
             <button type="button" role="menuitem" data-demo="pack">Alina: Classic 8 pack</button>
             <button type="button" role="menuitem" data-demo="free">Sana: free account</button>
           </div>

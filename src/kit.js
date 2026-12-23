@@ -1,6 +1,7 @@
 /* =====================================================================
-   The Round — kit.js
-   #/kit: every Pass 1 component on one page, wired to the real store,
+   Three Pours — kit.js
+   #/kit: the Three Pours logo files, Juliett and ring pieces (Coffee and
+   Matcha side by side), then every Pass 1 component, wired to the real store,
    so the design system can be reviewed before screens are built.
    Not linked from the switcher.
    ===================================================================== */
@@ -21,11 +22,65 @@
         return `${store.select.planLabel(a)} plan · renews ${fmt.shortDate(a.renewsAt)}`;
       };
       const drip = store.select.cafe("drip");
+      /* Coffee and Matcha side by side: .kit-matcha scopes the Matcha tokens (base.css 2b) */
+      const section = (title, body) => html`<section class="stack" style="--stack-gap:var(--space-3)">
+        <h2 class="eyebrow">${title}</h2>
+        <div class="kit-pair">
+          <div class="kit-flav"><p class="kit-flav__label t-micro t-faint">Coffee</p>${body("coffee")}</div>
+          <div class="kit-flav kit-matcha"><p class="kit-flav__label t-micro t-faint">Matcha</p>${body("matcha")}</div>
+        </div>
+      </section>`;
+      // A month of coffees from the ledger (Mumtaz's member coffees this month)
+      const kitCups = (() => {
+        const out = {}, now = new Date(), m = store.select.member();
+        store.getState().ledger.forEach((e) => {
+          if (e.memberId !== m.id || !(e.type === "redeem" || e.type === "pass-sale") || e.undone) return;
+          const d = new Date(e.at);
+          if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) out[d.getDate()] = (out[d.getDate()] || 0) + 1;
+        });
+        return out;
+      })();
       el.innerHTML = html`
         <div class="surface container kit">
-          <p class="eyebrow">Pass 1 · design system</p>
-          <h1 class="t-display" style="margin-top:var(--space-3)">Every café you love.<br>One monthly pass.</h1>
-          <p class="t-body t-muted measure" style="margin-top:var(--space-4)">Pick your places, pick your cups. Pay once, drink well all month.</p>
+          <p class="eyebrow">Three Pours · design system</p>
+          <h1 class="t-title" style="margin-top:var(--space-3)">Three Pours</h1>
+          <p class="t-body t-muted measure" style="margin-top:var(--space-4)">Stay for the third. The logo files, Juliett and the ring pieces, each in Coffee and Matcha (light or dark follows the theme toggle).</p>
+
+          <div class="kit-brand">
+            ${section("Logo files", (f) => html`<div class="kit-logos">
+              ${[["mark", "mark.svg · under 120px"], ["mark-full", "mark-full.svg · 120px+"], ["wordmark", "wordmark.svg · 160px+"]].map(([n, cap]) => html`<span class="kit-logo-cap">${ui.logo(n)}<span>${cap}</span></span>`)}
+            </div>
+            <div class="kit-logos theme-dark" style="padding:var(--space-4);border-radius:var(--radius-card);background:var(--bg)">
+              ${["mark", "mark-full", "wordmark"].map((n) => html`<span class="kit-logo-cap">${ui.logo(n)}<span>on Ink</span></span>`)}
+            </div>`)}
+
+            ${section("Juliett", () => html`<div class="kit-type">
+              <p class="t-title" style="font-size:44px">Mumtaz Begum <span class="kit-type__meta">Name · 400 · 40–44</span></p>
+              <p class="t-title" style="font-size:36px">Tickets <span class="kit-type__meta">Screen title · 400 · 36–38</span></p>
+              <p class="t-title num" style="font-size:64px">48,250<span class="t-rs"> Rs</span> <span class="kit-type__meta">Big figure · 400 · 64, “Rs” in Montserrat</span></p>
+              <p class="t-title num" style="font-size:42px">143 <span class="kit-type__meta">Stat figure · 400 · 42</span></p>
+              <p class="pd-title">This month <span class="kit-type__meta">Section heading · 700 · 20–22</span></p>
+              <p class="t-title" style="font-size:20px;font-weight:700">Latte art basics <span class="kit-type__meta">Card title · 700 · 19–20</span></p>
+              <p class="t-body">Montserrat for everything else: body 14–16, small 13.</p>
+            </div>`)}
+
+            ${section("Pour rings · ui.pourTimer, ui.pourLoader", () => html`<div class="kit-pieces theme-dark" style="padding:var(--space-5);border-radius:var(--radius-card);background:var(--bg)">
+              <div class="kit-timer">${ui.pourTimer()}<span class="kit-timer__sq" aria-hidden="true"></span></div>
+              <div class="kit-timer">${ui.pourTimer({ values: [0, 0.6, 1] })}<span class="kit-timer__sq" aria-hidden="true"></span></div>
+              <div class="kit-timer" data-kit-timer>${ui.pourTimer()}<span class="kit-timer__sq" aria-hidden="true"></span></div>
+              ${ui.pourLoader()}
+            </div>
+            <div class="kit-pieces">${ui.pourLoader()}<span class="t-small t-muted">Loader on the page colour</span></div>`)}
+
+            ${section("Seat ring · ui.seatRing", () => html`<div class="kit-pieces">
+              <span class="kit-seats">${ui.seatRing({ total: 12, filled: 5, size: 96 })}</span>
+              <span class="kit-seats">${ui.seatRing({ total: 8, filled: 5, size: 96 })}</span>
+              <span class="kit-seats" style="width:48px;height:48px">${ui.seatRing({ total: 12, filled: 5, size: 48 })}</span>
+              <span class="kit-seats">${ui.seatRing({ total: 0, size: 96 })}</span>
+            </div>`)}
+
+            ${section("Cups in a month · ui.cupMonth", () => html`<div class="kit-month">${ui.cupMonth({ cups: kitCups, interactive: true })}</div>`)}
+          </div>
 
           <div class="kit-grid">
             <section class="card stack" style="--stack-gap:var(--space-4)">
@@ -37,7 +92,7 @@
 
             <section class="card stack" style="--stack-gap:var(--space-3)">
               <h2 class="eyebrow">Type</h2>
-              <p class="t-title">Versailles titles</p>
+              <p class="t-title">Juliett titles</p>
               <p class="t-h1">Montserrat 40</p>
               <p class="t-h2">Montserrat 28, for headings</p>
               <p class="t-h3">Montserrat 20, regular</p>
@@ -152,6 +207,14 @@
       };
       paintPrice(false);
 
+      // The live pour timer: each ring lasts ten seconds, the outer one empties first, then all refill
+      const t0 = Date.now();
+      const tick = setInterval(() => {
+        const t = ((Date.now() - t0) / 1000) % 30;
+        const v = [0, 1, 2].map((i) => Math.max(0, Math.min(1, 1 - (t - i * 10) / 10)));
+        $$("[data-kit-timer]", el).forEach((box) => ui.setPourTimer(box, v));
+      }, 250);
+
       const onClick = (e) => {
         const step = e.target.closest("[data-step]");
         if (step) {
@@ -207,7 +270,7 @@
           $$("[data-kit-status]", el).forEach((b) => b.setAttribute("aria-pressed", b.dataset.kitStatus === status));
         }),
       ];
-      return () => { el.removeEventListener("click", onClick); offs.forEach((f) => f()); };
+      return () => { clearInterval(tick); el.removeEventListener("click", onClick); offs.forEach((f) => f()); };
     },
   });
 })();

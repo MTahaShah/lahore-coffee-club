@@ -1,17 +1,26 @@
 /* =====================================================================
-   The Round — base.css
+   Three Pours — base.css
    Tokens, light/dark themes, reset, typography, and reusable components.
    ===================================================================== */
 
 /* ---------------------------------------------------------------------
-   0. Brand fonts (docs/BRAND.md). Versailles for display only (capitals,
-   tracked); Montserrat for everything else. build.sh inlines the files
-   as base64. No Urdu font is shipped: Urdu falls back to Noto Sans Arabic.
+   0. Brand fonts (docs/BRAND.md). Juliett for display only (capitals
+   only: Regular 400 from 26px, Bold 700 for 19–24px headings, tracked
+   0.01–0.03em); Montserrat for everything else. build.sh inlines the
+   files as base64 (Juliett is TTF, SIL OFL 1.1: src/fonts/Juliett-License.txt).
+   No Urdu font is shipped: Urdu falls back to Noto Sans Arabic.
    --------------------------------------------------------------------- */
 @font-face {
-  font-family: "Versailles";
-  src: url("fonts/Versailles-Regular.woff2") format("woff2");
+  font-family: "Juliett";
+  src: url("fonts/Juliett-Regular.ttf") format("truetype");
   font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Juliett";
+  src: url("fonts/Juliett-Bold.ttf") format("truetype");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
@@ -47,8 +56,8 @@
 /* ---------------------------------------------------------------------
    1. Tokens (light): docs/BRAND.md. Ink and Paper do the main work in
    both modes, Stone separates things, Cortado is the single accent (the
-   brick ring, the logo bricks, the active tab, eyebrows, one highlight
-   per screen), never a large surface or text on light.
+   pour rings, the mark's centre, seats and cups, the active tab, eyebrows,
+   one highlight per screen), never a large surface or text on light.
    --------------------------------------------------------------------- */
 :root {
   color-scheme: light;
@@ -58,7 +67,7 @@
   --white: #FFFFFF;
   --cream: #FAF8F4;          /* Paper */
   --stone: #E9E5DD;
-  --accent: #8C5A2E;         /* Cortado: rings, bars, bricks */
+  --accent: #8C5A2E;         /* Cortado: rings, bars, seats */
   --accent-deep: #6E4422;    /* Cortado deep */
   /* Member card: the same in light and dark */
   --card-bg: #0B0B0B;
@@ -90,14 +99,21 @@
   --scrim: rgba(11, 11, 11, 0.32);
   --shadow-float: none;      /* hairlines, no shadows */
 
-  /* Logos: letters in ink, the bricks in the three Cortado tones */
+  /* Logos: letters in ink; the mark's centre in the accent, its cup Ink
+     and its cream pours Stone in both themes */
   --logo-ink: var(--ink);
   --logo-face: #8C5A2E;
-  --logo-side: #6E4422;
-  --logo-top: #472B15;
+  --logo-base: #0B0B0B;
+  --logo-cream: #E9E5DD;
+  /* Pour rings (ui.pourTimer, ui.pourLoader): always drawn on Ink, so the
+     same in light and dark. Outer to inner: Stone, light, deep. */
+  --pour-1: #E9E5DD;
+  --pour-2: #C8945E;
+  --pour-3: #8C5A2E;
+  --pour-track: #353533;
 
   /* Type */
-  --font-display: "Versailles", Georgia, "Times New Roman", serif;
+  --font-display: "Juliett", "Montserrat", system-ui, sans-serif;
   --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-urdu: "Noto Sans Arabic", sans-serif;
   --fs-12: 12px;
@@ -112,7 +128,7 @@
   --lh-snug: 1.15;
   --measure: 60ch;
   --track-caps: 0.2em;
-  --track-display: 0.16em;   /* Versailles: 0.12–0.2em */
+  --track-display: 0.02em;   /* Juliett: 0.01–0.03em */
 
   /* Spacing (8px grid) */
   --space-1: 4px;
@@ -181,11 +197,9 @@
     --danger: #E9A08A;
     --bezel: #2A2A28;
     --scrim: rgba(0, 0, 0, 0.6);
-    /* Logo on dark */
+    /* Logo on dark (cup Ink and pours Stone stay) */
     --logo-ink: var(--ink);
     --logo-face: #C8945E;
-    --logo-side: #8C5A2E;
-    --logo-top: #6E4422;
   }
 }
 
@@ -210,28 +224,32 @@
   --danger: #E9A08A;
   --bezel: #2A2A28;
   --scrim: rgba(0, 0, 0, 0.6);
-  /* Logo on dark */
+  /* Logo on dark (cup Ink and pours Stone stay) */
   --logo-ink: var(--ink);
   --logo-face: #C8945E;
-  --logo-side: #8C5A2E;
-  --logo-top: #6E4422;
 }
 
 /* ---------------------------------------------------------------------
    2b. Matcha mode: a second flavour for the member app only. router.js
    sets data-flavour="matcha" on <html> on #/app routes when the member
    picks it (the café view, consoles and kit stay coffee). The neutrals
-   are the coffee ones (Ink, Paper, Stone): only the accent, the card and
-   the logo bricks turn green. #6E8B3D for rings and bars, #4E6A25 where
-   it is text (AA on every light surface). Status colours are unchanged.
+   are the coffee ones (Ink, Paper, Stone): only the accent, the card,
+   the pour rings and the mark's centre turn green. #6E8B3D for rings and
+   bars, #4E6A25 where it is text or a fill with words on it (AA on every
+   light surface). Status colours are unchanged. .kit-matcha scopes the
+   same tokens to a block (the #/kit sheet shows both flavours side by side).
    --------------------------------------------------------------------- */
-:root[data-flavour="matcha"] {
+:root[data-flavour="matcha"], .kit-matcha {
   --accent: #6E8B3D;         /* ceremonial matcha */
   --accent-deep: #3F5A22;
   --accent-text: #4E6A25;
   --logo-face: #6E8B3D;
-  --logo-side: #3F5A22;
-  --logo-top: #26361A;
+  --logo-base: #0B0B0B;
+  --logo-cream: #E9E5DD;
+  --pour-1: #E9E5DD;
+  --pour-2: #A6C46A;
+  --pour-3: #6E8B3D;
+  --pour-track: #353533;
   /* Member card in Matcha: near-black green, matcha rings, foam type */
   --card-bg: #0C100D;
   --card-ring: #A6C46A;
@@ -240,20 +258,18 @@
   --card-edge: rgba(238, 241, 230, 0.10);
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-flavour="matcha"]:not([data-theme="light"]) {
+  :root[data-flavour="matcha"]:not([data-theme="light"]),
+  :root:not([data-theme="light"]) .kit-matcha {
     --accent: #A6C46A;         /* fresh ceremonial matcha, used sparingly */
     --accent-text: #A6C46A;
     --logo-face: #A6C46A;
-    --logo-side: #6E8B3D;
-    --logo-top: #3F5A22;
   }
 }
-:root[data-flavour="matcha"][data-theme="dark"], [data-flavour="matcha"] .theme-dark {
+:root[data-flavour="matcha"][data-theme="dark"], [data-flavour="matcha"] .theme-dark,
+:root[data-theme="dark"] .kit-matcha, .kit-matcha .theme-dark, .kit-matcha.theme-dark {
   --accent: #A6C46A;
   --accent-text: #A6C46A;
   --logo-face: #A6C46A;
-  --logo-side: #6E8B3D;
-  --logo-top: #3F5A22;
 }
 
 /* Switching flavour or mode crossfades colours (router.js adds the class
@@ -358,25 +374,73 @@ b, strong, th { font-weight: 600; }   /* no Bold: SemiBold is the heaviest */
   line-height: 1.4;
 }
 [lang="ur"], .urdu { font-family: var(--font-urdu); }
-/* Display: Versailles, capitals only, tracked, five words at most.
-   Screen titles in the member app, console page titles and section
-   headings. Never buttons, prices, labels, paragraphs or the counter's
-   working UI. */
+/* Display: Juliett, capitals only (keep text-transform: uppercase: the
+   font has no lower case), tracked 0.02em, five words at most. Screen
+   titles, console page titles, section headings, names, dates and big
+   numbers. Regular 400 from 26px up, Bold 700 for 19–24px. Never
+   paragraphs, buttons, labels, table cells or the counter's charge.
+   "Rs" beside a Juliett number is .t-rs (Montserrat Medium, 0.42em, 13px
+   at least), so it never reads "RS". */
 .t-title, .pd-title {
   font-family: var(--font-display);
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: var(--track-display);
-  line-height: 1.2;
+  line-height: 1.15;
   text-wrap: balance;
 }
-.t-title { font-size: var(--fs-28); }
-.phone__screen .t-title { font-size: 24px; letter-spacing: 0.12em; }
+.t-title { font-size: 36px; }                  /* screen title: 36–38 */
+.pd-title { font-size: 22px; font-weight: 700; } /* section heading: 20–22, Bold */
+.t-rs { font-family: var(--font-sans); font-weight: 500; font-size: max(13px, 0.42em); letter-spacing: 0; text-transform: none; }
 .num, .tabular { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" on, "lnum" on; }
 .measure { max-width: var(--measure); }
 /* Logos are inline SVGs (ui.logo); colours come from --logo-* */
 .logo { display: block; height: auto; flex: none; }
 .logo svg { display: block; width: 100%; height: auto; }
+/* Pour rings (ui.pourTimer, ui.pourLoader): three rings from the mark,
+   outer to inner --pour-1/2/3 over --pour-track (tokens; Matcha swaps them) */
+.pour-timer, .pour-loader { display: block; overflow: visible; }
+.pour-timer .pt-track { fill: none; stroke: var(--pour-track); }
+.pt-ring { fill: none; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.pt-ring--1 { stroke: var(--pour-1); }
+.pt-ring--2 { stroke: var(--pour-2); }
+.pt-ring--3 { stroke: var(--pour-3); }
+/* The loader sits on Paper or Ink: its outer ring is a soft ink, not Stone */
+.pour-loader { width: 48px; height: 48px; --pour-1: color-mix(in srgb, var(--ink) 28%, transparent); }
+.pour-loader .pt-ring { opacity: 0.12; transition: none; animation: pour-load 1500ms var(--ease) infinite; animation-delay: calc(var(--i, 0) * 250ms); }
+@keyframes pour-load { 0%, 100% { opacity: 0.12; } 30%, 60% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pt-ring { transition: none; }
+  .pour-loader .pt-ring { animation: none; opacity: 1; }
+}
+
+/* Seat ring (ui.seatRing): filled seats in the accent, empty ones outlined */
+.seat-ring { display: block; overflow: visible; }
+.seat-ring .seat.is-full { fill: var(--accent); stroke: none; }
+.seat-ring .seat.is-empty { fill: none; stroke: var(--seat-line, var(--line-strong)); }
+.seat-ring__empty { fill: none; stroke: var(--line-strong); stroke-width: 1.25; stroke-dasharray: 3 6; }
+.seat-ring .seat.is-full[style] { animation: seat-in var(--dur-3) var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes seat-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .seat-ring .seat.is-full[style] { animation: none; } }
+
+/* Cups in a month (ui.cupMonth): weeks from Monday. A coffee day is a
+   filled --accent-text circle with a thin Stone ring inside and the
+   number in the page colour (Paper on light, Ink on dark); past days
+   Stone; days to come dashed. */
+.cup-month { --cm-size: 36px; display: grid; gap: var(--space-2); }
+.cup-month__head, .cup-month__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; gap: var(--space-2) 0; }
+.cup-month__head { font-size: var(--fs-12); font-weight: 500; color: var(--ink-3); }
+.cup-month__grid { margin: 0; padding: 0; list-style: none; }
+.cm-day { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.cm-btn { display: grid; place-items: center; width: var(--cm-size); height: var(--cm-size); padding: 0; border: 0; border-radius: 50%; font: inherit; font-size: var(--fs-14); color: var(--ink-2); background: none; }
+button.cm-btn { cursor: pointer; }
+button.cm-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+.cm-day.is-past .cm-btn { background: var(--surface-2); }
+.cm-day.is-future .cm-btn { border: 1px dashed var(--line-strong); color: var(--ink-3); }
+.cm-day.is-cup .cm-btn { background: var(--accent-text); color: var(--bg); font-weight: 600; box-shadow: inset 0 0 0 3px var(--accent-text), inset 0 0 0 4px var(--stone); }
+.cm-day.is-today .cm-num { font-weight: 600; }
+.cm-day.is-today:not(.is-cup) .cm-btn { color: var(--ink); }
+
 .wordmark { display: inline-block; width: 128px; line-height: 0; text-decoration: none; color: inherit; }
 
 @media (max-width: 640px) {
@@ -1154,6 +1218,27 @@ textarea.input { height: auto; min-height: 120px; padding: var(--space-4); line-
 .panel-title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
 
 /* Component kit (#/kit) ---------------------------------------------- */
+/* Three Pours brand block: each piece in Coffee and Matcha side by side */
+.kit-brand { display: grid; gap: var(--space-5); margin-top: var(--space-6); }
+.kit-pair { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.kit-flav { display: grid; gap: var(--space-4); align-content: start; padding: var(--space-5); border: var(--hairline); border-radius: var(--radius-card); background: var(--bg); }
+.kit-flav.theme-dark { background: var(--bg); color: var(--ink); }
+.kit-flav__label { margin: 0; }
+.kit-logos { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-5); }
+.kit-logos .logo--mark { width: 48px; }
+.kit-logos .logo--mark-full { width: 128px; }
+.kit-logos .logo--wordmark { width: 200px; }
+.kit-logo-cap { display: grid; gap: var(--space-2); justify-items: start; font-size: var(--fs-12); color: var(--ink-3); }
+.kit-type { display: grid; gap: var(--space-3); }
+.kit-type p { margin: 0; }
+.kit-type .kit-type__meta { font-size: var(--fs-12); color: var(--ink-3); font-family: var(--font-sans); text-transform: none; letter-spacing: 0; font-weight: 400; }
+.kit-pieces { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); }
+.kit-timer { position: relative; display: grid; place-items: center; width: 180px; height: 180px; }
+.kit-timer .pour-timer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kit-timer__sq { width: 100px; height: 100px; border-radius: var(--r-input, 12px); background: var(--cream); }
+.kit-seats { width: 96px; height: 96px; }
+.kit-seats .seat-ring { width: 100%; height: 100%; }
+.kit-month { max-width: 340px; }
 .kit { padding-block: var(--space-7) var(--space-9); }
 .kit-grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); margin-top: var(--space-6); }
 .kit-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-3); }

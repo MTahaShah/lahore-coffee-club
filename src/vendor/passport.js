@@ -1,8 +1,8 @@
-/* The Round prototype: the passport as a real object (three.js r170).
+/* Three Pours prototype: the passport as a real object (three.js r170).
    A rebranded copy of waitlist/js/passport.js (the live waitlist site keeps
    its own, unchanged); the two are now separate files. Changes here: the
-   name, the Cortado / Paper palette, Montserrat and Versailles, and the new
-   wordmark's and ring's proportions.
+   name, the Cortado / Paper palette, Montserrat and Juliett, and the
+   Three Pours wordmark's (one line) and mark-full's proportions.
    Same size, pages, stamps and moving parts as the passport in scene.js, so it can replace it without
    changing the story or the timing; only the making is new:
    - covers are rounded, bevelled boxes in black leather (MeshPhysicalMaterial, roughness ~0.7, clearcoat 0.15)
@@ -18,9 +18,9 @@ const TAU = Math.PI * 2, D2R = Math.PI / 180;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-/* Montserrat for everything (no Bold: 600 is the heaviest); Versailles, capitals only, for the cover's display line */
+/* Montserrat for everything (no Bold: 600 is the heaviest); Juliett, capitals only, for the cover's display line */
 const FONT = (w, s) => `${Math.min(600, w)} ${s}px "Montserrat",system-ui,sans-serif`;
-const DISPLAY = (s) => `400 ${s}px "Versailles",Georgia,serif`;
+const DISPLAY = (s) => `400 ${s}px "Juliett","Montserrat",sans-serif`;
 const mk = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d", { willReadFrequently: true })]; };
 /* a small seeded PRNG, so the leather and the paper are the same on every load */
 const prng = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -41,9 +41,12 @@ const svgImg = (s, w, h) => new Promise((res) => {
   const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null);
   i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s.replace(/<svg /, `<svg width="${w}" height="${h}" `));
 });
-/* recolour a master SVG: every logo variable (and currentColor) becomes the given colours */
-const tint = (svg, face, side = face, top = face, ink = face) => svg
-  .replace(/var\(--logo-face[^)]*\)/g, face).replace(/var\(--logo-side[^)]*\)/g, side).replace(/var\(--logo-top[^)]*\)/g, top)
+/* recolour a master SVG: every logo variable (and currentColor) becomes the given colours.
+   face: the accent centre and ring lines; cream: the Stone pours; base: the Ink cup
+   ("none" for foil and masks, so the leather shows through); ink: the wordmark */
+const tint = (svg, face, cream = face, base = face, ink = face) => svg
+  .replace(/<metadata>[\s\S]*?<\/metadata>/g, "")
+  .replace(/var\(--logo-face[^)]*\)/g, face).replace(/var\(--logo-cream[^)]*\)/g, cream).replace(/var\(--logo-base[^)]*\)/g, base)
   .replace(/var\(--logo-ink[^)]*\)/g, ink).replace(/currentColor/g, ink);
 
 /* ---------- procedural fields ---------- */
@@ -152,7 +155,7 @@ export const MATCHA = { ring: ["#A6C46A", "#7E9A48", "#C4DB92"], word: "#B2CB7A"
      { kind: "stamps", n, gutter, label, items: [null | { name, top, bottom, shape, tilt } | { empty: true, name, note }] × 4 }
      { kind: "card", n, gutter }   { kind: "blank", n, gutter, label }   { kind: "endpaper" }
    ink: the stamp that inks itself into leaf 0's front (pose's ink argument), at items[slot]. */
-export async function createPassport(THREE, { renderer, ringSvg, wordmarkSvg, size = 1024, pageScale = 0.75, content = null, palette = null }) {
+export async function createPassport(THREE, { renderer, markSvg, wordmarkSvg, size = 1024, pageScale = 0.75, content = null, palette = null }) {
   const PAL = { ...COFFEE, ...(palette || {}) };
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const textures = [];
@@ -164,13 +167,13 @@ export async function createPassport(THREE, { renderer, ringSvg, wordmarkSvg, si
   await Promise.race([Promise.all([document.fonts.load(FONT(400, 40)), document.fonts.load(FONT(600, 40)), document.fonts.load(DISPLAY(40))]), new Promise((r) => setTimeout(r, 1500))]);
 
   const TW = size, TH = Math.round((size * 125) / 88), k = TW / 1024;
-  const ringH = (w) => w, wordH = (w) => (w * 1200) / 3247;   // ring.svg is square; wordmark.svg is 3247 × 1200
+  const ringH = (w) => (w * 932) / 1000, wordH = (w) => (w * 131) / 1275;   // mark-full.svg is 1000 × 932; wordmark.svg is 1275 × 131, one line
   const [ringFoil, ringWhite, wordFoil, wordWhite, ringFaint] = await Promise.all([
-    svgImg(tint(ringSvg, ...PAL.ring), 760, 760),
-    svgImg(tint(ringSvg, "#fff"), 760, 760),
-    svgImg(tint(wordmarkSvg, PAL.word, ...PAL.ring.slice(1)), 1300, 480),
-    svgImg(tint(wordmarkSvg, "#fff"), 1300, 480),
-    svgImg(tint(ringSvg, "#E2DDD3", "#D6D1C7", "#E9E5DD"), 760, 760),
+    svgImg(tint(markSvg, PAL.ring[0], PAL.ring[2], "none"), 760, 708),
+    svgImg(tint(markSvg, "#fff", "#fff", "none"), 760, 708),
+    svgImg(tint(wordmarkSvg, PAL.word), 1300, 134),
+    svgImg(tint(wordmarkSvg, "#fff"), 1300, 134),
+    svgImg(tint(markSvg, "#D6D1C7", "#E2DDD3", "none"), 760, 708),
   ]);
 
   /* leather, once per face: colour, normal and roughness/metalness from one height field */
@@ -179,7 +182,7 @@ export async function createPassport(THREE, { renderer, ringSvg, wordmarkSvg, si
     if (!grainA) { const rnd = prng(42); grainA = pebbles(256, 8.5 * k < 3 ? 3 : 8.5 * k, rnd); grainB = pebbles(192, Math.max(2.5, 5 * k), rnd); }
     const r2 = prng(seed);
     const [fc, fx] = mk(TW, TH), [wc, wx] = mk(TW, TH), [dc, dx] = mk(TW, TH), [tc, tx] = mk(TW, TH);
-    drawFoil(fx, wx); drawDeboss(dx, tx);                     // tx: the parts of the deboss that are inked beige (the words, the brick)
+    drawFoil(fx, wx); drawDeboss(dx, tx);                     // tx: the parts of the deboss that are inked beige (the words, the ring lines)
     const tintA = alphaOf(tc);
     const foilA = alphaOf(wc), deb = blur(blur(alphaOf(dc), TW, TH, Math.max(1, Math.round(1.6 * k))), TW, TH, Math.max(1, Math.round(1.6 * k)));
     const foilB = blur(foilA, TW, TH, Math.max(1, Math.round(1.2 * k)));
@@ -222,7 +225,7 @@ export async function createPassport(THREE, { renderer, ringSvg, wordmarkSvg, si
   const LKEY = [TW, PAL.ring, PAL.word, PAL.deboss, PAL.leather].join("|");
   const cached = LEATHER.get(LKEY) || {};
   const frontC = cached.front || leather((fx, wx) => {
-    const ww = 500 * k, wh = wordH(ww), rw = 430 * k, rh = ringH(rw);
+    const ww = 640 * k, wh = wordH(ww), rw = 430 * k, rh = ringH(rw);
     [[fx, wordFoil, ringFoil], [wx, wordWhite, ringWhite]].forEach(([x, wi, ri]) => {
       if (wi) x.drawImage(wi, TW / 2 - ww / 2, TH * 0.2 - wh / 2, ww, wh);
       if (ri) x.drawImage(ri, TW / 2 - rw / 2, TH * 0.505 - rh / 2, rw, rh);
@@ -231,10 +234,11 @@ export async function createPassport(THREE, { renderer, ringSvg, wordmarkSvg, si
     border(dx, 12, 30);
     both(dx, tx, (x) => {
       x.fillStyle = "#fff";
-      x.font = DISPLAY(42 * k); tracked(x, "MEMBERSHIP PASSPORT", TW / 2, TH * 0.765, 12 * k, "center");
+      x.font = DISPLAY(42 * k); tracked(x, "MEMBERSHIP PASSPORT", TW / 2, TH * 0.765, 1 * k, "center");
       x.font = FONT(400, 30 * k); tracked(x, "LAHORE", TW / 2, TH * 0.815, 9 * k, "center");
-      /* the brick, where a passport has its chip symbol */
-      x.strokeStyle = "#fff"; x.lineWidth = 4 * k; x.beginPath(); x.roundRect(TW / 2 - 21 * k, TH * 0.885, 42 * k, 66 * k, 5 * k); x.stroke();
+      /* three ring lines (the mark's pour rings), where a passport has its chip symbol */
+      x.strokeStyle = "#fff"; x.lineWidth = 4 * k;
+      for (const rr of [33, 22, 11]) { x.beginPath(); x.arc(TW / 2, TH * 0.885 + 33 * k, rr * k, 0, TAU); x.stroke(); }
     });
   }, 7);
   const backC = cached.back || leather((fx, wx) => {
@@ -300,7 +304,7 @@ export async function createPassport(THREE, { renderer, ringSvg, wordmarkSvg, si
   /* stamps: Cortado ink (green in Matcha), a little uneven: pressure varies across the stamp, the edges break up */
   const SLOTS = [[286, 560], [738, 560], [286, 1110], [738, 1110]].map(([u, v]) => [u * k, v * k]);
   const rs = prng(9);
-  function inkStamp(name, shape, tilt, top = "LAHORE", bottom = "THE ROUND") {
+  function inkStamp(name, shape, tilt, top = "LAHORE", bottom = "THREE POURS") {
     const S = Math.round(440 * k), h = S / 2, q = k;
     const [c, x] = mk(S, S);
     x.translate(h, h); x.rotate(tilt * D2R);

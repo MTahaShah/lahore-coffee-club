@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app.css
+   Three Pours — app.css
    Member app (#/app): tab bar, Pass, Home, Map, café sheet,
    Cafés, café detail, plan picker and payment.
    Builds on base.css; the phone frame itself lives there.
@@ -67,9 +67,6 @@
 .tab { position: relative; }
 .tab[aria-selected="true"]::before { content: ""; position: absolute; top: -6px; left: 50%; width: 20px; height: 2px; margin-left: calc(var(--space-3) * -1); border-radius: var(--r-pill); background: var(--accent); }
 .tab:active svg { transform: scale(0.94); }
-/* Circles tab: a small brick ring in thin outlines, in the tab's ink (not an accent) */
-.tab .tab__ring { color: currentColor; }
-.tab .tab__ring .brick.is-full { fill: none; stroke: currentColor; stroke-width: 1.4; }
 
 /* Pass ---------------------------------------------------------------- */
 /* Black in both modes (app.js adds .theme-dark to the phone). The QR sits on
@@ -137,18 +134,7 @@
 
 /* Home: progress ring ------------------------------------------------- */
 .ring { position: relative; width: 208px; height: 208px; }
-.ring__bricks, .ring__bricks svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-/* Brick ring (ui.brickRing): one brick per cup, gap at 3 o'clock.
-   Solid = cups left, outlined = used. Flat; colour from `color`. */
-.brick-ring { color: var(--accent-text); overflow: visible; }   /* accent: cups-left bricks */
-.brick-ring .brick.is-full { fill: currentColor; }
-.brick-ring .brick.is-used { fill: none; stroke: var(--brick-line, var(--line-strong)); stroke-width: 1.25; }
-.brick-ring__empty { fill: none; stroke: var(--line-strong); stroke-width: 1.25; stroke-dasharray: 3 6; }
-/* Bricks light in turn on first paint */
-.ring__bricks .brick.is-full { animation: brick-in var(--dur-3) var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
-@keyframes brick-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ring__bricks .brick.is-full { animation: none; } }
+.ring__seats, .ring__seats svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Home header: the horizontal monogram, profile button top right */
 .app-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); }
@@ -182,7 +168,7 @@
   width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: var(--on-primary);
   box-shadow: 0 0 0 2px var(--bg);
 }
-.phero__name { margin-top: var(--space-4); font-size: var(--fs-28); letter-spacing: 0.12em; line-height: 1.2; overflow-wrap: anywhere; }
+.phero__name { margin-top: var(--space-4); font-size: var(--fs-40); letter-spacing: var(--track-display); line-height: 1.1; overflow-wrap: anywhere; }
 .phero__line { margin-top: var(--space-1); font-size: var(--fs-14); color: var(--ink-2); }
 .profile__title { margin-bottom: var(--space-6); }
 .profile__title:focus, .profile__title:focus-visible { outline: none; } /* moved here on arrival, not a control */
@@ -217,21 +203,9 @@
 .photo-sheet__face { display: grid; place-items: center; }
 .ring__center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .ring__cap:empty { display: none; }
-/* Home ring: the logo's bricks (ui.logoRing). Cortado in the logo's three
-   tones for what's there (an accent use: the cups-left bricks); empty
-   places are a soft Cortado outline of the brick. Matcha: its own tones. */
-.ring--home {
-  --rb-face: var(--logo-face); --rb-side: var(--logo-side); --rb-top: var(--logo-top); --rb-line: color-mix(in srgb, var(--accent) 55%, transparent);
-}
-[data-flavour="matcha"] .ring--home { --rb-face: #A6C46A; --rb-side: #6E8B3D; --rb-top: #3F5A22; --rb-line: rgba(166, 196, 106, 0.55); }
-.logo-ring { overflow: visible; }
-.logo-ring .lr-face { fill: var(--rb-face); }
-.logo-ring .lr-side { fill: var(--rb-side); }
-.logo-ring .lr-top { fill: var(--rb-top); }
-.logo-ring .lr-outline { fill: none; stroke: var(--rb-line); stroke-width: 1.25px; vector-effect: non-scaling-stroke; }
-.ring__bricks .lr-brick.is-full { animation: brick-in var(--dur-3) var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
-.logo-ring.is-spinning { animation: ring-spin 700ms var(--ease); transform-origin: 50% 50%; transform-box: fill-box; }
-@keyframes ring-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+/* Home ring: ui.seatRing, one seat per cup (an accent use: the cups-left
+   seats); empty seats a soft accent outline. Tokens only, so Matcha follows. */
+.ring--home { --seat-line: color-mix(in srgb, var(--accent) 55%, transparent); }
 
 /* The number in the middle: big, with a small line under it (and "Rs" over money) */
 .ring__face { display: grid; justify-items: center; gap: var(--space-2); }
@@ -243,7 +217,6 @@
 .ring__faces > .ring__face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; align-self: center; }
 .ring__face--back { transform: rotateY(180deg); }
 @media (prefers-reduced-motion: reduce) {
-  .ring__bricks .lr-brick.is-full, .logo-ring.is-spinning { animation: none; }
   .ring__faces { transform: none !important; transition: none; }
   .ring__faces > .ring__face { backface-visibility: visible; transform: none; transition: opacity 200ms linear; }
 }
@@ -526,11 +499,8 @@
 .pay-state .check-draw { width: 72px; height: 72px; color: var(--primary); }
 .pay-state__mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; border: 1.5px solid var(--line-strong); color: var(--ink-2); }
 .pay-state__actions { display: grid; gap: var(--space-3); width: 100%; margin-top: var(--space-3); }
-/* Loading: the brick ring builds clockwise, over and over (no spinners) */
-.ring-loader { width: 48px; height: 48px; margin-bottom: var(--space-2); --rb-face: var(--logo-face); --rb-side: var(--logo-side); --rb-top: var(--logo-top); }
-.ring-loader .lr-brick { opacity: 0.18; animation: ring-load 1500ms var(--ease) infinite; animation-delay: calc(var(--i, 0) * 70ms); }
-@keyframes ring-load { 0%, 100% { opacity: 0.18; } 35%, 65% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ring-loader .lr-brick { animation: none; opacity: 1; } }
+/* Loading: the pour rings light one after another (ui.pourLoader; no spinners) */
+.ring-loader { width: 48px; height: 48px; margin-bottom: var(--space-2); }
 /* Skeleton blocks: Stone, no shimmer */
 .skeleton { display: block; border-radius: var(--r-input); background: var(--stone); min-height: var(--space-4); }
 :root[data-theme="dark"] .skeleton, .theme-dark .skeleton { background: var(--surface-2); }
@@ -819,7 +789,7 @@ li:last-child > .branch-row { border-bottom: 0; }
 .cs-pin.is-selected .num { color: var(--on-primary); }
 .cs-search__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 
-/* Home ring: keep the centre text inside the bricks (the Pass caption is long, so it wraps) */
+/* Home ring: keep the centre text inside the seats (the Pass caption is long, so it wraps) */
 .ring--home .ring__face { gap: var(--space-1); }
 .ring--home .ring__num { font-size: var(--fs-64); }
 .ring--home .ring__cap { max-width: 8.5em; line-height: 1.25; text-wrap: balance; }
@@ -849,12 +819,11 @@ li:last-child > .branch-row { border-bottom: 0; }
 .phone__screen .btn { font-size: var(--fs-16); font-weight: 500; }
 .phone__screen .btn--compact { font-size: var(--fs-14); }
 
-/* Versailles: screen titles tracked 0.06em (size set by the large title below); the greeting stays on one line */
-.phone__screen .t-title { font-size: var(--fs-20); letter-spacing: 0.06em; line-height: 1.25; }
+/* Juliett (DESIGN.md type table): a title that isn't the screen's h1 is a
+   card title, Bold 20 (screen titles are set by the large title below);
+   tracked 0.02em; the greeting stays on one line */
+.phone__screen .t-title { font-size: var(--fs-20); font-weight: 700; letter-spacing: var(--track-display); line-height: 1.2; }
 .phone__screen .home__greet { white-space: nowrap; }
-.phone__screen .home__greet.is-long { font-size: var(--fs-20); }
-.phone__screen .phero__name { font-size: var(--fs-20); letter-spacing: 0.06em; }
-.phone__screen .pbook__foil--title { letter-spacing: 0.06em; }
 
 /* Big Montserrat Light figures */
 .phone__screen .ring--home .ring__num { font-size: var(--fs-64); }
@@ -900,8 +869,8 @@ li:last-child > .branch-row { border-bottom: 0; }
 .cs-card__name { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 
 /* The ring: text sized to the ring's inner circle (container units), so
-   the number and its short label sit inside the bricks at any size.
-   The inner clear circle is 67% of the ring's width (ring.svg). */
+   the number and its short label sit inside the seats at any size.
+   The seats leave a clear circle of about 80% of the ring's width. */
 .ring { container-type: size; }
 .ring__center { inset: 0; }
 .ring .ring__face { gap: 2cqw; max-width: 56cqw; }
@@ -935,7 +904,7 @@ li:last-child > .branch-row { border-bottom: 0; }
 .phone__screen .cs-sheet__handle { height: 44px; }   /* a 44px target; the peek is 212px to match */
 .phone__screen .mpass__wallets { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 .phone__screen .mpass__wallets .btn { color: var(--ink); white-space: nowrap; padding-inline: var(--space-2); }
-/* Small rings: no room for a 12px label inside the bricks. The number
+/* Small rings: no room for a 12px label inside the seats. The number
    alone sits inside; the label is said under the ring (and in aria-label). */
 @container (max-width: 150px) {
   .ring .ring__cap { display: none; }
@@ -1006,10 +975,13 @@ li:last-child > .branch-row { border-bottom: 0; }
 .phone__screen .tab:active svg { transform: none; }
 .phone__screen .tab svg { width: 24px; height: 24px; }
 
-/* Large title: left-aligned Versailles, 28px; the bar above shows it small
-   (16px, centred) once it scrolls away (app.js largeTitle). */
-.phone__screen h1.t-title { font-size: var(--fs-28); letter-spacing: 0.06em; line-height: 1.2; text-align: left; }
-.phone__screen .home__greet.is-long { font-size: var(--fs-20); }
+/* Large title: left-aligned Juliett Regular, 36px; the bar above shows it
+   small (16px Montserrat, centred) once it scrolls away (app.js largeTitle).
+   A long Home greeting steps down to 26px (Juliett Regular's smallest);
+   the name on Profile is 40px. */
+.phone__screen h1.t-title { font-size: 36px; font-weight: 400; letter-spacing: var(--track-display); line-height: 1.1; text-align: left; }
+.phone__screen h1.home__greet.is-long { font-size: 26px; }
+.phone__screen h1.phero__name { font-size: var(--fs-40); }
 .phone__screen .screen-bar {
   min-height: 52px;
   padding: var(--space-1) var(--space-2);

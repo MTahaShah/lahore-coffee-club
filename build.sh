@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Round — assemble src/ into one self-contained index.html.
+# Three Pours — assemble src/ into one self-contained index.html.
 #
 #   ./build.sh            build once
 #   ./build.sh --watch    rebuild whenever a file in src/ changes
@@ -7,7 +7,7 @@
 # The template's markers are replaced, so index.html stays one
 # self-contained file:
 #   <!-- @favicon -->  src/logos/favicon-32.png as a data URI
-#   <!-- @styles -->   the CSS files below, with src/fonts/*.woff2 inlined
+#   <!-- @styles -->   the CSS files below, with src/fonts/* (woff2, ttf) inlined
 #                      as base64 wherever a stylesheet says url("fonts/…")
 #   <!-- @logos -->    the logo SVGs below as hidden <template>s (ui.logo),
 #                      and the official wallet badges (src/logos/wallet/) as
@@ -25,7 +25,7 @@
 # they are copied next to index.html with relative paths:
 #   src/manifest.json -> manifest.json, src/sw.js -> sw.js,
 #   src/manifest-cafe.json -> manifest-cafe.json, the icons below -> icons/
-# cafe.html is the same built page as the "The Round Cafés" app: its own
+# cafe.html is the same built page as the "Three Pours Cafés" app: its own
 # manifest and titles, and it opens on #/cafe when no route is given.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -49,7 +49,7 @@ CSS_FILES=(
 LOGO_FILES=(
   wordmark.svg
   mark.svg
-  ring.svg
+  mark-full.svg
   mark-animated.svg
 )
 # Official wallet badge artwork (Apple / Google), used as-is on the gathering
@@ -58,11 +58,12 @@ BADGE_FILES=(
   "apple-wallet:wallet/add-to-apple-wallet.svg"
   "google-wallet:wallet/add-to-google-wallet.svg"
 )
-# The loading screen's mark (each brick its own <g class="brick">), inlined
+# The loading screen's mark (groups .mark-rings, .mark-cup, .mark-pour), inlined
 # straight into <div id="splash"> by <!-- @splash -->
 SPLASH_SVG="$SRC/logos/mark-animated.svg"
 FONT_FILES=(
-  Versailles-Regular.woff2
+  Juliett-Regular.ttf
+  Juliett-Bold.ttf
   Montserrat-Light.woff2
   Montserrat-Regular.woff2
   Montserrat-Medium.woff2
@@ -117,12 +118,16 @@ MODULES=(
 
 b64() { base64 < "$1" | tr -d '\n'; }
 
-# Print a stylesheet with url("fonts/X.woff2") replaced by a base64 data URI
+# Print a stylesheet with url("fonts/X.woff2" | "fonts/X.ttf") replaced by a
+# base64 data URI (font/woff2 or font/ttf, from the file's extension)
 FONT_SED=()
 inline_fonts() {
   if [[ ${#FONT_SED[@]} -eq 0 ]]; then
-    local f
-    for f in "${FONT_FILES[@]}"; do FONT_SED+=(-e "s|url(\"fonts/$f\")|url(\"data:font/woff2;base64,$(b64 "$SRC/fonts/$f")\")|g"); done
+    local f mime
+    for f in "${FONT_FILES[@]}"; do
+      case "$f" in *.ttf) mime="font/ttf" ;; *) mime="font/woff2" ;; esac
+      FONT_SED+=(-e "s|url(\"fonts/$f\")|url(\"data:$mime;base64,$(b64 "$SRC/fonts/$f")\")|g")
+    done
   fi
   sed "${FONT_SED[@]}" "$1"
 }
@@ -203,12 +208,12 @@ build() {
   cafe_tmp="$(mktemp "${TMPDIR:-/tmp}/lcc-cafe.XXXXXX")"
   sed \
     -e 's|<link rel="manifest" href="manifest.json">|<link rel="manifest" href="manifest-cafe.json">|' \
-    -e 's|<meta name="apple-mobile-web-app-title" content="The Round">|<meta name="apple-mobile-web-app-title" content="The Round Cafés">|' \
-    -e 's|<title>The Round</title>|<title>The Round Cafés</title>|' \
+    -e 's|<meta name="apple-mobile-web-app-title" content="Three Pours">|<meta name="apple-mobile-web-app-title" content="Three Pours Cafés">|' \
+    -e 's|<title>Three Pours</title>|<title>Three Pours Cafés</title>|' \
     -e 's|<meta charset="utf-8">|<meta charset="utf-8">\
   <script>if (!location.hash \|\| location.hash === "#") history.replaceState(null, "", location.pathname + location.search + "#/cafe");</script>|' \
     "$OUT" > "$cafe_tmp"
-  for want in 'href="manifest-cafe.json"' 'content="The Round Cafés"' '<title>The Round Cafés</title>' '"#/cafe");</script>'; do
+  for want in 'href="manifest-cafe.json"' 'content="Three Pours Cafés"' '<title>Three Pours Cafés</title>' '"#/cafe");</script>'; do
     grep -qF "$want" "$cafe_tmp" || { echo "build: cafe.html is missing $want (did the template change?)" >&2; rm -f "$cafe_tmp"; return 1; }
   done
   mv "$cafe_tmp" cafe.html

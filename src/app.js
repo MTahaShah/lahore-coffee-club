@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app.js
+   Three Pours — app.js
    Member app (#/app). Replaces the Pass 1 shell in router.js.
 
    Routes:  #/app (Home) · #/app/cafes (List | Map) · #/app/cafes/:id
@@ -394,7 +394,7 @@
       };
 
       /* Home ------------------------------------------------------------ */
-      // One calm, centred block: the brick ring, cups left, renewal, and
+      // One calm, centred block: the seat ring, cups left, renewal, and
       // "Order for pickup" (plan and gift are quieter links under it). An
       // open pickup order sits above the ring, which shrinks to make room.
       // Recent activity lives in My cups; plan details and help in the profile page.
@@ -491,26 +491,30 @@
       /** "Renews on 2 Dec" (Pass), "Use by 4 Jan" (packs). */
       const renewLine = () => S.planDateLine(member());
 
-      /** The Home ring: the logo's own bricks (ui.logoRing, 15 of them).
-          Cup packs: a Cortado brick per cup left (up to 15), the rest empty
-          outlines; the number is cups left. LCC Pass: one brick per member
-          coffee this pass month. No savings figures.                       */
+      /** The Home ring: ui.seatRing, one seat per cup.
+          Cup packs: a filled seat per cup left, an outlined one per cup used
+          (the pack's size, up to 30); the number is cups left. Pass: one
+          seat per member coffee this pass month (at least 15 places). No
+          savings figures.                                                  */
+      const SEATS_MAX = 30;
       function ringSpec() {
-        const N = ui.logoRingSize();
         if (S.isPass()) {
-          // Member coffees this pass month, one brick each (no savings figures: menu prices may not match the counter)
+          // Member coffees this pass month, one seat each (no savings figures: menu prices may not match the counter)
           const n = S.passMonth().coffees;
-          return { kind: "pass", filled: Math.min(N, n), num: n, cap: "this month", label: `${n} member ${n === 1 ? "coffee" : "coffees"} this month` };
+          const total = Math.min(SEATS_MAX, Math.max(15, n));
+          return { kind: "pass", total, filled: Math.min(total, n), num: n, cap: "this month", label: `${n} member ${n === 1 ? "coffee" : "coffees"} this month` };
         }
         const b = S.balance();
         const left = Math.max(0, b.left);
-        return { kind: "cups", filled: Math.min(N, left), num: left, cap: left === 1 ? "cup left" : "cups left", label: `${left} of ${fmt.cups(b.total)} left` };
+        const total = Math.min(SEATS_MAX, Math.max(left, b.total || 0));
+        return { kind: "cups", total, filled: Math.min(total, left), num: left, cap: left === 1 ? "cup left" : "cups left", label: `${left} of ${fmt.cups(b.total)} left` };
       }
+      const seatsHtml = (r, stagger) => ui.seatRing({ total: r.total, filled: r.filled, size: 248, stagger });
       function ringHtml() {
         const r = ringSpec();
-        const bricks = html`<div class="ring__bricks" data-bricks data-key="${r.filled}">${ui.logoRing({ filled: r.filled, stagger: true })}</div>`;
+        const seats = html`<div class="ring__seats" data-seats data-key="${r.total}/${r.filled}">${seatsHtml(r, true)}</div>`;
         return html`<div class="ring ring--home" data-ring data-kind="${r.kind}" data-digits="${String(r.num).length}" role="img" aria-label="${r.label}">
-          ${bricks}
+          ${seats}
           <div class="ring__center" aria-hidden="true"><span class="ring__face ring__face--front"><span class="ring__num" data-ring-num data-value="0">0</span><span class="ring__cap" data-ring-cap>${r.cap}</span></span></div>
         </div>`;
       }
@@ -568,7 +572,7 @@
 
       /* Profile (#/app/profile) ------------------------------------------
          A full page that slides in from the right over the screen (the tab
-         bar stays). Hero (avatar, name in Versailles, number and level),
+         bar stays). Hero (avatar, name in Juliett, number and level),
          then three groups: Membership, Settings, Support. Sub-pages are
          their own routes (#/app/profile/plan …) in the same card style. */
       function profileButton() {
@@ -668,7 +672,7 @@
                     ${ui.menuRow({ label: p.date.startsWith("Use") ? "Use by" : "Renews", value: p.date.replace(/^(Renews on|Use by) /, ""), chevron: false, cls: "mrow--static" })}
                     ${p.paid ? ui.menuRow({ label: "Paid with", value: p.paid, chevron: false, cls: "mrow--static" }) : ""}`)}
                   <button type="button" class="btn btn--primary btn--block" data-start-plan>Change plan</button>`
-              : html`<div class="pcard"><div class="pcard__block"><p class="t-body t-muted">No plan yet. Pick The Round Pass or a cup pack to start.</p></div></div>
+              : html`<div class="pcard"><div class="pcard__block"><p class="t-body t-muted">No plan yet. Pick Three Pours Pass or a cup pack to start.</p></div></div>
                   <button type="button" class="btn btn--primary btn--block" data-start-plan>Choose a plan</button>`;
           },
           pickups: () => html`<div class="pstack" data-profile-pickups>${LCC.appOrder ? LCC.appOrder.drawerHtml() : ""}</div>
@@ -685,8 +689,8 @@
               </div>
             </div>`,
           help: () => html`<div class="pcard phelp">
-              ${ui.disclosure({ id: "help-pass", label: "How do I use my pass?", body: html`<p class="t-small t-muted">Show your pass at the counter. On The Round Pass it’s one QR with your membership number; on a cup pack, the QR or your 6-digit code.</p>` })}
-              ${ui.disclosure({ id: "help-plan", label: "What does The Round Pass give me?", body: html`<p class="t-small t-muted">${passPct()}% off one coffee a day at any partner café. The barista takes it off at the till.</p>` })}
+              ${ui.disclosure({ id: "help-pass", label: "How do I use my pass?", body: html`<p class="t-small t-muted">Show your pass at the counter. On Three Pours Pass it’s one QR with your membership number; on a cup pack, the QR or your 6-digit code.</p>` })}
+              ${ui.disclosure({ id: "help-plan", label: "What does Three Pours Pass give me?", body: html`<p class="t-small t-muted">${passPct()}% off one coffee a day at any partner café. The barista takes it off at the till.</p>` })}
               ${ui.disclosure({ id: "help-pack", label: "How long do pack cups last?", body: html`<p class="t-small t-muted num">Pack cups last ${S.planConfig().packDays} days from the day you buy the pack.</p>` })}
             </div>
             <div class="pcard">${ui.menuRow({ label: "Message us on WhatsApp", href: WHATSAPP, external: true })}</div>`,
@@ -864,8 +868,9 @@
         const r = ringSpec();
         // A plan change (Pass <-> pack) swaps the whole ring
         if (ring.dataset.kind !== r.kind) { ring.outerHTML = ringHtml().s; ring = $("[data-ring]", view); }
-        const bricks = $("[data-bricks]", ring);
-        if (bricks.dataset.key !== String(r.filled)) { bricks.innerHTML = ui.logoRing({ filled: r.filled }).s; bricks.dataset.key = String(r.filled); }
+        const seats = $("[data-seats]", ring);
+        const key = `${r.total}/${r.filled}`;
+        if (seats.dataset.key !== key) { seats.innerHTML = seatsHtml(r, false).s; seats.dataset.key = key; }
         ring.dataset.digits = String(r.num).length;
         ui.animateNumber($("[data-ring-num]", ring), r.num, { duration: 700, format: fmt.num });
         const cap = $("[data-ring-cap]", ring); if (cap) cap.textContent = r.cap;
@@ -957,7 +962,7 @@
           const m2 = member();
           const ps = S.passStatus(m2.id);
           const T = ps.tier;
-          if (ps.state === "suspended") return "Your membership is suspended. Please contact The Round.";
+          if (ps.state === "suspended") return "Your membership is suspended. Please contact Three Pours.";
           if (ps.state === "ended") return `Your pass ended on ${fmt.longDate(m2.renewsAt)}. Renew it in Choose your plan.`;
           if (ps.state === "paused") return "Your pass is paused.";
           if (ps.state === "used") return `Today: used at ${S.pickupPlace(ps.day.last.cafeId)} · ${fmt.time(ps.day.last.at)}. Back tomorrow.`;

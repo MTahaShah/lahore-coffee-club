@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — sync.js
+   Three Pours — sync.js
    Live sync between devices in the same demo "room".
 
      #/cafe?room=4821        café tablet

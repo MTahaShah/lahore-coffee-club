@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — state.js
+   Three Pours — state.js
    One in-memory store shared by every surface, with pub-sub.
 
    Usage:
@@ -760,7 +760,7 @@
       if (m.plan.type === "pass") {
         // No cups on the Pass; only complimentary ones (Beans, passport) spend here
         const left = Math.max(0, select.balance(memberId).left);
-        return { type: "pass", left, of: left, used: 0, cap, bonus: left > 0, label: left ? `${fmt.cups(left)} complimentary` : "The Round Pass · member price" };
+        return { type: "pass", left, of: left, used: 0, cap, bonus: left > 0, label: left ? `${fmt.cups(left)} complimentary` : "Three Pours Pass · member price" };
       }
       if (m.plan.type === "brand") {
         const b = state.brands[m.plan.brandId];
@@ -966,7 +966,7 @@
       const allowance = T.dailyLimit > 1 ? `${T.dailyLimit} today · ${day.left} left` : "";
       const base = { tier: T, day, count: day.count, limit: T.dailyLimit, left: day.left, allowance, cupNo: day.count + 1 };
       const name = m?.firstName || "They";
-      if (m?.suspended) return { ...base, state: "suspended", ok: false, title: "Suspended. Ask them to contact The Round.", line: `${name} can pay the full price as usual.` };
+      if (m?.suspended) return { ...base, state: "suspended", ok: false, title: "Suspended. Ask them to contact Three Pours.", line: `${name} can pay the full price as usual.` };
       if (select.passEnded(memberId, at)) return { ...base, state: "ended", ok: false, title: `Pass ended ${fmt.shortDate(m.renewsAt)}. They can renew in the app.`, line: "Ring this one up at the menu price." };
       if (m?.plan?.paused) return { ...base, state: "paused", ok: false, title: "Plan paused", line: `${name} paused their pass. They can resume it in the app.` };
       if (day.used) {
@@ -1517,7 +1517,7 @@
       const no = (reason, title, line) => ({ ...base, ok: false, reason, title, line });
       const usable = options.filter((o) => o.here > 0 && !o.plan.paused);
       const name = m.firstName;
-      if (m.suspended) return no("suspended", "Suspended. Ask them to contact The Round.", `${name} can pay the full price as usual.`);
+      if (m.suspended) return no("suspended", "Suspended. Ask them to contact Three Pours.", `${name} can pay the full price as usual.`);
       if (select.isPaused(branchId, at)) return no("paused", `Member cups paused until ${fmt.time(cafe.pausedUntil)}`, `${name} can pay as usual, or come back after.`);
       if (!plans.length) return no("no-plan", "No plan yet", `${name} hasn’t bought a plan yet. They can pay as usual.`);
       if (!options.length && plans.every((p) => p.plan.type === "pass")) {
@@ -2532,7 +2532,7 @@
       // BACKEND: POST /admin/members/:id/adjust { cups, reason } (admin role checked server-side)
       const m = state.members[memberId];
       const n = Math.trunc(Number(cups));
-      if (!admin?.id) return { ok: false, reason: "not-admin", message: "Only The Round Admin can adjust cups." };
+      if (!admin?.id) return { ok: false, reason: "not-admin", message: "Only Three Pours Admin can adjust cups." };
       if (!m || !m.plan) return { ok: false, reason: "no-plan", message: "This member has no plan to adjust." };
       if (!n) return { ok: false, reason: "no-cups", message: "Enter a number of cups to add or take." };
       if (!String(reason || "").trim()) return { ok: false, reason: "no-reason", message: "Write a reason for the adjustment." };
@@ -2694,7 +2694,7 @@
       const brands = new Set();
       ids.forEach((id) => {
         const p = select.monthPayout(id, month);
-        const rec = { month, cups: p.cups, amount: p.earned, paidAt: now, by: admin?.name || "The Round", ref: `PO-${String(now).slice(-6)}` };
+        const rec = { month, cups: p.cups, amount: p.earned, paidAt: now, by: admin?.name || "Three Pours", ref: `PO-${String(now).slice(-6)}` };
         state.partner[id] = state.partner[id] || { payoutDay: 5, payouts: [] };
         state.partner[id].payouts = [rec, ...state.partner[id].payouts].sort((a, b) => b.month - a.month);
         brands.add(state.cafes[id].brandId);
@@ -2981,7 +2981,7 @@
     },
     /** "Host a gathering here" (demo only: kept on this device, nothing is sent). */
     requestGathering(brandId, { branchId, slot, capacity }) {
-      // BACKEND: POST /gathering-requests (The Round's team replies)
+      // BACKEND: POST /gathering-requests (the Three Pours team replies)
       if (!state.cafes[branchId]) return { ok: false, message: "Pick a branch." };
       const r = { id: uid("hr"), brandId, branchId, slot, capacity: Number(capacity), at: Date.now() };
       state.hostRequests.push(r);
@@ -3268,7 +3268,7 @@
     recordPassSale({ memberId = state.memberId, branchId, drinkId, temp = "hot", staffId = state.counter?.staffId || null, method = "number", mods = null, extras = [], at = Date.now() }) {
       // BACKEND: POST /pass-sales { memberId, branchId, staffId, drinkId, temp } -> one ledger row (server applies plan_config)
       const m = state.members[memberId];
-      if (!m || m.plan?.type !== "pass") return { ok: false, reason: "not-pass", message: "Not on The Round Pass." };
+      if (!m || m.plan?.type !== "pass") return { ok: false, reason: "not-pass", message: "Not on Three Pours Pass." };
       const P = select.passTier(m);
       const ps = select.passStatus(memberId, branchId, at); // every café today, from the ledger
       if (!ps.ok) return { ok: false, reason: ps.state === "used" ? "pass-used" : ps.state, message: ps.state === "used" ? "Today’s member coffee is used. This one is full price." : ps.title, status: ps };

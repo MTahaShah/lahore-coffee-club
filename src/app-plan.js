@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app-plan.js
+   Three Pours — app-plan.js
    Member app: plan picker (#/app/plan) and simulated payment
    (#/app/plan/pay): the LCC Pass (default) and cup packs ("At selected
    cafés"). Prices come from store.select.quote(), which reads data.js
@@ -184,7 +184,7 @@
                 ? html`<p class="t-small t-muted num">A new plan starts today; cups left on a pack don’t carry over.</p>`
                 : html`<p class="t-small t-muted">A monthly pass for money off, or prepaid cups. You can change whenever you like.</p>`}
             </div>
-            ${ui.segmented({ name: "plantype", label: "Plan type", value: draft.mode, options: [{ value: "pass", label: "The Round Pass" }, { value: "packs", label: "Cup packs" }] })}
+            ${ui.segmented({ name: "plantype", label: "Plan type", value: draft.mode, options: [{ value: "pass", label: "Three Pours Pass" }, { value: "packs", label: "Cup packs" }] })}
             <div class="plan-body" data-plan-body></div>
           </div>
           <div class="summary-bar" role="region" aria-label="Plan summary">
@@ -311,7 +311,7 @@
         const who = pay.method === "card" ? "Checking your card" : `Waiting for ${methodLabel(pay.method)}`;
         const line = pay.method === "card" ? "This takes a few seconds." : `Approve the request sent to ${pay.phone}.`;
         return html`<div class="pay-state" role="status">
-          ${ui.logoRing({ filled: 15, cls: "ring-loader", stagger: true })}
+          ${ui.pourLoader({ cls: "ring-loader" })}
           <p class="t-h3">${who}</p>
           <p class="t-small t-muted num">${line}</p>
         </div>`;

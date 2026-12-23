@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — cafe.css
+   Three Pours — cafe.css
    Café partner view (#/cafe): header, a slim rail (tablet) or segmented
    tabs (phone), and four sections. Black, white and cream; hairlines,
    not boxes; coffee colours only as small accents (BRAND.md).
@@ -354,7 +354,7 @@ p.cv-topup { font-size: var(--fs-28); line-height: 1.15; }
 }
 .ct-head { display: grid; gap: var(--space-3); padding-bottom: var(--space-3); border-bottom: var(--hairline); }
 .ct-head__id { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.ct-name { font-size: var(--fs-28); font-weight: 400; line-height: 1.1; }
+.ct-name { font-size: var(--fs-40); font-weight: 400; line-height: 1.1; }   /* Juliett: console page title */
 .ct-head__status { margin-top: 2px; font-size: var(--fs-14); }
 .ct-status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ct-status strong { font-weight: 600; }

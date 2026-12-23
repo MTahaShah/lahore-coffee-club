@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — explore.css
+   Three Pours — explore.css
    Explore pass (member app): the welcome and sign-in screens
    (app-welcome.js), Explore (app-explore.js), the four tabs, and
    Explore without the phone frame from 744px wide.
@@ -7,7 +7,7 @@
    Brief exceptions to BRAND.md / the Calm-down scale, approved for these
    screens only (see CLAUDE.md, "Explore pass"): Explore is white
    (#FFFFFF; Ink in dark mode), the search pill has a soft shadow
-   (0 3px 12px rgba(11,11,11,.08)), "The Round" is Montserrat SemiBold 34
+   (0 3px 12px rgba(11,11,11,.08)), "Three Pours" is Montserrat SemiBold 34
    on the welcome screen with a 17px line, and the sign-in buttons are
    54px Ink pills.
    ===================================================================== */
@@ -35,20 +35,12 @@
 .wl-ring__svg {
   width: min(52%, 208px);
   height: auto;
-  --rb-face: var(--logo-face);
-  --rb-side: var(--logo-side);
-  --rb-top: var(--logo-top);
+  animation: wl-mark 420ms var(--ease-ios, var(--ease)) both;
 }
-.wl-ring__svg .lr-brick {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: wl-brick 420ms var(--ease-ios, var(--ease)) both;
-  animation-delay: calc(var(--i, 0) * 55ms);
-}
-@keyframes wl-brick { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
-/* After the 15th brick (14 × 55ms + 420ms), the words rise 8px */
-.wl-copy, .wl-actions { animation: wl-rise 400ms var(--ease-ios, var(--ease)) 1190ms both; }
-.wl-actions { animation-delay: 1270ms; }
+@keyframes wl-mark { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+/* After the mark settles, the words rise 8px */
+.wl-copy, .wl-actions { animation: wl-rise 400ms var(--ease-ios, var(--ease)) 480ms both; }
+.wl-actions { animation-delay: 560ms; }
 @keyframes wl-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 .wl-copy { display: grid; gap: var(--space-2); padding-bottom: var(--space-7); }
@@ -279,7 +271,7 @@
 .xs__foot .btn--primary { flex: 1; }
 
 @media (prefers-reduced-motion: reduce) {
-  .wl-ring__svg .lr-brick, .wl-copy, .wl-actions { animation: none; }
+  .wl-ring__svg, .wl-copy, .wl-actions { animation: none; }
   .otp__box.has-caret::after { animation: none; }
   .xp-pill, .xcard__link { transition: none; }
   .xp-pill:active, .xcard__link:active { transform: none; }
@@ -395,7 +387,7 @@
   .stage.is-explore .xp-more { width: auto; }
   .stage.is-explore .xcard__link:hover .xcard__title { text-decoration: underline; text-underline-offset: 3px; }
 }
-/* Wide enough for one row: The Round · search · account */
+/* Wide enough for one row: Three Pours · search · account */
 @media (min-width: 1128px) {
   .stage.is-explore .xp-top { grid-template-columns: 1fr minmax(0, 720px) 1fr; grid-template-areas: "brand split links"; padding-bottom: var(--space-3); }
   .stage.is-explore .xp-split { width: 100%; }
@@ -415,9 +407,6 @@
   display: block;
   width: 56px;
   height: auto;
-  --rb-face: var(--logo-face);
-  --rb-side: var(--logo-side);
-  --rb-top: var(--logo-top);
 }
 .po .wl-head { margin-top: var(--space-5); }
 .po-for { margin: var(--space-3) 0 0; font-size: var(--fs-14); font-weight: 500; color: var(--ink); }

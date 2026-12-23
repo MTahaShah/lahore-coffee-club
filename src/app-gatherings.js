@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — app-gatherings.js
+   Three Pours — app-gatherings.js
    Café gatherings (Community-first pass): ticketed workshops, cuppings
    and Circles that a partner café hosts in its quiet hours. Every ticket
    includes one coffee, paid to the café when the guest checks in at the
@@ -35,7 +35,7 @@
   // Signed out ("Look around first"): nobody's ticket shows (Explore pass)
   const mineOf = (g) => (LCC.onboarding?.signedOut?.() ? null : g.mine);
   const seatsLine = (g) => (mineOf(g) ? "Your seat is booked" : g.past ? "Finished" : g.left <= 0 ? "Full" : `${g.left} of ${g.seats} seats left`);
-  // Versailles titles are five words at most (BRAND.md); longer ones are Montserrat
+  // Juliett titles are five words at most (BRAND.md); longer ones are Montserrat
   const titleCls = (t) => (t.split(/\s+/).length <= 5 ? "t-title" : "t-h2 g-title--long");
 
   /** One gathering as a card: a link to its page. */
@@ -261,7 +261,7 @@
     });
     const isoDay = new Date(g.at - new Date(g.at).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     const slug = g.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const fileName = `the-round-ticket-${slug}-${isoDay}.png`;
+    const fileName = `three-pours-ticket-${slug}-${isoDay}.png`;
     const show = W.walletPlatforms();
 
     function leadText() {
@@ -347,7 +347,7 @@
                 ${field("Name", S.fullName(m))}
               </dl>
               <div class="gt-qr">
-                <span class="gt-qr__ring" data-paint="ring" data-ring="15,260,118,22,14">${ui.brickRing({ total: 15, filled: 15, size: 260, radius: 118, length: 22, twist: 14, cls: "gt-ring" })}</span>
+                <span class="gt-qr__ring" data-paint="ring">${ui.pourTimer({ cls: "gt-ring" })}</span>
                 <div class="gt-qr__square" data-paint="box">
                   <div class="qr gt-qr__code" data-paint="qr" data-qr="${S.ticketPayload(t)}" role="img" aria-label="QR code for ticket ${S.ticketRef(t)}">${raw(ui.qrSvg(S.ticketPayload(t), { fallback: `Ticket ${S.ticketRef(t)}` }))}</div>
                 </div>

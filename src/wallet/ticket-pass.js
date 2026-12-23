@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — src/wallet/ticket-pass.js
+   Three Pours — src/wallet/ticket-pass.js
    A gathering ticket as wallet pass data. One plain ticket object is
    built from the booking, then shaped for each wallet:
 
@@ -36,11 +36,11 @@
     apple: {
       passTypeIdentifier: "pass.REPLACE_ME.theround.gathering",
       teamIdentifier: "REPLACE_TEAM_ID",
-      organizationName: "The Round",
+      organizationName: "Three Pours",
     },
     google: {
       issuerId: "REPLACE_ISSUER_ID",
-      issuerName: "The Round",
+      issuerName: "Three Pours",
     },
   };
 
@@ -115,7 +115,7 @@
       teamIdentifier: A.teamIdentifier,
       organizationName: A.organizationName,
       serialNumber: t.id,
-      description: `The Round gathering ticket: ${t.title}`,
+      description: `Three Pours gathering ticket: ${t.title}`,
       foregroundColor: rgb(COLOURS.paper),
       backgroundColor: rgb(COLOURS.ink),
       labelColor: rgb(t.accent),

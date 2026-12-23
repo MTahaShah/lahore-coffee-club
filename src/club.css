@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — club.css
+   Three Pours — club.css
    Member app (Pass 5): member card, Club tab, gifting, onboarding and
    the card being issued. Builds on base.css and app.css.
    ===================================================================== */
@@ -120,8 +120,8 @@
 .club-next__row .num { min-width: 96px; text-align: right; }
 
 /* Coffee passport: a closed book that opens ----------------------------
-   Ink cover (no brown surfaces), the wordmark in Paper with Cortado bricks,
-   the ring, and the title in Versailles foil (as the 3D passport in
+   Ink cover (no brown surfaces), the wordmark in Paper, mark-full with
+   its accent centre, and the title in Juliett foil (as the 3D passport in
    src/vendor/passport.js). Pages are --surface. Stamps are ink in
    --accent-text, the text-safe accent in both modes. */
 .passport { display: grid; gap: var(--space-4); }
@@ -171,7 +171,7 @@
   background-clip: text;
   color: transparent;
 }
-.pbook__foil--title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-16); letter-spacing: var(--track-display); margin-top: var(--space-4); }
+.pbook__foil--title { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-20); letter-spacing: var(--track-display); text-transform: uppercase; margin-top: var(--space-4); }
 .pbook__wordmark { position: relative; width: max(160px, 60%); line-height: 0; }
 .pbook__wordmark .logo, .pbook__wordmark svg { width: 100%; height: auto; }
 .pbook__crest { position: relative; width: 44%; line-height: 0; }
@@ -456,11 +456,11 @@
 .beans-sheet .row__main, .invite__list .row__main, .table .row__main, .beans-step__main { display: grid; gap: var(--space-1); }
 
 /* Circles ------------------------------------------------------------------
-   The mark is the brick ring (ui.brickRing): one brick per member slot.
-   Joined members are filled bricks (accent), empty slots hairline outlines. */
+   The mark is the seat ring (ui.seatRing): one seat per member slot.
+   Joined members are filled seats (accent), empty slots hairline outlines. */
 .circle-ring { position: relative; display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; }
 .circle-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.circle-ring .brick-ring { --brick-line: var(--line-strong); }
+.circle-ring .seat-ring { --seat-line: var(--line-strong); }
 .circle-ring--lg { width: 200px; height: 200px; }
 .circle-ring__center { display: grid; justify-items: center; gap: var(--space-1); }
 .circle-ring__n { font-size: var(--fs-40); line-height: 1; }
@@ -618,7 +618,7 @@
 /* Gathering ticket (#/app/tickets/:id): Wallet-style. An Ink card with
    Paper type (.theme-dark gives the dark-mode accent: Cortado #C8945E, or
    Matcha #A6C46A), boarding-pass fields in two columns, the QR on a Paper
-   square inside the brick ring. ticket-image.js draws the same card into
+   square inside the pour rings (ui.pourTimer). ticket-image.js draws the same card into
    the saved PNG from the data-paint marks, so keep them on what's drawn. */
 .gticket { display: grid; gap: var(--space-5); padding-bottom: var(--space-7); }
 .gt-lead { margin: 0; font-family: var(--font-sans); font-size: var(--fs-20); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
@@ -638,7 +638,6 @@
 .gt-qr { position: relative; justify-self: center; display: grid; place-items: center; width: 260px; height: 260px; }
 .gt-qr__ring { position: absolute; inset: 0; display: block; }
 .gt-qr__ring svg { display: block; width: 100%; height: 100%; }
-.gt-ring .brick.is-full { fill: var(--accent); }
 .gt-qr__square { position: relative; display: grid; place-items: center; width: 150px; height: 150px; border-radius: var(--r-card); background: var(--cream); }
 .gt-qr__code.qr { width: 130px; height: 130px; padding: 0; border-radius: 0; background: none; color: var(--black); }
 .gt-hint { margin: calc(var(--space-2) * -1) 0 0; font-size: var(--fs-12); line-height: 16px; letter-spacing: 0; text-align: center; color: var(--ink); opacity: 0.6; }

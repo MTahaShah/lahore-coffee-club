@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Round — admin.js
+   Three Pours — admin.js
    The LCC admin panel (#/admin), desktop-first. Demo sign-in: any four
    digits. Four sections, all reading the one ledger and the store:
 
@@ -47,7 +47,7 @@
     "pass-sale": "Pass sale", ticket: "Gathering ticket", "event-cup": "Gathering coffee",
   };
   const PAGE = 100;
-  const ADMIN = { id: "lcc-admin", name: "The Round Admin" };
+  const ADMIN = { id: "lcc-admin", name: "Three Pours Admin" };
 
   let session = null; // { at }, in memory only
 
@@ -101,8 +101,8 @@
         el.innerHTML = html`<div class="surface pd pd--signin">
           <form class="ct-setup" data-ad-signin novalidate>
             ${ui.logo("wordmark", { cls: "ct-setup__wordmark" })}
-            <h1 class="ct-name t-title">The Round Admin</h1>
-            <p class="t-body t-muted">For the team at The Round.</p>
+            <h1 class="ct-name t-title">Three Pours Admin</h1>
+            <p class="t-body t-muted">For the team at Three Pours.</p>
             <div class="field" data-invalid="${!!err}">
               <label class="field__label" for="ad-pin">Admin PIN</label>
               <input class="input ct-setup__input num" id="ad-pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="ad-pin-hint ad-pin-err" aria-invalid="${!!err}">
