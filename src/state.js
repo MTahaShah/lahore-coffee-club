@@ -764,7 +764,7 @@
       if (m.plan.type === "pass") {
         // No cups on the Pass; only complimentary ones (Beans, passport) spend here
         const left = Math.max(0, select.balance(memberId).left);
-        return { type: "pass", left, of: left, used: 0, cap, bonus: left > 0, label: left ? `${fmt.cups(left)} complimentary` : "Three Pours Pass · member price" };
+        return { type: "pass", left, of: left, used: 0, cap, bonus: left > 0, label: left ? `${fmt.cups(left)} complimentary` : "Three Pours Pass · member coffee" };
       }
       if (m.plan.type === "brand") {
         const b = state.brands[m.plan.brandId];

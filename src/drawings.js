@@ -2,7 +2,11 @@
    Three Pours — drawings.js
    The pictures from docs/three-pours/screens/source/ (Main, Gathering,
    Tickets, Cafe), used where a gathering or café has no photo:
-     tote    a canvas tote bag being painted   (workshops, cuppings)
+     tote    a canvas tote bag being painted   (painting)
+     latte   a latte from above with a heart    (latte art, other workshops)
+     cupping three cupping bowls and a spoon    (cuppings, tastings)
+     pourover a kettle pouring into a dripper   (pour-over, brew bars)
+     sketch  an open sketchbook, pencil, cup    (sketching)
      book    an open book beside a cup          (reading, book circles)
      skyline morning sun behind domes           (runs)
      cafe    a brick café front                 (cafés)
@@ -14,7 +18,7 @@
    it; ticket-image.js paints it).
 
    LCC.drawings.svg(kind, { label, cls, viewBox, slice })
-   LCC.drawings.kindFor(gathering)  -> "tote" | "book" | "skyline"
+   LCC.drawings.kindFor(gathering)  -> a kind above
    LCC.drawings.picture(item, { cls, viewBox, kind }): the photo if there
    is one, else the drawing.
    ===================================================================== */
@@ -80,6 +84,81 @@
         `<path d="M0 146h292v30H0z" ${f("ink")}/>` +
         `<path d="M20 161h36M84 161h36M148 161h36M212 161h36" ${st("paper", 3)}/>`,
     },
+    latte: {
+      box: [0, 0, 390, 260],
+      label: "A latte from above with a poured heart",
+      body: () =>
+        `<rect width="390" height="260" ${f("stone")}/>` +
+        `<circle cx="195" cy="130" r="96" ${f("paper")}/>` +
+        `<circle cx="195" cy="130" r="96" ${st("shade", 3)}/>` +
+        `<circle cx="195" cy="130" r="74" ${f("shade")}/>` +
+        `<path d="M256 116h34a14 14 0 0 1 0 28h-34z" ${f("paper")}/>` +
+        `<path d="M256 116h34a14 14 0 0 1 0 28h-34" ${st("shade", 3)}/>` +
+        `<circle cx="195" cy="130" r="68" ${f("paper")}/>` +
+        `<circle cx="195" cy="130" r="58" ${f("brown")}/>` +
+        `<circle cx="195" cy="130" r="50" ${f("tan")}/>` +
+        `<path d="M195 170c-30-18-42-36-36-52 5-13 22-15 30-4 3 4 5 8 6 12 1-4 3-8 6-12 8-11 25-9 30 4 6 16-6 34-36 52z" ${f("paper")}/>` +
+        `<path d="M195 112v54" ${st("tan", 3, ";stroke-linecap:round")}/>` +
+        `<path d="M70 196l46-40" ${st("grey", 6, ";stroke-linecap:round")}/>` +
+        `<ellipse cx="124" cy="149" rx="12" ry="8" transform="rotate(-41 124 149)" ${f("grey")}/>`,
+    },
+    cupping: {
+      box: [0, 0, 390, 260],
+      label: "Three cupping bowls in a row with a spoon",
+      body: () => {
+        const bowl = (x) =>
+          `<circle cx="${x}" cy="128" r="44" ${f("paper")}/>` +
+          `<circle cx="${x}" cy="128" r="44" ${st("shade", 3)}/>` +
+          `<circle cx="${x}" cy="128" r="35" ${f("brown")}/>` +
+          `<circle cx="${x}" cy="128" r="35" ${st("tan", 4, ";stroke-dasharray:6 5")}/>`;
+        let beans = "";
+        [[70, 214], [96, 222], [122, 210], [292, 216], [318, 208]].forEach(([x, y], i) => {
+          beans += `<ellipse cx="${x}" cy="${y}" rx="9" ry="6" transform="rotate(${i * 35} ${x} ${y})" ${f("brown")}/>` +
+            `<path d="M${x - 6} ${y}h12" transform="rotate(${i * 35} ${x} ${y})" ${st("tan", 2)}/>`;
+        });
+        return `<rect width="390" height="260" ${f("stone")}/>` +
+          `<rect y="60" width="390" height="136" ${f("floor")}/>` +
+          bowl(97) + bowl(195) + bowl(293) +
+          `<path d="M150 74l92 108" ${st("grey", 6, ";stroke-linecap:round")}/>` +
+          `<ellipse cx="148" cy="70" rx="12" ry="9" transform="rotate(50 148 70)" ${f("grey")}/>` +
+          beans;
+      },
+    },
+    pourover: {
+      box: [0, 0, 390, 260],
+      label: "Water poured from a kettle into a pour-over dripper",
+      body: () =>
+        `<rect width="390" height="260" ${f("stone")}/>` +
+        `<rect y="206" width="390" height="54" ${f("floor")}/>` +
+        `<path d="M196 150h76l-8 56h-60z" ${f("paper")}/>` +
+        `<path d="M206 180h56l-4 26h-48z" ${f("brown")}/>` +
+        `<path d="M272 160c18 0 18 30 0 30" ${st("paper", 6)}/>` +
+        `<path d="M188 104h100l-30 40h-40z" ${f("ink")}/>` +
+        `<path d="M200 104l28 34h20l28-34" ${f("paper")}/>` +
+        `<path d="M186 144h104v8H186z" ${f("ink")}/>` +
+        `<path d="M64 136h70l8 70H56z" ${f("ink")}/>` +
+        `<path d="M80 136c0-22 38-22 38 0" ${st("ink", 6)}/>` +
+        `<path d="M134 150l38-48" ${st("ink", 8, ";stroke-linecap:round")}/>` +
+        `<path d="M172 102c22-8 46 0 60 10" ${st("grey", 3, ";stroke-linecap:round")}/>` +
+        `<path d="M234 118v6M234 132v4" ${st("grey", 3, ";stroke-linecap:round")}/>`,
+    },
+    sketch: {
+      box: [0, 0, 390, 260],
+      label: "An open sketchbook with a pencil and a cup",
+      body: () =>
+        `<rect width="390" height="260" ${f("stone")}/>` +
+        `<rect y="206" width="390" height="54" ${f("floor")}/>` +
+        `<path d="M58 70h120v136H58zM182 70h120v136H182z" ${f("paper")}/>` +
+        `<path d="M178 70h4v136h-4z" ${f("shade")}/>` +
+        `<path d="M92 160h52l-6 26h-40zM144 166c10 0 10 14 0 14" ${st("grey", 3, ";stroke-linejoin:round")}/>` +
+        `<path d="M104 146c4-10-4-14 0-24M120 146c4-10-4-14 0-24" ${st("grey", 3, ";stroke-linecap:round")}/>` +
+        `<path d="M206 110c20-10 40 6 60-4M206 134c24-8 44 6 70-2M206 158c18-6 34 4 52 0" ${st("grey", 3, ";stroke-linecap:round")}/>` +
+        `<path d="M212 196l70-70" ${st("tan", 10, ";stroke-linecap:butt")}/>` +
+        `<path d="M282 126l10-10-4 14z" ${f("ink")}/>` +
+        `<path d="M318 156h48l-6 50h-36z" ${f("ink")}/>` +
+        `<path d="M322 162h40" ${st("brown", 6)}/>` +
+        `<path d="M366 168c14 0 14 22 0 22" ${st("ink", 5)}/>`,
+    },
     cafe: {
       box: [0, 0, 390, 230],
       label: "A brick café front with arched windows",
@@ -113,12 +192,23 @@
     return `<svg class="tp-draw ${esc(cls)}" data-drawing="${kind}" viewBox="${vb}" preserveAspectRatio="xMidYMid ${slice ? "slice" : "meet"}" ${a11y} focusable="false">${k.body()}</svg>`;
   }
 
-  /** Workshops and cuppings get the tote, reading and circles the book, runs the skyline. */
+  /** A drawing that suits the gathering: runs the skyline, reading and
+      circles the book, latte art the latte, cuppings and tastings the
+      bowls, pour-over and brew bars the dripper, sketching the
+      sketchbook, painting the tote; other workshops the latte, club
+      evenings the café front. */
   function kindFor(g) {
     if (!g) return "cafe";
-    if (g.type === "run") return "skyline";
-    if (g.type === "reading" || g.type === "circle" || /book|read/i.test(g.title || "")) return "book";
-    return "tote";
+    const t = g.title || "";
+    if (g.type === "run" || /\brun\b/i.test(t)) return "skyline";
+    if (g.type === "reading" || g.type === "circle" || /book|read/i.test(t)) return "book";
+    if (/latte/i.test(t)) return "latte";
+    if (g.type === "cupping" || /cupping|tasting/i.test(t)) return "cupping";
+    if (/pour|brew|filter/i.test(t)) return "pourover";
+    if (/sketch|draw/i.test(t)) return "sketch";
+    if (/paint|tote/i.test(t)) return "tote";
+    if (g.type === "workshop") return "latte";
+    return "cafe";
   }
 
   /** A photo when the item has one, else its drawing. */

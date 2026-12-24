@@ -7832,7 +7832,7 @@ export function createContactShadow(THREE, groundY) {
       if (m.plan.type === "pass") {
         // No cups on the Pass; only complimentary ones (Beans, passport) spend here
         const left = Math.max(0, select.balance(memberId).left);
-        return { type: "pass", left, of: left, used: 0, cap, bonus: left > 0, label: left ? `${fmt.cups(left)} complimentary` : "Three Pours Pass · member price" };
+        return { type: "pass", left, of: left, used: 0, cap, bonus: left > 0, label: left ? `${fmt.cups(left)} complimentary` : "Three Pours Pass · member coffee" };
       }
       if (m.plan.type === "brand") {
         const b = state.brands[m.plan.brandId];
@@ -11367,7 +11367,11 @@ export function createContactShadow(THREE, groundY) {
    Three Pours — drawings.js
    The pictures from docs/three-pours/screens/source/ (Main, Gathering,
    Tickets, Cafe), used where a gathering or café has no photo:
-     tote    a canvas tote bag being painted   (workshops, cuppings)
+     tote    a canvas tote bag being painted   (painting)
+     latte   a latte from above with a heart    (latte art, other workshops)
+     cupping three cupping bowls and a spoon    (cuppings, tastings)
+     pourover a kettle pouring into a dripper   (pour-over, brew bars)
+     sketch  an open sketchbook, pencil, cup    (sketching)
      book    an open book beside a cup          (reading, book circles)
      skyline morning sun behind domes           (runs)
      cafe    a brick café front                 (cafés)
@@ -11379,7 +11383,7 @@ export function createContactShadow(THREE, groundY) {
    it; ticket-image.js paints it).
 
    LCC.drawings.svg(kind, { label, cls, viewBox, slice })
-   LCC.drawings.kindFor(gathering)  -> "tote" | "book" | "skyline"
+   LCC.drawings.kindFor(gathering)  -> a kind above
    LCC.drawings.picture(item, { cls, viewBox, kind }): the photo if there
    is one, else the drawing.
    ===================================================================== */
@@ -11445,6 +11449,81 @@ export function createContactShadow(THREE, groundY) {
         `<path d="M0 146h292v30H0z" ${f("ink")}/>` +
         `<path d="M20 161h36M84 161h36M148 161h36M212 161h36" ${st("paper", 3)}/>`,
     },
+    latte: {
+      box: [0, 0, 390, 260],
+      label: "A latte from above with a poured heart",
+      body: () =>
+        `<rect width="390" height="260" ${f("stone")}/>` +
+        `<circle cx="195" cy="130" r="96" ${f("paper")}/>` +
+        `<circle cx="195" cy="130" r="96" ${st("shade", 3)}/>` +
+        `<circle cx="195" cy="130" r="74" ${f("shade")}/>` +
+        `<path d="M256 116h34a14 14 0 0 1 0 28h-34z" ${f("paper")}/>` +
+        `<path d="M256 116h34a14 14 0 0 1 0 28h-34" ${st("shade", 3)}/>` +
+        `<circle cx="195" cy="130" r="68" ${f("paper")}/>` +
+        `<circle cx="195" cy="130" r="58" ${f("brown")}/>` +
+        `<circle cx="195" cy="130" r="50" ${f("tan")}/>` +
+        `<path d="M195 170c-30-18-42-36-36-52 5-13 22-15 30-4 3 4 5 8 6 12 1-4 3-8 6-12 8-11 25-9 30 4 6 16-6 34-36 52z" ${f("paper")}/>` +
+        `<path d="M195 112v54" ${st("tan", 3, ";stroke-linecap:round")}/>` +
+        `<path d="M70 196l46-40" ${st("grey", 6, ";stroke-linecap:round")}/>` +
+        `<ellipse cx="124" cy="149" rx="12" ry="8" transform="rotate(-41 124 149)" ${f("grey")}/>`,
+    },
+    cupping: {
+      box: [0, 0, 390, 260],
+      label: "Three cupping bowls in a row with a spoon",
+      body: () => {
+        const bowl = (x) =>
+          `<circle cx="${x}" cy="128" r="44" ${f("paper")}/>` +
+          `<circle cx="${x}" cy="128" r="44" ${st("shade", 3)}/>` +
+          `<circle cx="${x}" cy="128" r="35" ${f("brown")}/>` +
+          `<circle cx="${x}" cy="128" r="35" ${st("tan", 4, ";stroke-dasharray:6 5")}/>`;
+        let beans = "";
+        [[70, 214], [96, 222], [122, 210], [292, 216], [318, 208]].forEach(([x, y], i) => {
+          beans += `<ellipse cx="${x}" cy="${y}" rx="9" ry="6" transform="rotate(${i * 35} ${x} ${y})" ${f("brown")}/>` +
+            `<path d="M${x - 6} ${y}h12" transform="rotate(${i * 35} ${x} ${y})" ${st("tan", 2)}/>`;
+        });
+        return `<rect width="390" height="260" ${f("stone")}/>` +
+          `<rect y="60" width="390" height="136" ${f("floor")}/>` +
+          bowl(97) + bowl(195) + bowl(293) +
+          `<path d="M150 74l92 108" ${st("grey", 6, ";stroke-linecap:round")}/>` +
+          `<ellipse cx="148" cy="70" rx="12" ry="9" transform="rotate(50 148 70)" ${f("grey")}/>` +
+          beans;
+      },
+    },
+    pourover: {
+      box: [0, 0, 390, 260],
+      label: "Water poured from a kettle into a pour-over dripper",
+      body: () =>
+        `<rect width="390" height="260" ${f("stone")}/>` +
+        `<rect y="206" width="390" height="54" ${f("floor")}/>` +
+        `<path d="M196 150h76l-8 56h-60z" ${f("paper")}/>` +
+        `<path d="M206 180h56l-4 26h-48z" ${f("brown")}/>` +
+        `<path d="M272 160c18 0 18 30 0 30" ${st("paper", 6)}/>` +
+        `<path d="M188 104h100l-30 40h-40z" ${f("ink")}/>` +
+        `<path d="M200 104l28 34h20l28-34" ${f("paper")}/>` +
+        `<path d="M186 144h104v8H186z" ${f("ink")}/>` +
+        `<path d="M64 136h70l8 70H56z" ${f("ink")}/>` +
+        `<path d="M80 136c0-22 38-22 38 0" ${st("ink", 6)}/>` +
+        `<path d="M134 150l38-48" ${st("ink", 8, ";stroke-linecap:round")}/>` +
+        `<path d="M172 102c22-8 46 0 60 10" ${st("grey", 3, ";stroke-linecap:round")}/>` +
+        `<path d="M234 118v6M234 132v4" ${st("grey", 3, ";stroke-linecap:round")}/>`,
+    },
+    sketch: {
+      box: [0, 0, 390, 260],
+      label: "An open sketchbook with a pencil and a cup",
+      body: () =>
+        `<rect width="390" height="260" ${f("stone")}/>` +
+        `<rect y="206" width="390" height="54" ${f("floor")}/>` +
+        `<path d="M58 70h120v136H58zM182 70h120v136H182z" ${f("paper")}/>` +
+        `<path d="M178 70h4v136h-4z" ${f("shade")}/>` +
+        `<path d="M92 160h52l-6 26h-40zM144 166c10 0 10 14 0 14" ${st("grey", 3, ";stroke-linejoin:round")}/>` +
+        `<path d="M104 146c4-10-4-14 0-24M120 146c4-10-4-14 0-24" ${st("grey", 3, ";stroke-linecap:round")}/>` +
+        `<path d="M206 110c20-10 40 6 60-4M206 134c24-8 44 6 70-2M206 158c18-6 34 4 52 0" ${st("grey", 3, ";stroke-linecap:round")}/>` +
+        `<path d="M212 196l70-70" ${st("tan", 10, ";stroke-linecap:butt")}/>` +
+        `<path d="M282 126l10-10-4 14z" ${f("ink")}/>` +
+        `<path d="M318 156h48l-6 50h-36z" ${f("ink")}/>` +
+        `<path d="M322 162h40" ${st("brown", 6)}/>` +
+        `<path d="M366 168c14 0 14 22 0 22" ${st("ink", 5)}/>`,
+    },
     cafe: {
       box: [0, 0, 390, 230],
       label: "A brick café front with arched windows",
@@ -11478,12 +11557,23 @@ export function createContactShadow(THREE, groundY) {
     return `<svg class="tp-draw ${esc(cls)}" data-drawing="${kind}" viewBox="${vb}" preserveAspectRatio="xMidYMid ${slice ? "slice" : "meet"}" ${a11y} focusable="false">${k.body()}</svg>`;
   }
 
-  /** Workshops and cuppings get the tote, reading and circles the book, runs the skyline. */
+  /** A drawing that suits the gathering: runs the skyline, reading and
+      circles the book, latte art the latte, cuppings and tastings the
+      bowls, pour-over and brew bars the dripper, sketching the
+      sketchbook, painting the tote; other workshops the latte, club
+      evenings the café front. */
   function kindFor(g) {
     if (!g) return "cafe";
-    if (g.type === "run") return "skyline";
-    if (g.type === "reading" || g.type === "circle" || /book|read/i.test(g.title || "")) return "book";
-    return "tote";
+    const t = g.title || "";
+    if (g.type === "run" || /\brun\b/i.test(t)) return "skyline";
+    if (g.type === "reading" || g.type === "circle" || /book|read/i.test(t)) return "book";
+    if (/latte/i.test(t)) return "latte";
+    if (g.type === "cupping" || /cupping|tasting/i.test(t)) return "cupping";
+    if (/pour|brew|filter/i.test(t)) return "pourover";
+    if (/sketch|draw/i.test(t)) return "sketch";
+    if (/paint|tote/i.test(t)) return "tote";
+    if (g.type === "workshop") return "latte";
+    return "cafe";
   }
 
   /** A photo when the item has one, else its drawing. */
@@ -16418,7 +16508,7 @@ export function createContactShadow(THREE, groundY) {
         if (who.id !== member().id) return;
         closeCupAlert(entry.id);
         // An LCC Pass sale undone at the counter: no cup was used, the day's discount comes back
-        if (entry.type === "pass-sale") return ui.toast("Member price undone. Today’s member coffee is back.", { iconName: "check", duration: 6000 });
+        if (entry.type === "pass-sale") return ui.toast("Member coffee undone. Today’s member coffee is back.", { iconName: "check", duration: 6000 });
         const p = S.plansOf(who.id).find((x) => x.cycle === entry.cycle);
         ui.toast(`Cup returned. ${S.pickupPlace(entry.cafeId)} undid the ${S.entryDrinkName(entry)}${p ? `; ${fmt.cups(p.left)} left on your ${p.name}` : ""}.`, { iconName: "check", duration: 6000 });
       }));
@@ -17630,7 +17720,7 @@ export function createContactShadow(THREE, groundY) {
             : html`<p class="tp-row__line">${item.hot != null ? "Served hot." : "Served iced."}</p>`}
           <p class="order-sheet__cover num" data-order-cover>${coverLine(p)}</p>
           ${use ? html`<p class="t-small t-faint">Or show your pass at the counter: they see this drink when they scan it. Nothing is spent until then.</p>`
-            : S.isPass() ? html`<p class="t-small t-faint">Or show your pass: the counter sees this drink and takes the member price.</p>`
+            : S.isPass() ? html`<p class="t-small t-faint">Or show your pass: the counter sees this drink and takes off the café’s member offer.</p>`
             : html`<p class="tp-row__line">No cups to use here right now. You can still order and pay for it.</p>`}`,
         foot: html`<button type="button" class="btn btn--primary btn--block" data-pickup-order>Order for pickup</button>
           ${use ? html`<button type="button" class="btn btn--secondary btn--block" data-use-cup>Use a cup at the counter</button>`
@@ -21157,6 +21247,7 @@ export function createContactShadow(THREE, groundY) {
       const p = new Path2D();
       if (t === "rect") p.rect(a("x"), a("y"), +(n.getAttribute("width") || 0), +(n.getAttribute("height") || 0));
       else if (t === "circle") p.arc(a("cx"), a("cy"), a("r"), 0, Math.PI * 2);
+      else if (t === "ellipse") p.ellipse(a("cx"), a("cy"), a("rx"), a("ry"), 0, 0, Math.PI * 2);
       else if (t === "path") return new Path2D(n.getAttribute("d") || "");
       else return null;
       return p;
@@ -21177,12 +21268,19 @@ export function createContactShadow(THREE, groundY) {
         const path = shapeOf(n);
         if (!path) return;
         const cs = getComputedStyle(n);
+        x.save();
+        // rotate(a cx cy), the one transform the drawings use
+        const rot = /rotate\(\s*([-\d.]+)(?:[ ,]+([-\d.]+)[ ,]+([-\d.]+))?\s*\)/.exec(n.getAttribute("transform") || "");
+        if (rot) { const cx = +(rot[2] || 0), cy = +(rot[3] || 0); x.translate(cx, cy); x.rotate((+rot[1] * Math.PI) / 180); x.translate(-cx, -cy); }
         if (cs.fill && cs.fill !== "none") { x.fillStyle = cs.fill; x.fill(path); }
         if (cs.stroke && cs.stroke !== "none") {
           x.strokeStyle = cs.stroke; x.lineWidth = parseFloat(cs.strokeWidth) || 1;
           x.lineCap = cs.strokeLinecap || "butt"; x.lineJoin = cs.strokeLinejoin || "miter";
+          const dash = cs.strokeDasharray && cs.strokeDasharray !== "none" ? cs.strokeDasharray.split(/[\s,]+/).map(parseFloat).filter((v) => !isNaN(v)) : [];
+          x.setLineDash(dash);
           x.stroke(path);
         }
+        x.restore();
       });
     };
     walk(svg);
@@ -21392,6 +21490,10 @@ export function createContactShadow(THREE, groundY) {
   }
   /** Full refund until a day before it starts (demo policy, shown on the page). */
   const refundBy = (x) => x.at - 24 * 60 * 60 * 1000;
+  /** The refund line: the deadline while it's still ahead, never a date that has passed. */
+  const refundLine = (x, now = Date.now()) => (now >= refundBy(x)
+    ? "Refunds have closed for this one."
+    : `Full refund until ${new Date(refundBy(x)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}, ${clock(refundBy(x))}. After that, pass your ticket to a friend.`);
   const rowHtml = (ic, title, line, href = null) => {
     const inner = html`<span class="tp-row__tile" aria-hidden="true">${icon(ic, { size: 20 })}</span>
       <span class="tp-row__main"><span class="tp-row__title">${title}</span><span class="tp-row__line">${line}</span></span>
@@ -21421,6 +21523,7 @@ export function createContactShadow(THREE, groundY) {
     const paint = () => {
       const n = $("[data-g-bar]", view); if (n && !n.contains(document.activeElement)) n.innerHTML = barHtml().s;
       const s = $("[data-g-seats]", view); if (s) s.textContent = seatsLine(g());
+      const r = $("[data-g-refund]", view); if (r) r.textContent = refundLine(g());
     };
 
     /* The booking sheet ------------------------------------------------ */
@@ -21540,7 +21643,7 @@ export function createContactShadow(THREE, groundY) {
             </div>
             <section class="tpg-sec" aria-labelledby="g-refund">
               <h2 class="tpg-h2" id="g-refund">If plans change</h2>
-              <p class="tp-meta">Full refund until ${new Date(refundBy(x)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}, ${clock(refundBy(x))}. After that, pass your ticket to a friend.</p>
+              <p class="tp-meta" data-g-refund>${refundLine(x)}</p>
             </section>
             <section class="tpg-sec" aria-labelledby="g-host">
               <h2 class="tpg-h2" id="g-host">Your host</h2>
@@ -21707,7 +21810,12 @@ export function createContactShadow(THREE, groundY) {
     const isoDay = new Date(g.at - new Date(g.at).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     const slug = g.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const fileName = `three-pours-ticket-${slug}-${isoDay}.png`;
-    const show = W.walletPlatforms();
+    // The official badges aren't in the repo yet (src/logos/wallet/ holds
+    // placeholders marked data-placeholder): members see no badge until
+    // the real files replace them.
+    const badgeReady = (id) => { const tpl = document.getElementById(`badge-${id}`); return !!tpl && !/data-placeholder|placeholder: add official file/i.test(tpl.innerHTML); };
+    const plat = W.walletPlatforms();
+    const show = { apple: plat.apple && badgeReady("apple-wallet"), google: plat.google && badgeReady("google-wallet") };
     const leadText = () => {
       const x = S.ticket(ticketId);
       if (x.checkIn) return `Checked in at ${fmt.time(x.checkIn.at)}. Enjoy.`;
@@ -23128,7 +23236,7 @@ export function createContactShadow(THREE, groundY) {
     if (S.isFree(m)) { href = "#/app/offer"; line = "Get the Pass"; }
     else if (S.isPass(m.id)) {
       const ps = S.passStatus(m.id);
-      line = ps.state === "available" ? "Your member price is ready"
+      line = ps.state === "available" ? "Your member coffee is ready"
         : ps.state === "second" ? "Your second coffee is ready"
         : ps.state === "used" ? `Used today at ${S.pickupPlace(ps.day.last.cafeId)}. Back tomorrow.`
         : ps.state === "visit" ? "Used today. Back tomorrow."

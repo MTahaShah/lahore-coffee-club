@@ -357,7 +357,11 @@ explore.css, the Three Pours layer for the member app: `.tp-*` shared
 pieces, `.tpx` Explore, `.tpp` Pass, `.tpf` Profile, `.tpg` gathering,
 `.tpb` booking sheet, `.tpt` tickets, `.tpc` café pages, welcome). Drawings:
 `src/drawings.js` (`LCC.drawings.svg(kind)`, `picture(item)`, `kindFor(g)`;
-tote, book, skyline, café front, from the source files). Their colours are
+tote, book, skyline, café front from the source files, plus latte, cupping,
+pourover and sketch in the same style). `kindFor`: runs skyline, reading
+and circles book, latte art latte, cuppings and tastings cupping, pour-over
+and brew bars pourover, sketching sketch, painting tote (only), other
+workshops latte, club evenings the café front. Their colours are
 fixed `--draw-*` tokens (base.css), the same in every look; only the mark
 inside the tote turns green in Matcha.
 
@@ -385,7 +389,8 @@ inside the tote turns green in Matcha.
 - Gathering (`#/app/gatherings/:id`, full height in the detail sheet):
   drawing on top with a round back button, the page rising over it, the
   facts card (when and seats, the café and host, coffee included), "If
-  plans change" (full refund until 24 hours before; demo policy), the host,
+  plans change" (full refund until 24 hours before; demo policy; once that
+  has passed: "Refunds have closed for this one."), the host,
   and a fixed bar (price, Book a seat; "Get the Pass to book" for free
   accounts). Booking opens `#book-sheet`: seats (one per member for now:
   `bookGathering` writes one ticket and the ledger was not changed),
@@ -398,7 +403,9 @@ inside the tote turns green in Matcha.
   Circles. The ticket (`#/app/tickets/:id`) is the paper ticket: a
   drawing strip, title, place, big date and time (Juliett 30), a dashed
   tear line with notches, the QR (132px) and Name / Seats / Coffee; paper
-  in every look. Wallet badges and "Save image" as before; ticket-image.js
+  in every look. Wallet badges stay hidden while `src/logos/wallet/` holds
+  placeholders (they show once the official files replace them); "Save
+  image" as before; ticket-image.js
   also paints `data-paint="drawing"`, `"tear"` and `"notch"`, and loads
   Juliett first. File name `three-pours-ticket-<gathering>-<date>.png`.
 - Café and brand pages (full height): the café front drawing, name, "area
@@ -840,7 +847,7 @@ inside the tote turns green in Matcha.
   months are a Classic 16 pack a month. Brand plan definitions stay in
   `data.js` only because they mark Double Shot as a chain; the code still
   reads the old types if a device sends one.
-- Member app: a pass-sale undo says "Member price undone. Today's member
+- Member app: a pass-sale undo says "Member coffee undone. Today's member
   coffee is back."; a cup undo keeps "Cup returned".
 - Seed: `earlierHistory` gives most background members who came to a café
   this month one earlier coffee there, so "New customers this month" is

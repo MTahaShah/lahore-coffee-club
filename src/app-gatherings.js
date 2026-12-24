@@ -93,6 +93,10 @@
   }
   /** Full refund until a day before it starts (demo policy, shown on the page). */
   const refundBy = (x) => x.at - 24 * 60 * 60 * 1000;
+  /** The refund line: the deadline while it's still ahead, never a date that has passed. */
+  const refundLine = (x, now = Date.now()) => (now >= refundBy(x)
+    ? "Refunds have closed for this one."
+    : `Full refund until ${new Date(refundBy(x)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}, ${clock(refundBy(x))}. After that, pass your ticket to a friend.`);
   const rowHtml = (ic, title, line, href = null) => {
     const inner = html`<span class="tp-row__tile" aria-hidden="true">${icon(ic, { size: 20 })}</span>
       <span class="tp-row__main"><span class="tp-row__title">${title}</span><span class="tp-row__line">${line}</span></span>
@@ -122,6 +126,7 @@
     const paint = () => {
       const n = $("[data-g-bar]", view); if (n && !n.contains(document.activeElement)) n.innerHTML = barHtml().s;
       const s = $("[data-g-seats]", view); if (s) s.textContent = seatsLine(g());
+      const r = $("[data-g-refund]", view); if (r) r.textContent = refundLine(g());
     };
 
     /* The booking sheet ------------------------------------------------ */
@@ -241,7 +246,7 @@
             </div>
             <section class="tpg-sec" aria-labelledby="g-refund">
               <h2 class="tpg-h2" id="g-refund">If plans change</h2>
-              <p class="tp-meta">Full refund until ${new Date(refundBy(x)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}, ${clock(refundBy(x))}. After that, pass your ticket to a friend.</p>
+              <p class="tp-meta" data-g-refund>${refundLine(x)}</p>
             </section>
             <section class="tpg-sec" aria-labelledby="g-host">
               <h2 class="tpg-h2" id="g-host">Your host</h2>
@@ -408,7 +413,12 @@
     const isoDay = new Date(g.at - new Date(g.at).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     const slug = g.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const fileName = `three-pours-ticket-${slug}-${isoDay}.png`;
-    const show = W.walletPlatforms();
+    // The official badges aren't in the repo yet (src/logos/wallet/ holds
+    // placeholders marked data-placeholder): members see no badge until
+    // the real files replace them.
+    const badgeReady = (id) => { const tpl = document.getElementById(`badge-${id}`); return !!tpl && !/data-placeholder|placeholder: add official file/i.test(tpl.innerHTML); };
+    const plat = W.walletPlatforms();
+    const show = { apple: plat.apple && badgeReady("apple-wallet"), google: plat.google && badgeReady("google-wallet") };
     const leadText = () => {
       const x = S.ticket(ticketId);
       if (x.checkIn) return `Checked in at ${fmt.time(x.checkIn.at)}. Enjoy.`;

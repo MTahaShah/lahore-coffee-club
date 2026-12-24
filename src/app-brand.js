@@ -130,7 +130,7 @@
             : html`<p class="tp-row__line">${item.hot != null ? "Served hot." : "Served iced."}</p>`}
           <p class="order-sheet__cover num" data-order-cover>${coverLine(p)}</p>
           ${use ? html`<p class="t-small t-faint">Or show your pass at the counter: they see this drink when they scan it. Nothing is spent until then.</p>`
-            : S.isPass() ? html`<p class="t-small t-faint">Or show your pass: the counter sees this drink and takes the member price.</p>`
+            : S.isPass() ? html`<p class="t-small t-faint">Or show your pass: the counter sees this drink and takes off the café’s member offer.</p>`
             : html`<p class="tp-row__line">No cups to use here right now. You can still order and pay for it.</p>`}`,
         foot: html`<button type="button" class="btn btn--primary btn--block" data-pickup-order>Order for pickup</button>
           ${use ? html`<button type="button" class="btn btn--secondary btn--block" data-use-cup>Use a cup at the counter</button>`

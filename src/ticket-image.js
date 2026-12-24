@@ -195,6 +195,7 @@
       const p = new Path2D();
       if (t === "rect") p.rect(a("x"), a("y"), +(n.getAttribute("width") || 0), +(n.getAttribute("height") || 0));
       else if (t === "circle") p.arc(a("cx"), a("cy"), a("r"), 0, Math.PI * 2);
+      else if (t === "ellipse") p.ellipse(a("cx"), a("cy"), a("rx"), a("ry"), 0, 0, Math.PI * 2);
       else if (t === "path") return new Path2D(n.getAttribute("d") || "");
       else return null;
       return p;
@@ -215,12 +216,19 @@
         const path = shapeOf(n);
         if (!path) return;
         const cs = getComputedStyle(n);
+        x.save();
+        // rotate(a cx cy), the one transform the drawings use
+        const rot = /rotate\(\s*([-\d.]+)(?:[ ,]+([-\d.]+)[ ,]+([-\d.]+))?\s*\)/.exec(n.getAttribute("transform") || "");
+        if (rot) { const cx = +(rot[2] || 0), cy = +(rot[3] || 0); x.translate(cx, cy); x.rotate((+rot[1] * Math.PI) / 180); x.translate(-cx, -cy); }
         if (cs.fill && cs.fill !== "none") { x.fillStyle = cs.fill; x.fill(path); }
         if (cs.stroke && cs.stroke !== "none") {
           x.strokeStyle = cs.stroke; x.lineWidth = parseFloat(cs.strokeWidth) || 1;
           x.lineCap = cs.strokeLinecap || "butt"; x.lineJoin = cs.strokeLinejoin || "miter";
+          const dash = cs.strokeDasharray && cs.strokeDasharray !== "none" ? cs.strokeDasharray.split(/[\s,]+/).map(parseFloat).filter((v) => !isNaN(v)) : [];
+          x.setLineDash(dash);
           x.stroke(path);
         }
+        x.restore();
       });
     };
     walk(svg);

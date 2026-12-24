@@ -143,7 +143,7 @@
     if (S.isFree(m)) { href = "#/app/offer"; line = "Get the Pass"; }
     else if (S.isPass(m.id)) {
       const ps = S.passStatus(m.id);
-      line = ps.state === "available" ? "Your member price is ready"
+      line = ps.state === "available" ? "Your member coffee is ready"
         : ps.state === "second" ? "Your second coffee is ready"
         : ps.state === "used" ? `Used today at ${S.pickupPlace(ps.day.last.cafeId)}. Back tomorrow.`
         : ps.state === "visit" ? "Used today. Back tomorrow."
