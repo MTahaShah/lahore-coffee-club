@@ -179,7 +179,7 @@
         // Gatherings (Community-first pass): the tab is the Circles tab, with gatherings first
         if (a === "gatherings" && b && path[2] === "book" && REG.gatheringPay) return { key: `gatherings/${b}/book`, tab: "circles", flow: true, make: () => REG.gatheringPay(ctx, b) };
         if (a === "gatherings" && b && REG.gathering) return { key: `gatherings/${b}`, tab: "circles", sheet: true, make: () => REG.gathering(sctx, b) };
-        if (a === "gatherings" && REG.circles) return { key: "circles", tab: "circles", make: () => REG.circles(ctx) };
+        if (a === "gatherings" && REG.tickets) return { key: "tickets", tab: "circles", make: () => REG.tickets(ctx) };
         if (a === "tickets" && b && REG.ticket) return { key: `tickets/${b}`, tab: "circles", sheet: true, make: () => REG.ticket(sctx, b) };
         if (a === "circles" && b && path[2] === "join" && REG.circleJoin) return { key: `circles/${b}/join`, tab: "circles", flow: true, make: () => REG.circleJoin(ctx, b) };
         if (a === "circles" && b && REG.circle) return { key: `circles/${b}`, tab: "circles", make: () => REG.circle(ctx, b) };
@@ -273,7 +273,10 @@
         $(".phone__screen", el).classList.toggle("is-flow", !!r.flow);
         // The pass is the moment at the counter: a black screen (BRAND.md)
         // (a free account's Pass tab is the offer, on Paper)
-        $(".phone__screen", el).classList.toggle("theme-dark", r.tab === "pass" && !r.flow && !S.isFree());
+        const passDark = r.tab === "pass" && !r.flow && !S.isFree();
+        $(".phone__screen", el).classList.toggle("theme-dark", passDark);
+        // Three Pours: the Pass is the member card's colour (Ink; #0C100D in Matcha)
+        $(".phone__screen", el).classList.toggle("is-pass", passDark);
         // Explore pass: Explore is white, and from 744px wide it drops the phone frame (explore.css)
         $(".stage", el).classList.toggle("is-explore", r.key === "home");
         view.setAttribute("aria-labelledby", `tab-${r.tab}`);
@@ -580,13 +583,12 @@
       }
 
       const WHATSAPP = "https://wa.me/923100008242";
-      const passPct = () => Math.round(S.planConfig().pass.discount * 100);
       function planLines(m) {
         const plan = S.memberPlan(m);
         if (!m.plan) return null;
         const quote = S.quote(m.plan);
         const T = plan.type === "pass" ? S.passTier(m) : null;
-        const what = plan.type === "pass" ? `${passPct()}% off ${T.dailyLimit === 1 ? "one coffee" : `${T.dailyLimit} coffees`} a day, at any partner café`
+        const what = plan.type === "pass" ? `Each café’s member offer on ${T.dailyLimit === 1 ? "one coffee" : `${T.dailyLimit} coffees`} a day`
           : plan.type === "brand" ? "Cups for any branch"
           : plan.type === "explorer" ? `${fmt.cups(plan.cups)}, any partner café`
           : `${fmt.cups(plan.cups)} this month at your cafés`;
@@ -620,40 +622,112 @@
         </section>`;
 
       function profileHeroHtml(m) {
-        const c = S.club(m.id);
-        return html`<div class="phero" data-phero>
-          <button type="button" class="phero__avatar" data-photo-menu aria-haspopup="dialog" aria-label="${m.photo ? "Change or remove your photo" : "Add a photo"}">
-            ${ui.avatar(m, { size: 72 })}
-            <span class="phero__cam" aria-hidden="true">${icon(m.photo ? "sliders" : "plus", { size: 14 })}</span>
+        const last = (m.lastName || "").trim();
+        const area = S.area(m.area)?.name;
+        const line = m.memberNo == null ? m.phone : [fmt.lcc(m.memberNo), area].filter(Boolean).join(" · ");
+        return html`<header class="tpf-head phero" data-phero>
+          <div class="tpf-who">
+            <h1 class="tpf-name phero__name">${last ? html`${m.firstName}<br>${last}` : S.fullName(m)}</h1>
+            <p class="tpf-line num">${line}</p>
+          </div>
+          <button type="button" class="tpf-avatar phero__avatar" data-photo-menu aria-haspopup="dialog" aria-label="${m.photo ? "Change or remove your photo" : "Add a photo"}">
+            ${ui.avatar(m, { size: 80, cls: "tpf-av" })}
           </button>
-          <h1 class="t-title phero__name">${S.fullName(m)}</h1>
-          <p class="phero__line num">${m.memberNo == null ? m.phone : `${fmt.lcc(m.memberNo)} · ${c.founding ? "Founding Member" : c.level.name}`}</p>
-        </div>`;
+        </header>`;
+      }
+
+      /* Profile calendar: this month's member coffees from the ledger, one
+         day each (Plus days can hold two); tapping a day shows the café and
+         the drink. */
+      let calDay = null; // the chosen day of this month (survives a repaint)
+      function monthCups() {
+        const now = new Date();
+        const from = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        const to = new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime();
+        const byDay = {};
+        S.memberCoffees(member().id, from, to).forEach((e) => { const d = new Date(e.at).getDate(); (byDay[d] = byDay[d] || []).push(e); });
+        return { now, byDay };
+      }
+      function cupDayHtml(list, d, now) {
+        if (!list) return html`<span class="tpf-day__what">No coffee on this day</span>`;
+        const when = new Date(now.getFullYear(), now.getMonth(), d).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+        return html`<span class="tpf-day__what">${list.map((e) => `${S.placeName(e.cafeId)}, ${S.entryDrinkName(e).toLowerCase()}`).join(" · ")}</span>
+          <span class="tpf-day__when">${when}</span>`;
+      }
+      function calendarHtml() {
+        const { now, byDay } = monthCups();
+        const days = Object.keys(byDay).map(Number);
+        if (!byDay[calDay]) calDay = days.length ? Math.max(...days) : null;
+        const count = Object.values(byDay).reduce((n, l) => n + l.length, 0);
+        const cups = Object.fromEntries(Object.entries(byDay).map(([d, l]) => [d, l.length]));
+        const month = now.toLocaleDateString("en-GB", { month: "long" });
+        return html`<section class="tpf-sec" aria-labelledby="tpf-month" data-tpf-cal>
+          <div class="tpf-sec__head"><h2 class="tpf-h2" id="tpf-month">Your ${month}</h2><span class="tpf-count num">${count === 1 ? "1 coffee" : `${count} coffees`}</span></div>
+          ${ui.cupMonth({ cups, interactive: true, selected: calDay, cls: "tpf-cal" })}
+          <div class="tpf-day" aria-live="polite" data-tpf-day>${calDay ? cupDayHtml(byDay[calDay], calDay, now) : html`<span class="tpf-day__when">Your coffees this month will show here.</span>`}</div>
+        </section>`;
+      }
+      function yourCafesHtml() {
+        const { byDay } = monthCups();
+        const n = {};
+        Object.values(byDay).flat().forEach((e) => { const v = S.venueOf(e.cafeId); n[v] = (n[v] || 0) + 1; });
+        const top = Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        return html`<section class="tpf-sec" aria-labelledby="tpf-cafes" data-tpf-cafes>
+          <h2 class="tpf-h2" id="tpf-cafes">Your cafés</h2>
+          ${top.length ? html`<ul class="tpf-cafes" role="list">${top.map(([id, c]) => html`<li><span class="tpf-cafes__n num">${c}</span><span class="tpf-cafes__name">${S.venueName(id)}</span></li>`)}</ul>`
+            : html`<p class="tp-meta">No coffees yet this month.</p>`}
+        </section>`;
+      }
+      /** A settings row: icon, title, a line, chevron (the whole row the target). */
+      const srow = ({ ic, title, line = "", href, key = "", attrs = "", external = false }) => html`<a class="tp-row tpf-row" href="${href}" ${external ? raw('target="_blank" rel="noopener"') : ""} ${raw(attrs)}>
+          <span class="tpf-row__ic" aria-hidden="true">${icon(ic, { size: 20 })}</span>
+          <span class="tp-row__main"><span class="tp-row__title">${title}</span>${line || key ? html`<span class="tp-row__line num" ${key ? raw(`data-mrow-line="${key}"`) : ""}>${line}</span>` : ""}</span>
+          <span class="tp-row__chev" aria-hidden="true">${icon(external ? "external" : "chevronRight", { size: 20 })}</span>${external ? html`<span class="sr-only"> (opens in a new tab)</span>` : ""}
+        </a>`;
+      function planRowTitle(m) {
+        const p = planLines(m);
+        if (!p) return { title: "Your plan", line: "No plan yet" };
+        const name = p.name.replace(/^Three Pours\s+/, ""); // "Pass" inside the app
+        const d = m.renewsAt ? fmt.longDate(m.renewsAt) : p.date.replace(/^(Renews on|Use by) /, "");
+        return { title: p.date.startsWith("Use") ? `${name}, use by ${d}` : `${name} renews ${d}`, line: [p.price, p.paid].filter(Boolean).join(", ") };
       }
 
       function profileMainHtml() {
         const m = member();
         const L = profileLines();
-        // Accounts pass: a free account has "Your plan: Free" with Get the Pass, and no Club (it needs a number)
+        // Accounts pass: a free account has "Your plan: Free" with Get the Pass, no calendar and no Club (it needs a number)
         const free = S.isFree(m);
+        const pr = planRowTitle(m);
         return html`
           ${profileHeroHtml(m)}
-          ${group("member", "Membership", html`
-            ${free
-              ? ui.menuRow({ label: "Your plan", line: "Free", value: "Get the Pass", href: "#/app/offer" })
-              : ui.menuRow({ label: "Plan", line: L.plan, lineKey: "plan", href: "#/app/profile/plan" })}
-            ${ui.menuRow({ label: "My cups", line: L.cups, lineKey: "cups", href: "#/app/cups" })}
-            ${ui.menuRow({ label: "Pickup orders", line: L.pickups, lineKey: "pickups", href: "#/app/profile/pickups" })}
-            ${free ? "" : ui.menuRow({ label: "Club", line: `${fmt.num(S.beans().balance)} Beans · passport, perks, invites`, href: "#/app/club" })}`)}
-          ${group("around", "Around Lahore", html`
-            ${ui.menuRow({ label: "Cafés", line: "Every partner café, on a list and a map", href: "#/app/cafes" })}
-            ${ui.menuRow({ label: "Circles", line: "Your coffee groups and their rounds", href: "#/app/circles" })}`)}
-          ${group("settings", "Settings", html`
-            ${ui.menuRow({ label: "Privacy", href: "#/app/profile/privacy" })}
-            ${ui.menuRow({ label: "Appearance", value: L.look, href: "#/app/profile/look", attrs: { "data-look-row": "" } })}`)}
-          ${group("support", "Support", html`
-            ${ui.menuRow({ label: "Help", href: "#/app/profile/help" })}
-            ${ui.menuRow({ label: "Message us on WhatsApp", href: WHATSAPP, external: true })}`)}`;
+          ${free ? "" : calendarHtml()}
+          ${free ? "" : yourCafesHtml()}
+          <section class="tpf-sec" aria-labelledby="tpf-settings">
+            <h2 class="tpf-h2" id="tpf-settings">${free ? "Your account" : "Pass and settings"}</h2>
+            <div class="tp-list">
+              ${free ? srow({ ic: "qr", title: "Your plan: Free", line: "Get the Pass", href: "#/app/offer" })
+                : srow({ ic: "calendar", title: pr.title, line: pr.line, href: "#/app/profile/plan", key: "planline" })}
+              ${srow({ ic: "book", title: "Receipts and history", line: "My cups · Download as a PDF", href: "#/app/cups" })}
+              ${srow({ ic: "cup", title: "Pickup orders", line: L.pickups, key: "pickups", href: "#/app/profile/pickups" })}
+              ${free ? "" : srow({ ic: "award", title: "Club", line: `${fmt.num(S.beans().balance)} Beans · passport, perks, invites`, href: "#/app/club" })}
+              ${srow({ ic: "sun", title: "Appearance", line: L.look, key: "look", href: "#/app/profile/look", attrs: "data-look-row" })}
+              ${srow({ ic: "user", title: "Privacy", line: "What your Circles see", href: "#/app/profile/privacy" })}
+            </div>
+          </section>
+          <section class="tpf-sec" aria-labelledby="tpf-around">
+            <h2 class="tpf-h2" id="tpf-around">Around Lahore</h2>
+            <div class="tp-list">
+              ${srow({ ic: "map", title: "Cafés", line: "Every partner café, on a list and a map", href: "#/app/cafes" })}
+              ${srow({ ic: "users", title: "Circles", line: "Your coffee groups and their rounds", href: "#/app/circles" })}
+            </div>
+          </section>
+          <section class="tpf-sec" aria-labelledby="tpf-help">
+            <h2 class="tpf-h2" id="tpf-help">Help</h2>
+            <div class="tp-list">
+              ${srow({ ic: "info", title: "Help", line: "Your Pass, plans and cups", href: "#/app/profile/help" })}
+              ${srow({ ic: "share", title: "Message us on WhatsApp", href: WHATSAPP, external: true })}
+            </div>
+          </section>`;
       }
 
       const SUB_TITLES = { plan: "Plan", pickups: "Pickup orders", privacy: "Privacy", look: "Appearance", help: "Help" };
@@ -690,7 +764,7 @@
             </div>`,
           help: () => html`<div class="pcard phelp">
               ${ui.disclosure({ id: "help-pass", label: "How do I use my pass?", body: html`<p class="t-small t-muted">Show your pass at the counter. On Three Pours Pass it’s one QR with your membership number; on a cup pack, the QR or your 6-digit code.</p>` })}
-              ${ui.disclosure({ id: "help-plan", label: "What does Three Pours Pass give me?", body: html`<p class="t-small t-muted">${passPct()}% off one coffee a day at any partner café. The barista takes it off at the till.</p>` })}
+              ${ui.disclosure({ id: "help-plan", label: "What does Three Pours Pass give me?", body: html`<p class="t-small t-muted">The café’s own member offer on one coffee a day, at any partner café. Each café sets its offer; you see it on the café’s page. The barista takes it off at the till.</p>` })}
               ${ui.disclosure({ id: "help-pack", label: "How long do pack cups last?", body: html`<p class="t-small t-muted num">Pack cups last ${S.planConfig().packDays} days from the day you buy the pack.</p>` })}
             </div>
             <div class="pcard">${ui.menuRow({ label: "Message us on WhatsApp", href: WHATSAPP, external: true })}</div>`,
@@ -706,8 +780,13 @@
           if (!page) {
             const L = profileLines();
             Object.entries(L).forEach(([k, v]) => { const n = $(`[data-mrow-line="${k}"]`, root); if (n) n.textContent = v; });
-            const look = $("[data-look-row] .mrow__value", root);
-            if (look) look.textContent = L.look;
+            const pl = $('[data-mrow-line="planline"]', root); if (pl) pl.textContent = planRowTitle(member()).line;
+            // The calendar and Your cafés follow the ledger (a cup at the counter shows at once)
+            if (pages.includes("plan")) {
+              const cal = $("[data-tpf-cal]", root);
+              if (cal && !cal.contains(document.activeElement)) cal.outerHTML = calendarHtml().s;
+              const cf = $("[data-tpf-cafes]", root); if (cf) cf.outerHTML = yourCafesHtml().s;
+            }
             const hero = $("[data-phero]", root);
             if (hero && pages.includes("profile")) {
               const focus = hero.contains(document.activeElement);
@@ -721,10 +800,10 @@
         }
         const body = page ? profileSubBody(page) : null;
         return {
-          html: html`<div class="profile${page ? " profile--sub" : ""}" data-profile>
-              <div class="screen-bar">
-                ${page ? html`<button type="button" class="icon-btn" data-back="#/app/profile" aria-label="Back">${icon("arrowLeft")}</button>` : ""}
-              </div>
+          html: html`<div class="profile${page ? " profile--sub" : " tpf"}" data-profile ${page ? "" : raw("data-screen-bar")}>
+              ${page ? html`<div class="screen-bar">
+                <button type="button" class="icon-btn" data-back="#/app/profile" aria-label="Back">${icon("arrowLeft")}</button>
+              </div>` : ""}
               <div class="app-screen profile__body">
                 ${page ? html`<h1 class="t-title profile__title" tabindex="-1" data-focus-title>${SUB_TITLES[page]}</h1>
                   <div class="pstack" data-profile-body>${body()}</div>` : profileMainHtml()}
@@ -734,7 +813,17 @@
             const t = () => { const h = $("[data-focus-title]", view); if (h && document.activeElement !== h) h.focus({ preventScroll: true }); };
             requestAnimationFrame(t);
             const timer = setTimeout(t, 60); // no frame comes in a background tab
-            return () => clearTimeout(timer);
+            // The calendar: a coffee day shows its café and drink
+            const onCal = (e) => {
+              const b = e.target.closest("[data-cup-day]");
+              if (!b || !box()) return;
+              calDay = Number(b.dataset.cupDay.slice(8));
+              $$("[data-cup-day]", box()).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+              const { now, byDay } = monthCups();
+              const d = $("[data-tpf-day]", box()); if (d) d.innerHTML = cupDayHtml(byDay[calDay], calDay, now).s;
+            };
+            view.addEventListener("click", onCal);
+            return () => { clearTimeout(timer); view.removeEventListener("click", onCal); };
           },
           on: {
             ledger: () => paint(["plan"]),
@@ -878,7 +967,6 @@
       }
 
       /* Pass ------------------------------------------------------------ */
-      const CD_C = 2 * Math.PI * 8;
       /** Accounts pass: a free account's Pass tab is the offer (no "Not now", no QR). */
       function freePassScreen() {
         const onEvent = (e) => LCC.passOffer?.handle(e, ctx);
@@ -895,22 +983,18 @@
       }
 
       function passScreen() {
-        let timer = null, backTimer = null, lastCode = null;
+        let timer = null, backTimer = null, lastCode = null, lastWin = null;
         let cafesOpen = false; // "Cups by café": closed by default
         return {
           html: html`
-            <div class="app-screen pass">
-              <h1 class="sr-only">Your pass</h1>
+            <div class="app-screen pass tpp" data-screen-bar>
               <div class="home__pickups" data-pass-pickups>${LCC.appOrder ? LCC.appOrder.cardsHtml() : ""}</div>
               <div class="pass__card" data-pass-card></div>
-              ${member().plan ? html`<div class="pass__ring">${ringHtml()}<p class="t-small t-muted">${S.isPass() ? "Member coffees this month" : "Cups left on your pack"}</p></div>` : ""}
-              <p class="pass__note">${icon("sun")} Turn your brightness up if the scanner struggles.</p>
               ${LCC.sync ? LCC.sync.pill() : ""}
             </div>`.s,
           mount() {
             paintQrCard();
-            requestAnimationFrame(() => paintRing());
-            timer = setInterval(tickCountdown, 250);
+            timer = setInterval(tick, 100);
             const onClick = (e) => {
               const t = e.target.closest("[data-cafes-toggle]");
               if (!t) return;
@@ -928,105 +1012,94 @@
             redeem: ({ entry, member: who }) => { if (who.id === member().id && !entry.orderId) showSuccess(entry); },
             passSale: ({ entry, member: who }) => { if (who.id === member().id) showPassSale(entry); },
             undo: ({ member: who }) => { if (who.id === member().id) { clearTimeout(backTimer); paintQrCard(); } },
-            profile: ({ memberId }) => { if (memberId === member().id) { const w = $("[data-pass-who]", view); if (w) w.innerHTML = passWho().s; } },
-            member: () => { paintMeta(); paintRing(); },
-            ledger: () => { paintMeta(); paintRing(); },
+            profile: ({ memberId }) => { if (memberId === member().id) paintMeta(); },
+            member: () => paintMeta(),
+            ledger: () => paintMeta(),
             pickup: ({ order }) => { if (order.memberId !== member().id) return; const b = $("[data-pass-pickups]", view); if (b && LCC.appOrder) b.innerHTML = LCC.appOrder.cardsHtml().s; },
             dismissPickup: () => { const b = $("[data-pass-pickups]", view); if (b && LCC.appOrder) b.innerHTML = LCC.appOrder.cardsHtml().s; },
             order: ({ memberId }) => { if (memberId !== member().id) return; const box = $("[data-pass-order]", view); if (box) box.innerHTML = orderHtml().s; },
           },
         };
 
-        /** Name, with the photo when there is one; "Add a photo" only while there isn't. */
-        function passWho() {
-          const m2 = member();
-          return html`${m2.photo ? ui.avatar(m2, { size: 32 }) : ""}<span class="pass-who__name">${S.fullName(m2)}</span>${m2.photo ? "" : html`<button type="button" class="btn btn--quiet" data-add-photo>Add a photo</button>`}`;
+        /** "Danish<br>Hashmi": the name in Juliett on two lines. */
+        function nameHtml(m2) {
+          const last = (m2.lastName || "").trim();
+          return last ? html`${m2.firstName}<br>${last}` : html`${S.fullName(m2)}`;
         }
-        /** "LCC Pass · 20% off · 1 today", "Cup pack · Classic 8 · 5 of 8 cups left" */
-        function planLine() {
+        function monthName() { return new Date().toLocaleDateString("en-GB", { month: "long" }); }
+        /** Member coffees this calendar month, from the ledger. */
+        function monthCount() {
+          const d = new Date(); const from = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+          return S.memberCoffees(member().id, from).reduce((n, e) => n + (e.credits || 1), 0);
+        }
+
+        /** Today's coffee, from the pass status: the word, and a line when it needs one. */
+        function todayState() {
           const m2 = member();
-          if (!m2.plan) return "No plan yet";
-          if (m2.plan.type === "pass") {
-            const P = S.passTier(m2);
-            // The allowance, as on the card ("1 today"); Home says whether it's used
-            const extra = Math.max(0, S.balance().left);
-            return `${P.name} · ${Math.round(P.discount * 100)}% off · ${P.dailyLimit} today${extra ? ` · ${fmt.cups(extra)} complimentary` : ""}`;
+          if (!S.isPass()) {
+            const b = S.balance();
+            const used = S.packCupsToday(m2.id, m2.cycle);
+            const lim = S.planConfig().packDailyLimit;
+            return b.left <= 0 ? { word: "None left", line: "Your pack is used up." }
+              : used >= lim ? { word: "Used", line: "Today’s pack cup is used. Back tomorrow." }
+              : { word: "Ready", line: `${Math.max(0, b.left)} of ${b.total} cups left` };
           }
-          const b = S.balance();
-          return `${S.planLabel(m2)} · ${Math.max(0, b.left)} of ${b.total} cups left`;
-        }
-        function cardNo(n) { return String(n).padStart(4, "0"); }
-
-        /** Pass members: today's member coffee, in words, from the ledger (every café). */
-        function passTodayLine() {
-          const m2 = member();
           const ps = S.passStatus(m2.id);
-          const T = ps.tier;
-          if (ps.state === "suspended") return "Your membership is suspended. Please contact Three Pours.";
-          if (ps.state === "ended") return `Your pass ended on ${fmt.longDate(m2.renewsAt)}. Renew it in Choose your plan.`;
-          if (ps.state === "paused") return "Your pass is paused.";
-          if (ps.state === "used") return `Today: used at ${S.pickupPlace(ps.day.last.cafeId)} · ${fmt.time(ps.day.last.at)}. Back tomorrow.`;
-          if (T.dailyLimit > 1) return `Today: ${ps.allowance}${ps.count ? ` · the second at ${S.pickupPlace(ps.day.first.cafeId)} until ${fmt.time(ps.until)}` : ""}`;
-          return "Today: member coffee available";
+          switch (ps.state) {
+            case "suspended": return { word: "Suspended", line: "Please contact the Three Pours team." };
+            case "ended": return { word: "Ended", line: `Your Pass ended on ${fmt.longDate(m2.renewsAt)}.` };
+            case "paused": return { word: "Paused", line: "Your Pass is paused." };
+            case "used": return { word: "Used", line: `At ${S.pickupPlace(ps.day.last.cafeId)}, ${fmt.time(ps.day.last.at)}. Back tomorrow.` };
+            case "second": return { word: "One more", line: `The second is at ${S.pickupPlace(ps.day.first.cafeId)} until ${fmt.time(ps.until)}.` };
+            case "visit": return { word: "Used", line: "The second cup is for the same visit only." };
+            default: return { word: "Ready", line: "" };
+          }
         }
 
-        /* The static member pass (LCC Pass and Plus): no rotation, no
-           countdown. One QR that encodes the membership number; the
-           counter asks for the last 4 digits of the phone when the number
-           is typed instead.                                              */
-        function staticCardHtml() {
+        /** The Pass (Pass and Plus, and cup packs): Ink, the name and number,
+            the QR on Paper inside the three pour rings. Each ring is ten
+            seconds; the outer one empties first. At zero they refill and the
+            QR redraws. Pass members' QR is "LCC-0042-17" (S.passQr); packs
+            keep their rotating code and its six digits (S.pass). */
+        function cardHtml() {
           const m2 = member();
-          const T = S.passTier(m2);
-          const ended = S.passEnded(m2.id);
+          const pass = S.isPass();
+          const ended = pass && S.passEnded(m2.id);
+          const t = todayState();
           return html`
-            <div class="mpass">
-              <div class="pass__logo">${ui.logo("mark")}</div>
-              <p class="pass-who" data-pass-who>${passWho()}</p>
-              <p class="pass__no num" aria-label="Membership number ${m2.memberNo}">${fmt.lcc(m2.memberNo)}</p>
-              <p class="eyebrow mpass__tier">${T.name}</p>
-              <div class="qr" data-static-qr role="img" aria-label="QR code with your membership number, ${fmt.lcc(m2.memberNo)}">${raw(ui.qrSvg(staticPayload(m2), { fallback: `Tell the counter: ${fmt.lcc(m2.memberNo)}` }))}</div>
-              <p class="t-small t-muted num">${ended ? "Ended" : "Valid until"} ${fmt.longDate(m2.renewsAt)}</p>
+            <header class="tpp-head">
+              <h1 class="tpp-name" data-pass-name>${nameHtml(m2)}</h1>
+              <p class="tpp-no"><span class="tpp-label">${pass ? "Pass No." : "Member No."}</span><span class="tpp-no__n num" aria-label="Membership number ${m2.memberNo}">${m2.memberNo}</span></p>
+            </header>
+            <div class="tpp-mid">
+              <div class="tpp-ring">
+                ${ui.pourTimer({ cls: "tpp-timer" })}
+                <div class="tpp-qr" data-qr data-qr-payload="" role="img" aria-label="QR code for your pass, ${fmt.lcc(m2.memberNo)}"></div>
+              </div>
+              ${pass ? "" : html`<p class="pass__code" data-code></p>`}
+              <p class="tpp-hint num" aria-live="off">Show this at the counter. New code in <span data-pass-left>30</span>s</p>
+              <p class="sr-only">The code changes every 30 seconds. You can also tell the counter your number, ${fmt.lcc(m2.memberNo)}.</p>
             </div>
-            <p class="t-body mpass__today num" data-pass-today>${passTodayLine()}</p>
-            ${ended ? html`<a class="btn btn--primary" href="#/app/plan">Renew my pass</a>` : ""}
-            <div class="mpass__wallets">
-              <button type="button" class="btn btn--quiet" data-wallet="google">${icon("wallet", { size: 18 })}<span>Google Wallet</span></button>
-              <button type="button" class="btn btn--quiet" data-wallet="apple">${icon("wallet", { size: 18 })}<span>Apple Wallet</span></button>
+            <div class="tpp-stats">
+              <div class="tpp-stat">
+                <span class="tpp-label">${pass ? "Today’s coffee" : "Today’s cup"}</span>
+                <span class="tpp-val" data-pass-today>${t.word}</span>
+                <span class="tpp-sub" data-pass-today-line ${t.line ? "" : raw("hidden")}>${t.line}</span>
+              </div>
+              <div class="tpp-stat">
+                <span class="tpp-label" data-pass-month-label>Coffees in ${monthName()}</span>
+                <span class="tpp-val tpp-val--accent num" data-pass-month>${monthCount()}</span>
+              </div>
             </div>
-            <p class="t-small t-muted">Show this at the counter, or tell them your membership number.</p>
-            <div class="pass__stack">
-              <div data-pass-plans>${extraPlansHtml()}</div>
-            </div>
-            <div class="pass-order" data-pass-order>${orderHtml()}</div>`;
+            ${ended ? html`<a class="btn btn--primary btn--block" href="#/app/plan">Renew my Pass</a>` : ""}
+            <div class="pass__stack" data-pass-plans>${extraPlansHtml()}</div>
+            <div class="pass-order" data-pass-order>${orderHtml()}</div>
+            ${passCafesBox()}`;
         }
 
-        function paintQrCard() {
-          const m2 = member();
-          const card = $("[data-pass-card]", view);
-          if (S.isPass()) { card.innerHTML = staticCardHtml().s; lastCode = null; return; }
+        function passCafesBox() {
           const cafes = passCafes();
-          card.innerHTML = html`
-            <div class="pass__head">
-              <div class="pass__logo">${ui.logo("mark")}</div>
-              <p class="pass-who" data-pass-who>${passWho()}</p>
-              <p class="pass__no num" aria-label="Member number ${m2.memberNo}">${fmt.lcc(m2.memberNo)}</p>
-            </div>
-            <div class="qr" data-qr role="img" aria-label="QR code for your pass"></div>
-            <div class="pass__codes">
-              <p class="pass__code" data-code></p>
-              <p class="countdown" aria-hidden="true">
-                <svg viewBox="0 0 20 20"><circle class="track" cx="10" cy="10" r="8"/><circle class="bar" data-cd-bar cx="10" cy="10" r="8" stroke-dasharray="${CD_C.toFixed(2)}"/></svg>
-                <span data-cd-text></span>
-              </p>
-              <p class="sr-only">The code changes every 30 seconds. You can also tell the barista your number.</p>
-            </div>
-            <div class="pass__stack">
-              <p class="t-small t-muted num" data-pass-plan>${planLine()}</p>
-              <p class="t-small t-muted num">Card ${cardNo(m2.memberNo)}</p>
-              <div data-pass-plans>${extraPlansHtml()}</div>
-            </div>
-            <div class="pass-order" data-pass-order>${orderHtml()}</div>
-            ${cafes ? html`<div class="pass__cafes-box">
+          return cafes ? html`<div class="pass__cafes-box">
               <button type="button" class="disclosure" data-cafes-toggle aria-expanded="${cafesOpen}" aria-controls="pass-cafes">
                 <span class="eyebrow" id="pass-cafes-h">Cups by café</span>
                 <span class="disclosure__chev" aria-hidden="true">${icon("chevronRight", { size: 20 })}</span>
@@ -1034,10 +1107,15 @@
               <div class="disclosure__panel" id="pass-cafes" role="region" aria-labelledby="pass-cafes-h" data-open="${cafesOpen}" ${cafesOpen ? "" : raw("inert")}>
                 <div class="disclosure__inner"><div class="pass__cafes" data-pass-cafes>${cafes}</div></div>
               </div>
-            </div>` : ""}`.s;
-          lastCode = null;
-          paintCode();
-          tickCountdown();
+            </div>` : "";
+        }
+
+        function paintQrCard() {
+          const card = $("[data-pass-card]", view);
+          if (!card) return;
+          card.innerHTML = cardHtml().s;
+          lastCode = null; lastWin = null;
+          tick(true);
         }
 
         /** The drink chosen in the app, in one compact row: café, drink, band. */
@@ -1084,23 +1162,39 @@
 
         // Plan change, redemption elsewhere or gift while the pass is open
         function paintMeta() {
-          const set = (sel, v) => { const n = $(sel, view); if (n) n.textContent = v; };
+          if ($(".pass-success", view)) return;
+          const card = $("[data-pass-card]", view);
+          if (!card) return;
           // A plan change between the Pass and a pack swaps the whole card
-          if (!!S.isPass() !== !!$("[data-pass-today]", view) && !$(".pass-success", view)) return paintQrCard();
-          set("[data-pass-plan]", planLine());
-          set("[data-pass-today]", S.isPass() ? passTodayLine() : "");
+          if (!!S.isPass() !== !$("[data-code]", view)) return paintQrCard();
+          const t = todayState();
+          const set = (sel, v) => { const n = $(sel, view); if (n) n.textContent = v; };
+          set("[data-pass-today]", t.word);
+          const tl = $("[data-pass-today-line]", view);
+          if (tl) { tl.textContent = t.line; tl.hidden = !t.line; }
+          set("[data-pass-month]", String(monthCount()));
+          set("[data-pass-month-label]", `Coffees in ${monthName()}`);
+          const nm = $("[data-pass-name]", view); if (nm) nm.innerHTML = nameHtml(member()).s;
           const list = $("[data-pass-cafes]", view);
           if (list) list.innerHTML = passCafes().s || "";
           const also = $("[data-pass-plans]", view);
           if (also) also.innerHTML = extraPlansHtml().s || "";
         }
 
+        /** The QR and, for packs, the six digits. Pass members: a new ending each 30s window. */
         function paintCode() {
+          const qrEl = $("[data-qr]", view);
+          if (S.isPass()) {
+            const q = S.passQr();
+            if (q.win === lastWin) return;
+            lastWin = q.win;
+            if (qrEl) { qrEl.innerHTML = ui.qrSvg(q.payload, { fallback: `Tell the counter: ${fmt.lcc(member().memberNo)}` }); qrEl.dataset.qrPayload = q.payload; }
+            return;
+          }
           const p = S.pass();
           if (p.code === lastCode) return;
           lastCode = p.code;
-          const qrEl = $("[data-qr]", view);
-          if (qrEl) qrEl.innerHTML = ui.qrSvg(p.payload);
+          if (qrEl) { qrEl.innerHTML = ui.qrSvg(p.payload); qrEl.dataset.qrPayload = p.payload; }
           const codeEl = $("[data-code]", view);
           if (codeEl) {
             codeEl.innerHTML = html`<span>${p.code.slice(0, 3)}</span><span>${p.code.slice(3)}</span>`.s;
@@ -1109,20 +1203,23 @@
         }
 
         function rotate() {
-          if (S.isPass()) return; // the static pass doesn't rotate
-          const qrEl = $("[data-qr]", view);
-          if (!qrEl) return;
-          qrEl.classList.add("is-rotating");
-          setTimeout(() => { paintCode(); qrEl.classList.remove("is-rotating"); }, ui.reducedMotion() ? 0 : 180);
+          if (S.isPass()) return; // the Pass QR follows its own windows (tick)
+          paintCode();
         }
 
-        function tickCountdown() {
-          const text = $("[data-cd-text]", view);
-          if (!text) return;
-          const p = S.pass();
-          if (p.code !== lastCode) rotate(); // safety net if the rotation event was missed
-          text.textContent = `Refreshes in ${fmt.countdown(p.secondsLeft)}`;
-          $("[data-cd-bar]", view).setAttribute("stroke-dashoffset", (CD_C * (1 - p.secondsLeft / p.period)).toFixed(2));
+        /** Every 100ms: the three rings (10 seconds each, outer first) and the seconds left. */
+        function tick(first = false) {
+          const ring = $(".tpp-timer", view);
+          if (!ring) return;
+          const msLeft = S.isPass() ? S.passQr().msLeft : Math.max(0, S.pass().expiresAt - Date.now());
+          const left = msLeft / 1000;
+          const vals = [0, 1, 2].map((i) => Math.max(0, Math.min(10, left - (2 - i) * 10)) / 10);
+          const refill = first || (S.isPass() ? S.passQr().win !== lastWin : S.pass().code !== lastCode);
+          ring.classList.toggle("is-refill", refill);
+          ui.setPourTimer(ring, vals);
+          paintCode();
+          const sec = $("[data-pass-left]", view);
+          if (sec) { const s = String(Math.max(1, Math.ceil(left))); if (sec.textContent !== s) sec.textContent = s; }
         }
 
         /** After a pass sale at the counter: the drink and what was paid at the till. */

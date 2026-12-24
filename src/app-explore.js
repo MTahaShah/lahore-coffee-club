@@ -12,8 +12,13 @@
 
    Signed out ("Look around first", LCC.onboarding.signedOut()): no
    member data on screen; Sign in takes the place of the account links.
-   Photos: data.js `photo` on cafés and gatherings; null draws a Stone
-   block with a small label at the same size.
+   Three Pours (prompt 2, 1-explore.png): "Salam, [first name]" with a
+   search button (the search sheet) and the avatar; the Ink "Today's
+   coffee" card (the real pass state); Gatherings: chips, then a sideways
+   row of cards (date tile, title, time and place, price, seats left);
+   Cafés near you: three rows with busy status and "All cafés and the
+   map". Photos: data.js `photo`; null draws the source files' drawings
+   (drawings.js) by type.
    ===================================================================== */
 (function () {
   "use strict";
@@ -23,13 +28,6 @@
   const S = store.select;
   const REG = (LCC.appScreens = LCC.appScreens || {});
 
-  const CATS = [
-    { id: "week", label: "This week", icon: "calendar" },
-    { id: "workshops", label: "Workshops", icon: "jug" },
-    { id: "reading", label: "Reading", icon: "book" },
-    { id: "runs", label: "Runs", icon: "route" },
-    { id: "quiet", label: "Quiet cafés", icon: "cup" },
-  ];
   const WHEN = [
     { id: "any", label: "Any day" },
     { id: "today", label: "Today" },
@@ -79,78 +77,132 @@
 
   const has = (text, q) => !q || text.toLowerCase().includes(q.toLowerCase().trim());
 
-  /** The feed for a set of choices: [{ kind: "g", g } | { kind: "c", c }]. */
-  function feed(f = XS) {
+  /* -------------------------------------------------------------------
+     Three Pours (1-explore.png): "Salam, Danish", Today's coffee, the
+     gatherings in a sideways row, then Cafés near you.
+     ------------------------------------------------------------------- */
+  const GCATS = [
+    { id: "week", label: "This week" },
+    { id: "workshops", label: "Workshops" },
+    { id: "reading", label: "Reading" },
+    { id: "runs", label: "Runs" },
+  ];
+  /** "5 PM", "7:30 AM" (as the pictures write it). */
+  function clock(at) {
+    const d = new Date(at); const h = d.getHours(), m = d.getMinutes();
+    return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}\u00A0${h < 12 ? "AM" : "PM"}`;
+  }
+  const initialsOf = (name) => name.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+  function gatheringsFor(f = XS) {
     const gs = S.brandGatherings().filter((g) => !g.past && inWhen(g.at, f.when)
       && (!f.area || g.cafe?.area === f.area)
       && has(`${g.title} ${g.place} ${g.typeLabel} ${areaName(g.cafe?.area)}`, f.q));
-    const cs = cafeList().filter((c) => (!f.area || c.area === f.area)
-      && has(`${S.placeName(c.id)} ${c.name} ${areaName(c.area)}`, f.q));
-    if (f.cat === "workshops" || f.cat === "reading" || f.cat === "runs") return gs.filter((g) => kindOf(g) === f.cat).map((g) => ({ kind: "g", g }));
-    if (f.cat === "quiet") return cs.filter((c) => c.status === "quiet").map((c) => ({ kind: "c", c }));
-    // This week: the week's gatherings (or what When / a search asks for), one then two cafés, in turn
-    const wk = f.when === "any" && !f.q ? gs.filter((g) => inWhen(g.at, "week")) : gs;
-    const out = [];
-    let i = 0, j = 0;
-    while (i < wk.length || j < cs.length) {
-      if (i < wk.length) out.push({ kind: "g", g: wk[i++] });
-      for (let k = 0; k < 2 && j < cs.length; k++) out.push({ kind: "c", c: cs[j++] });
-    }
-    return out;
+    if (f.cat === "workshops" || f.cat === "reading" || f.cat === "runs") return gs.filter((g) => kindOf(g) === f.cat);
+    return f.when === "any" && !f.q ? gs.filter((g) => inWhen(g.at, "week")) : gs;
+  }
+  function cafesFor(f = XS) {
+    return cafeList().filter((c) => (!f.area || c.area === f.area) && has(`${S.placeName(c.id)} ${c.name} ${areaName(c.area)}`, f.q));
   }
 
-  /* -------------------------------------------------------------------
-     Cards
-     ------------------------------------------------------------------- */
-  function photoHtml(src, pill) {
-    return html`<span class="xcard__photo">
-      ${src ? html`<img src="${src}" alt="" loading="lazy" decoding="async">` : html`<span class="xcard__ph">Photo coming soon</span>`}
-      ${pill || ""}
-    </span>`;
-  }
   function gatheringCard(g) {
     const G = LCC.appGatherings;
     const mine = !signedOut() && g.mine;
-    const last = mine ? "You have a ticket" : g.left <= 0 ? "Full" : fmt.rs(g.price);
-    return html`<li class="xcard">
-      <a class="xcard__link" href="#/app/gatherings/${g.id}">
-        ${photoHtml(g.photo, html`<span class="xcard__pill">Coffee included</span>`)}
-        <span class="xcard__title">${g.title}</span>
-        <span class="xcard__meta num">${G ? G.branchName(g) : g.place} · ${G ? G.when(g) : fmt.time(g.at)}</span>
-        <span class="xcard__price num">${last}</span>
+    const d = new Date(g.at);
+    const where = G ? G.branchName(g) : g.place;
+    const seats = mine ? "You have a ticket" : g.left <= 0 ? "Full" : `${g.left} ${g.left === 1 ? "seat" : "seats"} left`;
+    return html`<li class="tpx-card">
+      <a class="tpx-card__link" href="#/app/gatherings/${g.id}" aria-label="${g.title}, ${d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}, ${clock(g.at)}, ${where}. ${fmt.rs(g.price)}, ${seats}">
+        <span class="tpx-card__pic">
+          ${raw(LCC.drawings.picture(g, { label: false }))}
+          <span class="tpx-date" aria-hidden="true"><span class="tpx-date__d">${d.toLocaleDateString("en-GB", { weekday: "short" })}</span><span class="tpx-date__n">${d.getDate()}</span></span>
+        </span>
+        <span class="tpx-card__body" aria-hidden="true">
+          <span class="tpx-card__title${g.title.split(/\s+/).length > 5 ? " tpx-card__title--long" : ""}">${g.title}</span>
+          <span class="tpx-card__meta num">${clock(g.at)} · ${where}</span>
+          <span class="tpx-card__foot num"><span class="tpx-card__price">${fmt.rs(g.price)}</span><span class="tpx-card__seats">${seats}</span></span>
+        </span>
       </a>
     </li>`;
   }
-  function cafeCard(c) {
-    const offer = S.memberOffer(c.id);
-    const latte = lattePrice(c);
-    // A café's own member offer when it has one (plain words, no figures saved), else the latte's menu price
-    const last = offer.custom ? `Members: ${offer.short}` : latte ? `Latte ${fmt.rs(latte)}` : "";
-    const pill = c.status === "quiet"
-      ? html`<span class="xcard__pill"><span class="xcard__dot" aria-hidden="true"></span>Quiet now</span>` : "";
-    return html`<li class="xcard">
-      <a class="xcard__link" href="#/app/cafes/${c.id}">
-        ${photoHtml(c.photo, pill)}
-        <span class="xcard__title">${S.placeName(c.id)}</span>
-        <span class="xcard__meta num">${areaName(c.area)} · ${S.openState(c).label}</span>
-        <span class="xcard__price num">${last}</span>
-      </a>
-    </li>`;
+  function cafeRow(c) {
+    const name = S.placeName(c.id);
+    const st = S.openState(c);
+    return html`<li><a class="tp-row tpx-cafe" href="#/app/cafes/${c.id}">
+      <span class="tp-row__tile" aria-hidden="true">${initialsOf(c.brandId ? S.brandFor(c.id)?.name || name : name)}</span>
+      <span class="tp-row__main"><span class="tp-row__title">${name}</span><span class="tp-row__line">${areaName(c.area)} · ${st.open ? st.label.replace(/^Open until/, "until") : st.label}</span></span>
+      <span class="tp-row__end" data-live-status="${c.id}" data-live-time="0"><span class="tp-dot" data-status="${c.status}" aria-hidden="true"></span><span class="status__label">${fmt.statusLabel(c.status)}</span></span>
+    </a></li>`;
   }
 
-  function feedHtml() {
-    const items = feed();
-    const filtered = XS.q || XS.area || XS.when !== "any";
-    const more = XS.cat === "quiet" ? html`<a class="btn btn--secondary xp-more" href="#/app/cafes">All cafés and the map</a>` : "";
-    if (!items.length) {
-      return html`<div class="xp-empty">
-        <p class="xp-empty__title">Nothing here yet</p>
-        <p class="xp-empty__line">${filtered ? "Try another day or another part of Lahore" : "New gatherings are announced here first"}</p>
-        ${filtered ? html`<button type="button" class="btn btn--secondary" data-xp-clear>Clear search</button>` : ""}
-        ${more}
-      </div>`;
+  /** Today's coffee: the real pass state, linking to the Pass (or the offer). */
+  function todayCardHtml() {
+    if (signedOut()) return "";
+    const m = store.getState().members[store.getState().memberId];
+    let href = "#/app/pass", line;
+    if (S.isFree(m)) { href = "#/app/offer"; line = "Get the Pass"; }
+    else if (S.isPass(m.id)) {
+      const ps = S.passStatus(m.id);
+      line = ps.state === "available" ? "Your member price is ready"
+        : ps.state === "second" ? "Your second coffee is ready"
+        : ps.state === "used" ? `Used today at ${S.pickupPlace(ps.day.last.cafeId)}. Back tomorrow.`
+        : ps.state === "visit" ? "Used today. Back tomorrow."
+        : ps.state === "ended" ? "Your Pass has ended. Renew it."
+        : ps.state === "suspended" ? "Your Pass is suspended"
+        : "Your Pass is paused";
+      if (ps.state === "ended") href = "#/app/plan";
+    } else {
+      const b = S.balance();
+      line = b.left > 0 ? `${b.left} of ${b.total} cups left on your pack` : "Your pack is used up";
     }
-    return html`<ul class="xp-grid" role="list">${items.map((x) => (x.kind === "g" ? gatheringCard(x.g) : cafeCard(x.c)))}</ul>${more}`;
+    return html`<a class="tpx-today" href="${href}">
+      <span class="tpx-today__mark" aria-hidden="true">${ui.logo("mark", { label: null })}</span>
+      <span class="tpx-today__text"><span class="tpx-today__title">Today’s coffee</span><span class="tpx-today__line" data-xp-today>${line}</span></span>
+      <span class="tpx-today__chev" aria-hidden="true">${icon("chevronRight", { size: 20 })}</span>
+    </a>`;
+  }
+
+  function gatheringsHtml() {
+    const gs = gatheringsFor();
+    const filtered = XS.q || XS.area || XS.when !== "any";
+    return gs.length
+      ? html`<ul class="tpx-row" role="list">${gs.map(gatheringCard)}</ul>`
+      : html`<div class="xp-empty tpx-empty">
+          <p class="xp-empty__title">Nothing here yet</p>
+          <p class="xp-empty__line">${filtered ? "Try another day or another part of Lahore" : "New gatherings are announced here first"}</p>
+          ${filtered ? html`<button type="button" class="tp-btn tp-btn--sm tp-btn--outline" data-xp-clear>Clear search</button>` : ""}
+        </div>`;
+  }
+  function cafesHtml() {
+    const cs = cafesFor().slice(0, 3);
+    return html`${cs.length ? html`<ul class="tp-list" role="list">${cs.map(cafeRow)}</ul>` : html`<p class="tp-meta">No cafés match. <button type="button" class="btn--quiet tpx-inline" data-xp-clear>Clear search</button></p>`}
+      <a class="tp-btn tp-btn--sm tp-btn--outline" href="#/app/cafes">All cafés and the map</a>`;
+  }
+  function feedHtml() {
+    return html`
+      <section class="tpx-sec" aria-labelledby="xp-g">
+        <h2 class="tp-h2 tpx-pad" id="xp-g">Gatherings</h2>
+        <div class="tp-chips" role="group" aria-label="Kinds of gathering">
+          ${GCATS.map((c) => html`<button type="button" class="tp-chip" data-xp-cat="${c.id}" aria-pressed="${XS.cat === c.id}">${c.label}</button>`)}
+        </div>
+        <div data-xp-gatherings>${gatheringsHtml()}</div>
+      </section>
+      <section class="tpx-sec tpx-pad" aria-labelledby="xp-c">
+        <h2 class="tp-h2" id="xp-c">Cafés near you</h2>
+        <div class="tpx-cafes" data-xp-cafes>${cafesHtml()}</div>
+      </section>`;
+  }
+  function greetHtml(m) {
+    const out = signedOut();
+    const name = out ? "" : m?.firstName || "";
+    return html`<header class="tpx-head tpx-pad">
+      <h1 class="tpx-hello${name.length > 7 ? " is-long" : ""}">${out ? "Explore" : `Salam, ${name}`}</h1>
+      <div class="tpx-head__end">
+        <button type="button" class="tpx-icon" data-xp-search="what" aria-haspopup="dialog" aria-controls="explore-sheet" aria-label="Search cafés and gatherings">${icon("search", { size: 22 })}</button>
+        ${out ? html`<a class="tp-btn tp-btn--sm" href="#/app/welcome">Sign in</a>`
+          : html`<a class="tpx-avatar" href="#/app/profile" aria-label="Your profile">${ui.avatar(m, { size: 44 })}</a>`}
+      </div>
+    </header>`;
   }
 
   /* -------------------------------------------------------------------
@@ -184,14 +236,6 @@
       <a class="xp-avatar" href="#/app/profile" aria-label="Profile">${ui.avatar(m, { size: 36 })}</a>
     </nav>`;
   }
-  function catsHtml() {
-    return html`<div class="xp-cats" role="group" aria-label="Categories">
-      ${CATS.map((c) => html`<button type="button" class="xp-cat" data-xp-cat="${c.id}" aria-pressed="${XS.cat === c.id}">
-        ${icon(c.icon)}<span>${c.label}</span>
-      </button>`)}
-    </div>`;
-  }
-
   /* -------------------------------------------------------------------
      Search sheet: What (text), Where (area), When (day). "Show N" applies.
      ------------------------------------------------------------------- */
@@ -229,7 +273,12 @@
       if (!top || top.contains(document.activeElement)) return;
       top.innerHTML = topInner().s;
     }
-    function paintFeed() { const f = $("[data-xp-feed]", view); if (f) f.innerHTML = feedHtml().s; }
+    function paintFeed() {
+      const g = $("[data-xp-gatherings]", view); if (g) g.innerHTML = gatheringsHtml().s;
+      const c = $("[data-xp-cafes]", view); if (c) c.innerHTML = cafesHtml().s;
+      const t = $("[data-xp-todaybox]", view); if (t) t.innerHTML = todayCardHtml().s;
+      const h = $("[data-xp-greet]", view); if (h && !h.contains(document.activeElement)) h.innerHTML = greetHtml(ctx.member()).s;
+    }
     function paintCats() { $$("[data-xp-cat]", view).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.xpCat === XS.cat))); }
     const topInner = () => html`<a class="xp-brand" href="#/app">${ui.logo("mark")}<span>Three Pours</span></a>
       ${pillHtml()}${splitHtml()}${linksHtml(ctx.member())}`;
@@ -242,7 +291,7 @@
         body: sheetBody(draft),
         foot: html`<div class="xs__foot">
           <button type="button" class="btn btn--quiet" data-xs-clear>Clear all</button>
-          <button type="button" class="btn btn--primary" data-xs-show>${showLabel(feed(draft).length)}</button>
+          <button type="button" class="btn btn--primary" data-xs-show>${showLabel(gatheringsFor({ ...draft, cat: "week" }).length + cafesFor(draft).length)}</button>
         </div>`,
       }).s;
       ui.openSheet(sh);
@@ -254,7 +303,7 @@
     }
     function draftChanged() {
       const btn = $("[data-xs-show]", sheet());
-      if (btn) btn.textContent = showLabel(feed(draft).length);
+      if (btn) btn.textContent = showLabel(gatheringsFor({ ...draft, cat: "week" }).length + cafesFor(draft).length);
     }
     function apply() {
       Object.assign(XS, { q: draft.q.trim(), area: draft.area, when: draft.when });
@@ -293,13 +342,15 @@
 
     const repaint = () => { paintFeed(); };
     return {
-      html: html`<div class="explore" data-screen-bar>
-        <h1 class="sr-only">Explore</h1>
+      html: html`<div class="explore tpx" data-screen-bar>
         <div class="xp-head">
           <header class="xp-top" data-xp-top>${topInner()}</header>
-          <div class="xp-catbar">${catsHtml()}</div>
         </div>
-        <div class="xp-feed" data-xp-feed>${feedHtml()}</div>
+        <div class="tpx-main">
+          <div data-xp-greet>${greetHtml(ctx.member())}</div>
+          <div class="tpx-pad" data-xp-todaybox>${todayCardHtml()}</div>
+          <div class="tpx-feed" data-xp-feed>${feedHtml()}</div>
+        </div>
       </div>`.s,
       mount() {
         view.addEventListener("click", onClick);
@@ -319,7 +370,7 @@
       },
       on: {
         ledger: repaint, rsvp: repaint, brand: repaint, snapshot: () => { paintTop(); repaint(); },
-        "cafe:status": repaint, profile: paintTop, member: paintTop,
+        "cafe:status": repaint, profile: () => { paintTop(); repaint(); }, member: () => { paintTop(); repaint(); }, plan: repaint, passSale: repaint, undo: repaint,
       },
     };
   };

@@ -27,7 +27,6 @@
   function offerHtml({ notNow = false, from = null } = {}) {
     const cfg = S.planConfig();
     const P = cfg.pass, X = cfg.plus;
-    const pct = Math.round(P.discount * 100);
     const g = from ? S.brandGathering(from) : null;
     const row = (T) => html`<label class="po-plan">
       <input class="sr-only" type="radio" name="po-tier" value="${T.tier}" ${tier === T.tier ? raw("checked") : ""}>
@@ -41,11 +40,11 @@
       <div class="po-ring">${ui.logo("mark", { label: null, cls: "po-ring__svg" })}</div>
       <div class="wl-head">
         <h1 class="wl-title" tabindex="-1">${P.name}</h1>
-        <p class="wl-line">${pct}% off a coffee a day at every partner café, and the right to book every gathering.</p>
+        <p class="wl-line">A member offer on a coffee a day at every partner café, set by each café, and the right to book every gathering.</p>
       </div>
       ${g ? html`<p class="po-for">To book ${g.title}</p>` : ""}
       <ul class="po-points" role="list">
-        <li>${pct}% off at the till, every day</li>
+        <li>The café’s member offer at the till, every day</li>
         <li>Book workshops and gatherings</li>
         <li>Cancel any time</li>
       </ul>

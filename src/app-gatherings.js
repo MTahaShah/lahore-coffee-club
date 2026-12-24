@@ -19,7 +19,7 @@
   "use strict";
   const LCC = window.LCC;
   const { store, fmt, ui } = LCC;
-  const { html, raw, $, icon } = ui;
+  const { html, raw, $, $$, icon } = ui;
   const S = store.select;
   const A = store.actions;
   const REG = (LCC.appScreens = LCC.appScreens || {});
@@ -77,72 +77,188 @@
   LCC.appGatherings = { cardHtml, listHtml, ticketsHtml, when, branchName };
 
   /* -------------------------------------------------------------------
-     #/app/gatherings/:id
+     #/app/gatherings/:id  (2-gathering.png)
+     The picture on top with the page rising over it, the three-row facts
+     card, the refund line, a fixed bar with the price and Book a seat.
+     Book a seat opens a sheet: seats, JazzCash / Easypaisa / card, Pay.
      ------------------------------------------------------------------- */
+  /** "5 PM", "7:30 AM" (as the pictures write it). */
+  const clock = (at) => { const d = new Date(at); const h = d.getHours(), m = d.getMinutes(); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""}\u00A0${h < 12 ? "AM" : "PM"}`; };
+  const shortDay = (at) => new Date(at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  /** "Sat 26 Dec, 5 to 7 PM" */
+  function timeSpan(x) {
+    const a = clock(x.at), b = clock(x.endsAt);
+    const ampm = (s) => s.slice(-2);
+    return `${shortDay(x.at)}, ${ampm(a) === ampm(b) ? a.slice(0, -3) : a} to ${b}`;
+  }
+  /** Full refund until a day before it starts (demo policy, shown on the page). */
+  const refundBy = (x) => x.at - 24 * 60 * 60 * 1000;
+  const rowHtml = (ic, title, line, href = null) => {
+    const inner = html`<span class="tp-row__tile" aria-hidden="true">${icon(ic, { size: 20 })}</span>
+      <span class="tp-row__main"><span class="tp-row__title">${title}</span><span class="tp-row__line">${line}</span></span>
+      ${href ? html`<span class="tp-row__chev" aria-hidden="true">${icon("chevronRight", { size: 20 })}</span>` : ""}`;
+    return href ? html`<a class="tp-row" href="${href}">${inner}</a>` : html`<div class="tp-row">${inner}</div>`;
+  };
+
   REG.gathering = (ctx, id) => {
     const { view } = ctx;
     if (!S.brandGathering(id)) return { redirect: "#/app/gatherings" };
     const g = () => S.brandGathering(id);
+    const signedOut = () => !!LCC.onboarding?.signedOut?.();
 
-    function actionHtml() {
+    function barHtml() {
       const x = g();
-      if (mineOf(x)) return html`<a class="btn btn--primary btn--block" href="#/app/tickets/${x.mine.id}">See your ticket</a>
-        <p class="t-micro t-faint">${x.checkedIn ? `Checked in at ${fmt.time(x.checkedIn.at)}.` : "Show the QR, or give your name, at the counter."}</p>`;
-      if (x.past) return html`<button type="button" class="btn btn--secondary btn--block" disabled>This one has finished</button>`;
-      if (x.left <= 0) return html`<button type="button" class="btn btn--secondary btn--block" disabled>Every seat is taken</button>
-        <p class="t-micro t-faint">The next one is announced here first.</p>`;
+      const price = html`<span class="tpg-price"><span class="tpg-price__n">${ui.money(x.price)}</span><span class="tpg-price__l">per seat, coffee in</span></span>`;
+      let action;
+      if (mineOf(x)) action = html`<a class="tp-btn" href="#/app/tickets/${x.mine.id}">See your ticket</a>`;
+      else if (x.past) action = html`<button type="button" class="tp-btn" disabled>Finished</button>`;
+      else if (x.left <= 0) action = html`<button type="button" class="tp-btn" disabled>Full</button>`;
       // Accounts pass: a free account sees everything, but booking starts with the Pass
-      if (S.isFree() && !LCC.onboarding?.signedOut?.()) return html`<a class="btn btn--primary btn--block" href="#/app/offer/${x.id}">Get the Pass to book</a>
-        <p class="t-micro t-faint num">${x.left} of ${x.seats} seats left. Tickets are ${fmt.rs(x.price)}, one coffee included.</p>`;
-      return html`<a class="btn btn--primary btn--block num" href="#/app/gatherings/${x.id}/book">Book a seat · ${fmt.rs(x.price)}</a>
-        <p class="t-micro t-faint num">${x.left} of ${x.seats} seats left. One coffee included.</p>`;
+      else if (S.isFree() && !signedOut()) action = html`<a class="tp-btn" href="#/app/offer/${x.id}">Get the Pass to book</a>`;
+      else if (signedOut()) action = html`<a class="tp-btn" href="#/app/gatherings/${x.id}/book">Book a seat</a>`;
+      else action = html`<button type="button" class="tp-btn" data-book-open aria-haspopup="dialog" aria-controls="book-sheet">Book a seat</button>`;
+      return html`${price}${action}`;
     }
-    const paint = () => { const n = $("[data-g-action]", view); if (n) n.innerHTML = actionHtml().s; const s = $("[data-g-seats]", view); if (s) s.textContent = seatsLine(g()); };
+    const paint = () => {
+      const n = $("[data-g-bar]", view); if (n && !n.contains(document.activeElement)) n.innerHTML = barHtml().s;
+      const s = $("[data-g-seats]", view); if (s) s.textContent = seatsLine(g());
+    };
+
+    /* The booking sheet ------------------------------------------------ */
+    let sheet = null, alive = true;
+    const book = { method: "jazzcash", phase: "form", error: "" };
+    const METHODS = [["jazzcash", "JazzCash"], ["easypaisa", "Easypaisa"], ["card", "Debit or credit card"]];
+    const defaultAccount = (method) => {
+      if (method === "card") return "";
+      const d = String(ctx.member()?.phone || "").replace(/\D/g, "").slice(-10);
+      return d ? `0${d}` : "";
+    };
+    let account = defaultAccount("jazzcash");
+    function sheetInner() {
+      const x = g();
+      const pay = book.phase === "processing";
+      const isCard = book.method === "card";
+      return html`<div class="sheet__scrim" data-sheet-close></div>
+        <div class="sheet__panel tpb">
+          <div class="sheet__handle" aria-hidden="true"></div>
+          <h2 class="tp-h2" id="book-title">Book your seat</h2>
+          ${book.phase === "failed" ? html`<p class="tpb-error" role="alert">${book.error || "The payment didn’t go through. Nothing was taken."}</p>` : ""}
+          <div class="tpb-seats">
+            <span class="tp-row__main"><span class="tp-row__title">Seats</span><span class="tp-row__line">One seat for each member for now</span></span>
+            <span class="tpb-step" role="group" aria-label="Seats">
+              <button type="button" class="tpb-step__btn" aria-label="One seat fewer" disabled>${icon("minus", { size: 20 })}</button>
+              <span class="tpb-step__n num" aria-live="polite">1</span>
+              <button type="button" class="tpb-step__btn" aria-label="One seat more (one seat for each member for now)" disabled>${icon("plus", { size: 20 })}</button>
+            </span>
+          </div>
+          <div class="tpb-ways" role="radiogroup" aria-labelledby="tpb-pay">
+            <span class="tp-row__title" id="tpb-pay">Pay with</span>
+            ${METHODS.map(([v, label]) => html`<button type="button" class="tpb-way" role="radio" aria-checked="${book.method === v}" data-book-method="${v}" ${pay ? raw("disabled") : ""}>
+              <span>${label}</span><span class="tpb-way__dot" aria-hidden="true"></span>
+            </button>`)}
+          </div>
+          <label class="tpb-field">
+            <span class="tp-row__line">${isCard ? "Card number" : `${METHODS.find((m) => m[0] === book.method)[1]} number`}</span>
+            <input class="input num" data-book-account inputmode="numeric" autocomplete="${isCard ? "cc-number" : "tel"}" value="${account}" placeholder="${isCard ? "1234 5678 9012 3456" : "03XX XXXXXXX"}" ${pay ? raw("disabled") : ""}>
+          </label>
+          ${pay ? html`<div class="tpb-wait" role="status">${ui.pourLoader({ cls: "ring-loader" })}<span>Paying…</span></div>`
+            : html`<button type="button" class="tp-btn tp-btn--block num" data-book-pay>Pay ${fmt.rs(x.price)}</button>`}
+          <p class="tpb-note">Demo payment: nothing is charged.</p>
+        </div>`;
+    }
+    function ensureSheet() {
+      if (sheet) return sheet;
+      sheet = document.createElement("div");
+      sheet.className = "sheet tpb-sheet";
+      sheet.id = "book-sheet";
+      sheet.setAttribute("role", "dialog");
+      sheet.setAttribute("aria-modal", "true");
+      sheet.setAttribute("aria-labelledby", "book-title");
+      sheet.setAttribute("aria-hidden", "true");
+      sheet.addEventListener("click", onSheetClick);
+      sheet.addEventListener("input", (e) => { if (e.target.matches("[data-book-account]")) account = e.target.value; });
+      ctx.el.querySelector(".phone__screen").appendChild(sheet);
+      return sheet;
+    }
+    const repaintSheet = (focusSel) => {
+      if (!sheet) return;
+      sheet.innerHTML = sheetInner().s;
+      if (focusSel) $(focusSel, sheet)?.focus({ preventScroll: true });
+    };
+    function openBook() {
+      book.phase = "form"; book.error = "";
+      ensureSheet().innerHTML = sheetInner().s;
+      ui.openSheet(sheet);
+    }
+    function onSheetClick(e) {
+      const m = e.target.closest("[data-book-method]");
+      if (m) {
+        book.method = m.dataset.bookMethod;
+        account = defaultAccount(book.method);
+        if (book.phase === "failed") book.phase = "form";
+        return repaintSheet(`[data-book-method="${book.method}"]`);
+      }
+      if (e.target.closest("[data-book-pay]")) {
+        const digits = account.replace(/\D/g, "");
+        if (book.method === "card" ? digits.length < 12 : !/^03\d{9}$/.test(digits)) {
+          book.phase = "failed";
+          book.error = book.method === "card" ? "Check the card number: it has 12 to 19 digits." : "Check the number: 11 digits, starting 03.";
+          return repaintSheet("[data-book-account]");
+        }
+        book.phase = "processing";
+        repaintSheet(".tpb-wait");
+        A.bookGathering(id, { method: book.method, account: digits }).then((res) => {
+          if (!alive) return;
+          if (!res.ok) { book.phase = "failed"; book.error = res.message; return repaintSheet("[data-book-pay]"); }
+          book.phase = "form";
+          ui.closeSheet(sheet);
+          const x = g();
+          ctx.go(`#/app/tickets/${res.ticket.id}`, { replace: true });
+          ctx.toast(`Seat booked. ${x.title}, ${dayLabel(x.at).toLowerCase() === "today" ? "today" : fmt.longDate(x.at)} at ${fmt.time(x.at)}.`, { iconName: "calendar", duration: 4200 });
+        });
+      }
+    }
+    const onClick = (e) => { if (e.target.closest("[data-book-open]")) openBook(); };
 
     const x = g();
-    const offer = S.memberOffer(x.brandId);
-    const host = { firstName: x.host.name.split(" ")[0], lastName: x.host.name.split(" ")[1] || "" };
+    const long = x.title.split(/\s+/).length > 5; // Juliett is five words at most
     return {
       html: html`
-        <div class="cafe-detail gathering">
-          <div class="screen-bar">
-            <button type="button" class="icon-btn" data-back="#/app/gatherings" aria-label="Back">${icon("arrowLeft")}</button>
+        <div class="tpg tp-full">
+          <div class="tpg-hero">
+            ${raw(LCC.drawings.picture(x, { cls: "tpg-pic" }))}
+            <button type="button" class="tp-back" data-sheet-close aria-label="Back">${icon("chevronLeft", { size: 20 })}</button>
           </div>
-          <div class="app-screen cafe-detail__body">
-            <div class="stack" style="--stack-gap:var(--space-2)">
-              <p class="eyebrow">${x.typeLabel} · ${x.brand.name}</p>
-              <h1 class="${titleCls(x.title)}" tabindex="-1" data-g-title>${x.title}</h1>
-              <p class="t-body t-muted">${x.line}</p>
+          <div class="tpg-body">
+            <div class="tpg-intro">
+              <h1 class="${long ? "tpg-title tpg-title--long" : "tpg-title"}" tabindex="-1" data-g-title>${x.title}</h1>
+              <p class="tp-meta tpg-line">${x.line}</p>
             </div>
-            <dl class="facts">
-              <div><dt>${icon("calendar", { size: 18 })}<span class="sr-only">When</span></dt><dd class="num">${fmt.date(x.at)} · ${fmt.time(x.at)} – ${fmt.time(x.endsAt)}</dd></div>
-              <div><dt>${icon("pin", { size: 18 })}<span class="sr-only">Where</span></dt><dd>${branchName(x)}${x.cafe?.address ? html`<span class="t-faint"> · ${x.cafe.address}</span>` : ""}</dd></div>
-              <div><dt>${icon("users", { size: 18 })}<span class="sr-only">Seats</span></dt><dd class="num" data-g-seats>${seatsLine(x)}</dd></div>
-            </dl>
-
-            <section class="app-section" aria-labelledby="g-host-h">
-              <h2 class="eyebrow app-section__title" id="g-host-h">Your host</h2>
-              <div class="ghost">
-                ${ui.avatar(host, { size: 44 })}
-                <div><p class="row__title">${x.host.name}</p><p class="t-small t-muted">${x.host.bio}</p></div>
-              </div>
+            <div class="tp-list tpg-facts">
+              ${rowHtml("calendar", timeSpan(x), html`<span data-g-seats>${seatsLine(x)}</span>`)}
+              ${rowHtml("pin", branchName(x), `Hosted by ${x.host.name}`, `#/app/cafes/${x.cafeId}`)}
+              ${rowHtml("cup", "Your coffee is included", "Any drink on the menu")}
+            </div>
+            <section class="tpg-sec" aria-labelledby="g-refund">
+              <h2 class="tpg-h2" id="g-refund">If plans change</h2>
+              <p class="tp-meta">Full refund until ${new Date(refundBy(x)).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}, ${clock(refundBy(x))}. After that, pass your ticket to a friend.</p>
             </section>
-
-            <section class="app-section" aria-labelledby="g-inc-h">
-              <h2 class="eyebrow app-section__title" id="g-inc-h">What’s included</h2>
-              <ul role="list" class="ginc">
-                <li>${icon("check", { size: 18 })}<span>One coffee included, made by ${x.brand.name}</span></li>
-                <li>${icon("check", { size: 18 })}<span>A seat for ${Math.round((x.durationMin || 90) / 15) * 15} minutes, everything you need on the table</span></li>
-                ${S.isFree() || LCC.onboarding?.signedOut?.()
-                  ? html`<li>${icon("check", { size: 18 })}<span>With the Pass: ${offer.short} on anything else</span></li>`
-                  : html`<li>${icon("check", { size: 18 })}<span>Your member offer on anything else: ${offer.short}</span></li>`}
-              </ul>
+            <section class="tpg-sec" aria-labelledby="g-host">
+              <h2 class="tpg-h2" id="g-host">Your host</h2>
+              <p class="tp-meta"><b class="tpg-host">${x.host.name}.</b> ${x.host.bio}</p>
             </section>
-            <p class="t-micro t-faint">Demo listing: the date, host and seats are sample data.</p>
+            <p class="tpg-demo">Demo listing: the date, host, seats and refund terms are sample data.</p>
           </div>
-          <div class="sticky-action"><div class="stack" style="--stack-gap:var(--space-2)" data-g-action>${actionHtml()}</div></div>
+          <div class="tp-bar tpg-bar" data-g-bar>${barHtml()}</div>
         </div>`.s,
-      mount() { return () => {}; },
+      mount() {
+        view.addEventListener("click", onClick);
+        return () => {
+          alive = false;
+          view.removeEventListener("click", onClick);
+          if (sheet) { ui.closeSheet(sheet); sheet.remove(); sheet = null; }
+        };
+      },
       on: { ledger: paint, tick: paint, snapshot: paint },
     };
   };
@@ -242,16 +358,46 @@
   };
 
   /* -------------------------------------------------------------------
-     #/app/tickets/:id  (a booked seat)
+     Tickets (3-ticket.png): the paper ticket, with a picture strip, the
+     title and place, the big date and time, a tear line, then the QR and
+     the name. ticket-image.js draws the same card from its data-paint
+     marks ("Save image"). The card is paper in every look.
      ------------------------------------------------------------------- */
-  REG.ticket = (ctx, ticketId) => {
+  function ticketCardHtml(t, g, m, checkIn) {
+    const kind = LCC.drawings.kindFor(g);
+    const vb = kind === "tote" ? "0 88 390 136" : null; // the source file's strip of the tote
+    const long = g.title.split(/\s+/).length > 5;
+    const day = new Date(g.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    const f = (label, value) => html`<div class="tpt-field"><dt data-paint="text">${label}</dt><dd data-paint="text">${value}</dd></div>`;
+    return html`<article class="tpt" data-ticket-card aria-label="Ticket for ${g.title}, ${day}, ${clock(g.at)}">
+      <div class="tpt-pic" data-paint="drawing">${raw(g.photo ? LCC.drawings.svg(kind, { label: false, viewBox: vb }) : LCC.drawings.svg(kind, { label: false, viewBox: vb }))}</div>
+      <div class="tpt-top">
+        <h2 class="tpt-title${long ? " tpt-title--long" : ""}" data-paint="text">${g.title}</h2>
+        <p class="tpt-place" data-paint="text">${branchName(g)}</p>
+        <p class="tpt-when num"><span data-paint="text">${day}</span><span data-paint="text">${clock(g.at)}</span></p>
+      </div>
+      <div class="tpt-stub" data-paint="tear">
+        <span class="tpt-notch tpt-notch--l" data-paint="notch" aria-hidden="true"></span>
+        <span class="tpt-notch tpt-notch--r" data-paint="notch" aria-hidden="true"></span>
+        <div class="tpt-qr qr" data-paint="qr" data-qr="${S.ticketPayload(t)}" role="img" aria-label="QR code for ticket ${S.ticketRef(t)}">${raw(ui.qrSvg(S.ticketPayload(t), { fallback: `Ticket ${S.ticketRef(t)}` }))}</div>
+        <dl class="tpt-fields">
+          ${f("Name", S.fullName(m))}
+          ${f("Seats", "1")}
+          ${f("Coffee", checkIn ? `Had at ${fmt.time(checkIn.at)}` : "Included")}
+        </dl>
+      </div>
+    </article>`;
+  }
+
+  /** One ticket with its actions (wallet badges as before, Save image).
+      Used by the ticket page and the Tickets tab. */
+  function ticketBlock(ctx, ticketId, { lead = true } = {}) {
     const { view } = ctx;
     const x0 = S.ticket(ticketId);
-    if (!x0 || x0.ticket.memberId !== ctx.member().id) return { redirect: "#/app/gatherings" };
     const { ticket: t, gathering: g } = x0;
     const m = ctx.member();
     const W = LCC.walletPass;
-    // Seat: the order the seat was booked in (gatherings have open seating; this is the guest-list number)
+    // Seat: the order the seat was booked in (open seating; the guest-list number), for the wallet pass
     const seat = Math.max(1, (g.tickets || []).findIndex((k) => k.id === t.id) + 1 || g.taken);
     const flavour = document.documentElement.dataset.flavour === "matcha" ? "matcha" : "coffee";
     const pass = W.buildTicket({
@@ -263,24 +409,19 @@
     const slug = g.title.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const fileName = `three-pours-ticket-${slug}-${isoDay}.png`;
     const show = W.walletPlatforms();
-
-    function leadText() {
+    const leadText = () => {
       const x = S.ticket(ticketId);
       if (x.checkIn) return `Checked in at ${fmt.time(x.checkIn.at)}. Enjoy.`;
       if (x.gathering.past) return "This gathering has finished.";
       return "You’re in. See you there.";
-    }
-    const field = (label, value, cls = "") => html`<div class="gt-field ${cls}">
-        <dt class="gt-label" data-paint="text">${label}</dt>
-        <dd class="gt-value" data-paint="text">${value}</dd>
-      </div>`;
+    };
     // Official badge artwork, inlined by build.sh from src/logos/wallet/ (never redrawn)
     const badge = (id) => { const tpl = document.getElementById(`badge-${id}`); return raw(tpl ? tpl.innerHTML.trim() : ""); };
 
-    /* Save image: drawn once the sheet has settled, so a tap can share at
+    /* Save image: drawn once the screen has settled, so a tap can share at
        once (iOS only shares inside the tap) */
     let png = null, rendering = null;
-    const card = () => $("[data-ticket-card]", view);
+    const card = () => $(`[data-ticket-block="${ticketId}"] [data-ticket-card]`, view);
     const prerender = () => (rendering ||= LCC.ticketImage.render(card()).then((b) => (png = b)).catch((err) => { rendering = null; throw err; }));
     async function saveImage() {
       try {
@@ -293,7 +434,6 @@
         ctx.toast("Couldn’t save the image. A screenshot works too.");
       }
     }
-
     /* Wallets are off until the server signs passes: a quiet sheet instead */
     let soon = null;
     function openSoon() {
@@ -316,63 +456,130 @@
       ui.openSheet(soon);
     }
     const walletOpts = { onDisabled: openSoon, onError: () => ctx.toast("Couldn’t add the pass. Save the image for now.") };
-
     function onClick(e) {
+      const blk = e.target.closest(`[data-ticket-block="${ticketId}"]`);
+      if (!blk) return;
       const w = e.target.closest("[data-ticket-wallet]");
       if (w) { (w.dataset.ticketWallet === "apple" ? W.addToAppleWallet : W.addToGoogleWallet)(pass, walletOpts); return; }
       if (e.target.closest("[data-save-ticket]")) saveImage();
     }
-    const paint = () => { const n = $("[data-t-lead]", view); if (n) n.textContent = leadText(); };
-
     return {
-      html: html`
-        <div class="cafe-detail">
-          <div class="screen-bar">
-            <button type="button" class="icon-btn" data-back="#/app/gatherings" aria-label="Back">${icon("arrowLeft")}</button>
+      html: html`<div class="tpt-block" data-ticket-block="${ticketId}">
+          ${lead ? html`<p class="tpt-lead" data-t-lead>${leadText()}</p>` : ""}
+          ${ticketCardHtml(t, g, m, x0.checkIn)}
+          <div class="tpt-actions">
+            ${show.apple ? html`<button type="button" class="wallet-badge" data-ticket-wallet="apple" aria-label="Add to Apple Wallet">${badge("apple-wallet")}</button>` : ""}
+            ${show.google ? html`<button type="button" class="wallet-badge" data-ticket-wallet="google" aria-label="Add to Google Wallet">${badge("google-wallet")}</button>` : ""}
+            <button type="button" class="tp-btn tp-btn--sm tp-btn--outline tp-btn--block" data-save-ticket>Save image</button>
           </div>
-          <div class="app-screen gticket">
-            <h1 class="gt-lead" tabindex="-1" data-t-lead>${leadText()}</h1>
-
-            <div class="gt-card theme-dark" data-ticket-card>
-              <div class="gt-card__head">
-                <span class="gt-card__mark" data-paint="logo" data-logo="mark">${ui.logo("mark")}</span>
-                <span class="gt-label" data-paint="text">${g.typeLabel}</span>
-              </div>
-              <dl class="gt-fields">
-                ${field("Gathering", g.title)}
-                ${field("Café", branchName(g))}
-                ${field("Date", new Date(g.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }))}
-                ${field("Time", fmt.time(g.at))}
-                ${field("Seat", String(seat))}
-                ${field("Name", S.fullName(m))}
-              </dl>
-              <div class="gt-qr">
-                <span class="gt-qr__ring" data-paint="ring">${ui.pourTimer({ cls: "gt-ring" })}</span>
-                <div class="gt-qr__square" data-paint="box">
-                  <div class="qr gt-qr__code" data-paint="qr" data-qr="${S.ticketPayload(t)}" role="img" aria-label="QR code for ticket ${S.ticketRef(t)}">${raw(ui.qrSvg(S.ticketPayload(t), { fallback: `Ticket ${S.ticketRef(t)}` }))}</div>
-                </div>
-              </div>
-              <p class="gt-hint" data-paint="text">Turn your brightness up at the door.</p>
-            </div>
-
-            <div class="gt-actions">
-              ${show.apple ? html`<button type="button" class="wallet-badge" data-ticket-wallet="apple" aria-label="Add to Apple Wallet">${badge("apple-wallet")}</button>` : ""}
-              ${show.google ? html`<button type="button" class="wallet-badge" data-ticket-wallet="google" aria-label="Add to Google Wallet">${badge("google-wallet")}</button>` : ""}
-              <button type="button" class="btn btn--primary btn--block" data-save-ticket>Save image</button>
-            </div>
-            <a class="btn btn--quiet gt-about" href="#/app/gatherings/${g.id}">About this gathering</a>
-          </div>
-        </div>`.s,
+        </div>`,
       mount() {
         view.addEventListener("click", onClick);
-        const warm = setTimeout(() => { prerender().catch(() => {}); }, 450);
+        const warm = setTimeout(() => { if (card()) prerender().catch(() => {}); }, 450);
         return () => {
           clearTimeout(warm);
           view.removeEventListener("click", onClick);
           if (soon) { ui.closeSheet(soon); soon.remove(); }
         };
       },
-      on: { ledger: paint, snapshot: paint },
+      paint() { const n = $(`[data-ticket-block="${ticketId}"] [data-t-lead]`, view); if (n) n.textContent = leadText(); },
+    };
+  }
+
+  /* #/app/tickets/:id  (a booked seat, in the detail sheet) */
+  REG.ticket = (ctx, ticketId) => {
+    const x0 = S.ticket(ticketId);
+    if (!x0 || x0.ticket.memberId !== ctx.member().id) return { redirect: "#/app/gatherings" };
+    const blk = ticketBlock(ctx, ticketId);
+    const g = x0.gathering;
+    return {
+      html: html`
+        <div class="cafe-detail">
+          <div class="screen-bar">
+            <button type="button" class="icon-btn" data-back="#/app/gatherings" aria-label="Back">${icon("arrowLeft")}</button>
+          </div>
+          <div class="app-screen tpt-page">
+            <h1 class="sr-only" tabindex="-1">Your ticket</h1>
+            ${blk.html}
+            <a class="btn btn--quiet gt-about" href="#/app/gatherings/${g.id}">About this gathering</a>
+          </div>
+        </div>`.s,
+      mount: () => blk.mount(),
+      on: { ledger: () => blk.paint(), snapshot: () => blk.paint() },
+    };
+  };
+
+  /* #/app/gatherings: the Tickets tab. Coming up (the next ticket in full,
+     the rest as rows, then gatherings to book) and Past. */
+  let ticketsTab = "up";
+  REG.tickets = (ctx) => {
+    const { view } = ctx;
+    const signedOut = () => !!LCC.onboarding?.signedOut?.();
+    let blk = null, unmount = null;
+    const lists = () => {
+      const all = S.ticketsOf();
+      return {
+        up: all.filter((x) => !x.gathering.past || sameDay(x.gathering.at)).sort((a, b) => a.gathering.at - b.gathering.at),
+        past: all.filter((x) => x.gathering.past && !sameDay(x.gathering.at)).sort((a, b) => b.gathering.at - a.gathering.at),
+      };
+    };
+    const rowFor = ({ ticket, gathering: g, checkIn }, past) => html`<li><a class="tp-row" href="#/app/tickets/${ticket.id}">
+        <span class="tp-row__tile" aria-hidden="true">${icon(past ? "calendar" : "ticket", { size: 20 })}</span>
+        <span class="tp-row__main"><span class="tp-row__title">${g.title}</span><span class="tp-row__line num">${shortDay(g.at)} · ${branchName(g)}${past && checkIn ? " · Checked in" : ""}</span></span>
+        <span class="tp-row__chev" aria-hidden="true">${icon("chevronRight", { size: 20 })}</span>
+      </a></li>`;
+    const gRow = (g) => html`<li><a class="tp-row" href="#/app/gatherings/${g.id}">
+        <span class="tp-row__tile tpt-date" aria-hidden="true"><span>${new Date(g.at).toLocaleDateString("en-GB", { weekday: "short" })}</span><b>${new Date(g.at).getDate()}</b></span>
+        <span class="tp-row__main"><span class="tp-row__title">${g.title}</span><span class="tp-row__line num">${clock(g.at)} · ${branchName(g)} · ${g.left <= 0 ? "Full" : `${g.left} seats left`}</span></span>
+        <span class="tp-row__chev" aria-hidden="true">${icon("chevronRight", { size: 20 })}</span>
+      </a></li>`;
+    function bodyHtml() {
+      blk = null;
+      if (S.isFree() && !signedOut()) return html`<div class="g-free">
+          <p class="t-body">Your tickets will show here once you have the Pass.</p>
+          <a class="tp-btn tp-btn--sm" href="#/app/offer">Get the Pass</a>
+        </div>`;
+      const L = lists();
+      if (ticketsTab === "past") {
+        return L.past.length ? html`<ul class="tp-list" role="list">${L.past.map((x) => rowFor(x, true))}</ul>`
+          : html`<p class="tp-meta">Gatherings you’ve been to will show here.</p>`;
+      }
+      const next = L.up[0];
+      if (next) blk = ticketBlock(ctx, next.ticket.id, { lead: false });
+      const open = S.brandGatherings().filter((g) => !g.past && !g.mine);
+      return html`
+        ${blk ? blk.html : html`<p class="tp-meta">No tickets yet. Book a seat at a gathering below.</p>`}
+        ${L.up.length > 1 ? html`<section class="tpt-sec" aria-labelledby="tk-more"><h2 class="tpg-h2" id="tk-more">Also booked</h2><ul class="tp-list" role="list">${L.up.slice(1).map((x) => rowFor(x, false))}</ul></section>` : ""}
+        ${open.length ? html`<section class="tpt-sec" aria-labelledby="tk-g"><h2 class="tpg-h2" id="tk-g">Gatherings</h2><ul class="tp-list" role="list">${open.map(gRow)}</ul>
+          <p class="tpg-demo">Demo listings. Every ticket includes one coffee.</p></section>` : ""}`;
+    }
+    function paint(force = false) {
+      const b = $("[data-tk-body]", view);
+      if (!b || (!force && b.contains(document.activeElement) && blk)) return;
+      unmount?.(); unmount = null;
+      b.innerHTML = bodyHtml().s;
+      if (blk) unmount = blk.mount();
+      $$("[data-tk-tab]", view).forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.tkTab === ticketsTab)));
+    }
+    const onClick = (e) => {
+      const tb = e.target.closest("[data-tk-tab]");
+      if (tb) { ticketsTab = tb.dataset.tkTab; paint(true); tb.focus(); }
+    };
+    return {
+      html: html`<div class="app-screen tpt-screen" data-screen-bar>
+          <h1 class="tp-h1">Tickets</h1>
+          <div class="tp-seg" role="group" aria-label="Which tickets">
+            <button type="button" data-tk-tab="up" aria-pressed="${ticketsTab === "up"}">Coming up</button>
+            <button type="button" data-tk-tab="past" aria-pressed="${ticketsTab === "past"}">Past</button>
+          </div>
+          <div class="tpt-body" data-tk-body></div>
+        </div>`.s,
+      mount() {
+        paint(true);
+        view.addEventListener("click", onClick);
+        return () => { view.removeEventListener("click", onClick); unmount?.(); };
+      },
+      on: { ledger: () => paint(), snapshot: () => paint(), plan: () => paint(true), member: () => paint(true) },
     };
   };
 })();

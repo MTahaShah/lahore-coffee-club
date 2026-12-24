@@ -56,8 +56,9 @@
 
   // The Pass purchase entry records tier "pass" or "plus" (state.js setPlan)
   const draftPlan = () => (draft.mode === "pass" ? { type: "pass", tier: draft.passTier } : { type: "explorer", tierId: draft.tierId });
-  /** The plain offer: "20% off one coffee a day" / "20% off two a day, same visit". No savings figures. */
-  const perDay = (T) => `${Math.round(T.discount * 100)}% off ${T.dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}`;
+  /** The plain offer: "Member offer on one coffee a day" / "... on two a day, same visit". Each café sets
+      its own offer (select.memberOffer), so no fixed percent here. No savings figures. */
+  const perDay = (T) => `Member offer on ${T.dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}`;
   /** A pack, in plain facts: "8 cups · Any drink up to Rs 750 · Lasts 45 days". No per-cup or savings figures. */
   const packFacts = (t) => `${fmt.cups(t.cups)} · Any drink up to ${fmt.rs(S.band(t.maxBand).maxPrice)} · Lasts ${cfg().packDays} days`;
   LCC.passCopy = { perDay };

@@ -87,13 +87,12 @@
           <div class="wl-ring">${ui.logo("mark-full", { label: null, cls: "wl-ring__svg" })}</div>
           <div class="wl-copy">
             <h1 class="wl-name" tabindex="-1">Three Pours</h1>
-            <p class="wl-sub">Good coffee and good company, all over Lahore.</p>
+            <p class="wl-sub">Stay for the third.</p>
             ${inviter ? html`<p class="welcome-invite">${icon("bean", { size: 18 })}<span>${inviter.firstName} invited you. You’ll both receive ${S.beans().rules.referral} Beans after your first plan or paid order.</span></p>` : ""}
           </div>
           <div class="wl-actions">
             <button type="button" class="btn btn--primary btn--block wl-pill" data-ob-next>Continue with phone number</button>
             <button type="button" class="btn btn--quiet wl-look" data-ob-look>Look around first</button>
-            <p class="wl-legal">By continuing, you agree to the Terms and Privacy Policy.</p>
           </div>
         </div>`;
       }
@@ -374,7 +373,7 @@
             <p class="t-body t-muted">${c.founding
               ? `That makes you one of our Founding Members, the first ${store.getState().club.foundingLimit}. It stays on your card for good.`
               : "Your number is yours for as long as you’re a member."}</p>
-            <p class="t-small t-muted num">${p.type === "pass" ? `${S.planLabel(m)} · ${Math.round(S.planConfig().pass.discount * 100)}% off ${S.passTier(m).dailyLimit === 1 ? "one coffee" : `${S.passTier(m).dailyLimit} coffees`} a day` : `${S.planLabel(m)} · ${fmt.cups(S.balance(m.id).total)} · ${S.planDateLine(m)}`}.</p>
+            <p class="t-small t-muted num">${p.type === "pass" ? `${S.planLabel(m)} · a member offer on ${S.passTier(m).dailyLimit === 1 ? "one coffee" : `${S.passTier(m).dailyLimit} coffees`} a day` : `${S.planLabel(m)} · ${fmt.cups(S.balance(m.id).total)} · ${S.planDateLine(m)}`}.</p>
             ${inviter && m.invitedBy ? html`<p class="t-small num beans-plus">${icon("bean", { size: 16 })}+${S.beans().rules.referral} Beans, from ${inviter.firstName}’s invitation</p>` : ""}
           </div>
           <div class="issued__actions">

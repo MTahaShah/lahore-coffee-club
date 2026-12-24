@@ -646,8 +646,12 @@
       return Object.values(state.members).find((m) => !m.background && String(m.phone || "").replace(/\D/g, "").slice(-10) === d) || null;
     },
     /** A member by number: 42, "42", "LCC 42", "LCC-0042", "No. 0042". */
+    /** 42, "No. 42", "LCC 42", "LCC-0042", and the Pass QR "LCC-0042-17"
+        (its two-digit ending changes every 30 seconds and is ignored here).
+        // BACKEND: signed 30-second token */
     memberByNo(no) {
-      const n = Number(String(no ?? "").replace(/^\s*(LCC|No\.?)[\s-]*/i, "").replace(/\s/g, ""));
+      const t = String(no ?? "").trim().replace(/^(LCC-\d{1,6})-\d{2}$/i, "$1");
+      const n = Number(t.replace(/^\s*(LCC|No\.?)[\s-]*/i, "").replace(/\s/g, ""));
       return Number.isInteger(n) && n > 0 ? Object.values(state.members).find((m) => m.memberNo === n) || null : null;
     },
     /** A cashier's 4-digit PIN at their branch. */
@@ -882,6 +886,33 @@
         code,
         payload: `LCC1:${memberId}:${code}`, // what the QR encodes
         expiresAt,
+        secondsLeft: Math.max(0, Math.ceil((expiresAt - at) / 1000)),
+        period: state.rules.passRotateSeconds,
+      };
+    },
+
+    /** Member coffees (counter cups, collected pickups, pass sales; undone
+        ones left out) between two times, oldest first. Read only: the Pass
+        tab's "Coffees in December" and the Profile calendar. */
+    memberCoffees(memberId = state.memberId, from = 0, to = Infinity) {
+      return (byMember.get(memberId) || []).filter((e) => isMemberCoffee(e) && e.at >= from && e.at < to).sort((a, b) => a.at - b.at);
+    },
+
+    /** The Pass member QR: the member code plus a two-digit ending that
+        changes with each 30-second window ("LCC-0042-17"). The counter reads
+        the member number and ignores the ending (memberByNo).
+        // BACKEND: signed 30-second token (the server signs memberNo + window) */
+    passQr(memberId = state.memberId, at = Date.now()) {
+      const m = state.members[memberId];
+      const period = state.rules.passRotateSeconds * 1000;
+      const win = Math.floor(at / period);
+      const ending = String(fnv1a(`qr:${memberId}:${win}`) % 100).padStart(2, "0");
+      const expiresAt = (win + 1) * period;
+      return {
+        win, ending,
+        payload: m?.memberNo != null ? `LCC-${String(m.memberNo).padStart(4, "0")}-${ending}` : null,
+        expiresAt,
+        msLeft: Math.max(0, expiresAt - at),
         secondsLeft: Math.max(0, Math.ceil((expiresAt - at) / 1000)),
         period: state.rules.passRotateSeconds,
       };

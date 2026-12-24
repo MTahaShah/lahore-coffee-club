@@ -56,8 +56,12 @@
   ];
   const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "clear", "0", "del"];
   const METHOD_WORD = { number: "member number", scan: "scanned pass", code: "6-digit code" };
-  // The static member pass QR (LCC Pass and Plus): "LCC-0042". A USB scanner types it into the field and presses Enter.
-  const STATIC_QR = /^LCC-\d{1,6}$/i;
+  // The member pass QR (Pass and Plus): "LCC-0042-17", the member code plus a
+  // two-digit ending that changes every 30 seconds (the old "LCC-0042" still
+  // works). The ending is ignored here. A USB scanner types it into the field
+  // and presses Enter.
+  // BACKEND: signed 30-second token (verify the signature and the window server-side)
+  const STATIC_QR = /^LCC-\d{1,6}(?:-\d{2})?$/i;
 
   let api = null; // the mounted counter, for update()
 

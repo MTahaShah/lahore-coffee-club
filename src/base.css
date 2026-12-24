@@ -84,7 +84,7 @@
   --surface: #F2EFE9;
   --surface-2: #E9E5DD;
   --ink: #0B0B0B;
-  --ink-2: #5F5E5C;
+  --ink-2: #5F5E5D;          /* secondary text (DESIGN.md) */
   --ink-3: #8E8D8A;
   --ink-4: #BDBAB4;          /* placeholders and decoration only */
   --line: #E9E5DD;
@@ -93,6 +93,23 @@
   --primary-hover: #2A2A29;
   --on-primary: #FAF8F4;
   --primary-soft: #E9E5DD;   /* selected chips, earned badges (neutral) */
+  /* Three Pours (DESIGN.md "Shape"): white cards with a Stone hairline on
+     Paper; outline buttons and dashed lines #B9B1A1 */
+  --raised: #FFFFFF;
+  --line-dash: #B9B1A1;
+  /* Drawings (gathering and café pictures, ui.drawing): their own colours in
+     every look; only our mark inside them follows --logo-* (DESIGN.md
+     Matcha: "Drawings keep their own colours"). Never overridden. */
+  --draw-stone: #E9E5DD;
+  --draw-floor: #D3CCBE;
+  --draw-shade: #DDD6C9;
+  --draw-ink: #0B0B0B;
+  --draw-night: #1E1E1D;
+  --draw-paper: #FAF8F4;
+  --draw-grey: #8E8D8B;
+  --draw-sand: #B9B1A1;
+  --draw-tan: #C8945E;
+  --draw-brown: #8C5A2E;
   --accent-text: #8C5A2E;    /* Cortado as text: 5.5:1 on --bg */
   --danger: #A33D24;         /* validation text, not a status */
   --bezel: #0B0B0B;
@@ -182,10 +199,12 @@
     --surface: #1E1E1D;
     --surface-2: #2A2A28;
     --ink: #FAF8F4;
-    --ink-2: #A6A5A2;
+    --ink-2: #C9C6C0;            /* secondary text on Ink (DESIGN.md) */
     --ink-3: #777674;
     --ink-4: #4A4947;
-    --line: #2A2A28;
+    --line: #353533;             /* hairlines on Ink (DESIGN.md) */
+    --raised: #161615;
+    --line-dash: #5C5953;
     --line-strong: #3A3A38;
     --hairline: 1px solid var(--line);
     --primary: #FAF8F4;          /* buttons: Paper on dark */
@@ -209,10 +228,12 @@
   --surface: #1E1E1D;
   --surface-2: #2A2A28;
   --ink: #FAF8F4;
-  --ink-2: #A6A5A2;
+  --ink-2: #C9C6C0;            /* secondary text on Ink (DESIGN.md) */
   --ink-3: #777674;
   --ink-4: #4A4947;
-  --line: #2A2A28;
+  --line: #353533;             /* hairlines on Ink (DESIGN.md) */
+  --raised: #161615;
+  --line-dash: #5C5953;
   --line-strong: #3A3A38;
   --hairline: 1px solid var(--line);
   --primary: #FAF8F4;          /* buttons: Paper on dark */
@@ -391,6 +412,7 @@ b, strong, th { font-weight: 600; }   /* no Bold: SemiBold is the heaviest */
 }
 .t-title { font-size: 36px; }                  /* screen title: 36–38 */
 .pd-title { font-size: 22px; font-weight: 700; } /* section heading: 20–22, Bold */
+.t-money { display: inline-flex; align-items: baseline; gap: 0.18em; letter-spacing: 0.01em; }
 .t-rs { font-family: var(--font-sans); font-weight: 500; font-size: max(13px, 0.42em); letter-spacing: 0; text-transform: none; }
 .num, .tabular { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" on, "lnum" on; }
 .measure { max-width: var(--measure); }
@@ -427,18 +449,23 @@ b, strong, th { font-weight: 600; }   /* no Bold: SemiBold is the heaviest */
    filled --accent-text circle with a thin Stone ring inside and the
    number in the page colour (Paper on light, Ink on dark); past days
    Stone; days to come dashed. */
-.cup-month { --cm-size: 36px; display: grid; gap: var(--space-2); }
-.cup-month__head, .cup-month__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; gap: var(--space-2) 0; }
+/* Calendar (Profile picture): 44px days, numbers in Juliett 17. The
+   columns are 44px and spread out, so a 320px screen still fits seven. */
+.cup-month { --cm-size: 44px; display: grid; gap: 6px; }
+.cup-month__head, .cup-month__grid { display: grid; grid-template-columns: repeat(7, 44px); justify-content: space-between; justify-items: center; gap: 6px 0; }
 .cup-month__head { font-size: var(--fs-12); font-weight: 500; color: var(--ink-3); }
 .cup-month__grid { margin: 0; padding: 0; list-style: none; }
 .cm-day { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
-.cm-btn { display: grid; place-items: center; width: var(--cm-size); height: var(--cm-size); padding: 0; border: 0; border-radius: 50%; font: inherit; font-size: var(--fs-14); color: var(--ink-2); background: none; }
+.cm-btn { display: grid; place-items: center; width: var(--cm-size); height: var(--cm-size); padding: 0; border: 0; border-radius: 50%; font-family: var(--font-display); font-size: 17px; font-weight: 400; line-height: 1; letter-spacing: 0; color: var(--ink-2); background: none; }
+.cm-num { padding-top: 1px; }
 button.cm-btn { cursor: pointer; }
-button.cm-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+button.cm-btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .cm-day.is-past .cm-btn { background: var(--surface-2); }
-.cm-day.is-future .cm-btn { border: 1px dashed var(--line-strong); color: var(--ink-3); }
-.cm-day.is-cup .cm-btn { background: var(--accent-text); color: var(--bg); font-weight: 600; box-shadow: inset 0 0 0 3px var(--accent-text), inset 0 0 0 4px var(--stone); }
-.cm-day.is-today .cm-num { font-weight: 600; }
+.cm-day.is-future .cm-btn { border: 1px dashed var(--line-dash); color: var(--ink-2); }
+/* A coffee day: the accent with a thin Stone ring inside (Paper number on
+   light, Ink on dark); the chosen day gets an Ink ring outside */
+.cm-day.is-cup .cm-btn { background: var(--accent-text); color: var(--bg); box-shadow: inset 0 0 0 3px var(--accent-text), inset 0 0 0 5px var(--stone); }
+.cm-day.is-cup .cm-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--accent-text), inset 0 0 0 5px var(--stone), 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
 .cm-day.is-today:not(.is-cup) .cm-btn { color: var(--ink); }
 
 .wordmark { display: inline-block; width: 128px; line-height: 0; text-decoration: none; color: inherit; }

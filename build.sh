@@ -13,6 +13,9 @@
 #                      and the official wallet badges (src/logos/wallet/) as
 #                      <template id="badge-NAME"> (the gathering ticket)
 #   <!-- @splash -->   src/logos/mark-animated.svg, inline (the loading screen)
+#   <!-- @vendor -->   third-party scripts (VENDOR_JS: qrcode-generator), each
+#                      after its licence text in a comment; no CDN, so QR codes
+#                      work offline
 #   <!-- @scripts -->  the JS files below, in order
 #   <!-- @modules -->  ES modules carried as inert text (<script type="text/plain"
 #                      id="mod-NAME">), turned into modules only when needed
@@ -42,6 +45,7 @@ CSS_FILES=(
   club.css
   history.css
   explore.css
+  pours.css
   admin.css
 )
 
@@ -86,6 +90,7 @@ JS_FILES=(
   state.js
   ledger.js
   ui.js
+  drawings.js
   router.js
   sync.js
   kit.js
@@ -107,6 +112,12 @@ JS_FILES=(
   app-welcome.js
   app-explore.js
   app-offer.js
+)
+
+# Third-party scripts bundled into the page (no CDN), each with its licence
+# (<!-- @vendor -->): the licence file's text goes in a comment before the code
+VENDOR_JS=(
+  "vendor/qrcode-generator/qrcode.min.js:vendor/qrcode-generator/LICENSE.txt"
 )
 
 # Inert module text: id -> file (paths from the repo root)
@@ -142,6 +153,11 @@ build() {
   [[ -f "$FAVICON" ]] || { echo "build: missing $FAVICON" >&2; return 1; }
   for f in "${PWA_FILES[@]}"; do [[ -f "$SRC/$f" ]] || { echo "build: missing $SRC/$f" >&2; return 1; }; done
   for f in "${ICON_FILES[@]}"; do [[ -f "$SRC/logos/$f" ]] || { echo "build: missing $SRC/logos/$f" >&2; return 1; }; done
+  local v
+  for v in "${VENDOR_JS[@]}"; do
+    for f in "${v%%:*}" "${v#*:}"; do [[ -f "$SRC/$f" ]] || { echo "build: missing $SRC/$f" >&2; return 1; }; done
+    if grep -q -i -e '</script' -e '<!--' "$SRC/${v%%:*}"; then echo "build: $SRC/${v%%:*} contains '</script' or '<!--'" >&2; return 1; fi
+  done
   local m
   for m in "${MODULES[@]}"; do
     [[ -f "${m#*:}" ]] || { echo "build: missing ${m#*:}" >&2; return 1; }
@@ -186,6 +202,11 @@ build() {
         ;;
       *"<!-- @splash -->"*)
         cat "$SPLASH_SVG"; echo
+        ;;
+      *"<!-- @vendor -->"*)
+        for v in "${VENDOR_JS[@]}"; do
+          echo "<script>"; echo "/*!"; sed -e 's|\*/|* /|g' "$SRC/${v#*:}"; echo "*/"; cat "$SRC/${v%%:*}"; echo; echo "</script>"
+        done
         ;;
       *"<!-- @modules -->"*)
         for m in "${MODULES[@]}"; do

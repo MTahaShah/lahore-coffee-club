@@ -893,163 +893,149 @@
     const c = soonById(cafeId);
     return {
       html: html`
-        <div class="cafe-detail">
-          <div class="screen-bar">
-            <button type="button" class="icon-btn" data-back="#/app/cafes" aria-label="Back">${icon("arrowLeft")}</button>
+        <div class="tpg tpc tp-full">
+          <div class="tpg-hero">
+            ${raw(LCC.drawings.svg("cafe", { cls: "tpc-pic", label: false }))}
+            <button type="button" class="tp-back" data-sheet-close aria-label="Back">${icon("chevronLeft", { size: 20 })}</button>
           </div>
-          <div class="app-screen cafe-detail__body">
-            <div class="stack" style="--stack-gap:var(--space-2)">
-              <p class="eyebrow">${c.areaLine} · ${c.distanceKm} km</p>
-              <h1 class="t-title">${c.name}</h1>
-              <p class="t-body t-muted">${c.blurb}</p>
+          <div class="tpg-body">
+            <div class="tpg-intro">
+              <h1 class="tpg-title" tabindex="-1" data-detail-title>${c.name}</h1>
+              <p class="tp-meta tpg-line">${c.areaLine} · ${c.distanceKm} km</p>
             </div>
-            <section class="app-section" aria-labelledby="drinks-h">
-              <h2 class="eyebrow app-section__title" id="drinks-h">Drinks</h2>
-              <p class="t-body">Menu coming soon</p>
-              <p class="t-small t-muted">This café isn’t taking member coffees yet. We’ll add its menu when it joins.</p>
-            </section>
+            <div class="tp-list"><div class="tp-row"><span class="tp-row__tile" aria-hidden="true">${icon("clock", { size: 20 })}</span>
+              <span class="tp-row__main"><span class="tp-row__title">Menu coming soon</span><span class="tp-row__line">This café isn’t taking member coffees yet. We’ll add its menu when it joins.</span></span></div></div>
+            <p class="tp-meta">${c.blurb}</p>
           </div>
         </div>`.s,
     };
   };
 
+  /* Café page (4-cafe.png): the café front drawing, the page rising over
+     it, busy status with "updated", then Menu · Gatherings · About; menu
+     prices only, the café's own offer as one line above; Show my Pass. */
+  const cafeTabs = {}; // the chosen tab per café, kept between visits
+  /** The café's offer (or the member's state here) as one line: never a fixed percent. */
+  function offerLine(ctx, id) {
+    const o = S.memberOffer(id);
+    if (LCC.onboarding?.signedOut?.()) return html`Members: ${o.short}, one a day.`;
+    const m = ctx.member();
+    if (S.isFree(m)) return html`${o.short} with the Pass · <a class="po-link" href="#/app/offer">Get the Pass</a>`;
+    const here = S.cafeBalance(m.id, id);
+    if (here.type === "pass") {
+      const t = S.passToday();
+      if (t.used) return html`Today’s member coffee is used. Back tomorrow.`;
+      return html`${o.short} ${t.limit > 1 ? "for two a day, same visit," : "for one a day"} with your Pass.`;
+    }
+    if (here.type === "mycafes") return here.reserved ? html`${fmt.cups(here.left)} reserved here, of ${here.reserved} this month.` : html`Not in your plan. Your cups are for your cafés.`;
+    if (!here.type) return html`No plan yet.`;
+    if (here.left <= 0) return html`No cups left. ${S.planDateLine(m)}.`;
+    if (here.today >= here.dailyLimit) return html`Today’s cup from your pack is used. The next one is tomorrow.`;
+    return html`${fmt.cups(here.left)} left on your ${S.planName(m.plan)}, usable here. One a day.`;
+  }
+  /** The fixed bar: Show my Pass (Get the Pass for a free account, Sign in signed out). */
+  function passBarHtml(ctx) {
+    if (LCC.onboarding?.signedOut?.()) return html`<a class="tp-btn tp-btn--block" href="#/app/welcome">${icon("qr", { size: 20 })}Sign in to see your Pass</a>`;
+    if (S.isFree(ctx.member())) return html`<a class="tp-btn tp-btn--block" href="#/app/offer">${icon("qr", { size: 20 })}Get the Pass</a>`;
+    return html`<a class="tp-btn tp-btn--block" href="#/app/pass">${icon("qr", { size: 20 })}Show my Pass</a>`;
+  }
+  /** The busy word with its dot and "updated", live (ui.refreshStatusPills keeps it current). */
+  const busyHtml = (c) => html`<p class="tpc-busy" data-status="${c.status}" data-live-status="${c.id}" data-live-time="1">
+      <span class="tp-dot" aria-hidden="true"></span>
+      <span class="status__label">${fmt.statusLabel(c.status)}</span>
+      <span class="status__time tp-meta" data-rel-time="${c.statusUpdatedAt}" data-rel-prefix="updated">${fmt.updated(c.statusUpdatedAt)}</span>
+    </p>`;
+  const segHtml = (id, tab) => html`<div class="tp-seg" role="group" aria-label="About this café">
+      ${[["menu", "Menu"], ["gatherings", "Gatherings"], ["about", "About"]].map(([v, l]) => html`<button type="button" data-cafe-tab="${v}" aria-pressed="${tab === v}" aria-controls="cafe-panel-${id}">${l}</button>`)}
+    </div>`;
+  const aboutRow = (ic, title, line) => html`<div class="tp-row"><span class="tp-row__tile" aria-hidden="true">${ic}</span><span class="tp-row__main"><span class="tp-row__title">${title}</span><span class="tp-row__line">${line}</span></span></div>`;
+  const gatheringRows = (gs) => gs.length
+    ? html`<div class="tp-list">${gs.map((g) => html`<a class="tp-row" href="#/app/gatherings/${g.id}">
+        <span class="tp-row__tile" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
+        <span class="tp-row__main"><span class="tp-row__title">${g.title}</span><span class="tp-row__line num">${LCC.appGatherings ? LCC.appGatherings.when(g) : fmt.time(g.at)} · ${g.left <= 0 ? "Full" : `${g.left} seats left`}</span></span>
+        <span class="tp-row__chev" aria-hidden="true">${icon("chevronRight", { size: 20 })}</span></a>`)}</div>`
+    : html`<p class="tp-meta">No gatherings here yet. New ones are announced in Explore first.</p>`;
+  LCC.cafePage = { offerLine, passBarHtml, busyHtml, segHtml, aboutRow, gatheringRows, tabs: cafeTabs };
+
   REG.cafeDetail = (ctx, cafeId) => {
     const { view } = ctx;
     const c = S.cafe(cafeId);
     const area = S.area(c.area);
+    const tab = () => cafeTabs[c.id] || "menu";
 
     function visitsHtml() {
       const m = ctx.member();
       const total = (m.visits || {})[c.id] || 0;
-      const loyal = S.loyalty(c.id);
-      // Same source as the Club tab's passport and Explorer badge: the ledger
       const tried = S.club(m.id).passport.stamps.filter((x) => x.visited).map((x) => x.cafe.id);
       const beenHere = tried.includes(c.id);
-      let explorer;
-      if (tried.length >= EXPLORER_GOAL) explorer = "You’ve earned Explorer: five cafés tried.";
-      else if (beenHere) explorer = `One of the ${tried.length} cafés you’ve tried. ${EXPLORER_GOAL - tried.length} more for the Explorer badge.`;
-      else explorer = `New to you. A cup here makes ${tried.length + 1} of ${EXPLORER_GOAL} cafés for the Explorer badge.`;
-      const exploredNow = Math.min(EXPLORER_GOAL, tried.length);
-      return html`
-        <div class="visits">
-          <div class="visits__item">
-            <div class="visits__head">
-              <span class="row__title">${total ? `${total} ${total === 1 ? "visit" : "visits"} here` : "You haven’t been yet"}</span>
-              <span class="t-small t-muted num">${loyal.visits} of ${loyal.goal} to a complimentary cup</span>
-            </div>
-            ${meter(loyal.visits, loyal.goal, `${loyal.visits} of ${loyal.goal} visits to a complimentary cup`)}
-            ${loyal.freeCupsEarned ? html`<p class="t-micro t-faint">${fmt.cups(loyal.freeCupsEarned)} on the house so far.</p>` : ""}
+      const explorer = tried.length >= EXPLORER_GOAL ? "You’ve earned Explorer: five cafés tried."
+        : beenHere ? `One of the ${tried.length} cafés you’ve tried. ${EXPLORER_GOAL - tried.length} more for the Explorer badge.`
+        : `New to you. A coffee here makes ${tried.length + 1} of ${EXPLORER_GOAL} cafés for the Explorer badge.`;
+      return aboutRow(icon("award", { size: 20 }), total ? `${total} ${total === 1 ? "visit" : "visits"} here` : "You haven’t been yet", explorer);
+    }
+    function panelHtml() {
+      const t = tab();
+      if (t === "gatherings") return gatheringRows(S.brandGatherings({ brandId: c.brandId || c.id }).filter((g) => g.cafeId === c.id && !g.past));
+      if (t === "about") {
+        const usual = S.usualStatus(c, USUAL_HOUR).status;
+        return html`<div class="tp-list">
+            ${aboutRow(icon("pin", { size: 20 }), area.name, `${c.distanceKm} km from you`)}
+            ${aboutRow(icon("clock", { size: 20 }), c.hours.label, html`<span data-open-state>${S.openState(c).label}</span>`)}
+            ${aboutRow(icon("users", { size: 20 }), `Usually ${fmt.statusLabel(usual).toLowerCase()} at 6 pm`, c.tags.length ? c.tags.join(" · ") : "Every day")}
+            ${LCC.onboarding?.signedOut?.() ? "" : visitsHtml()}
           </div>
-          <div class="visits__item">
-            <div class="visits__head">
-              <span class="row__title">Explorer</span>
-              <span class="t-small t-muted num">${exploredNow} of ${EXPLORER_GOAL} cafés</span>
-            </div>
-            ${meter(exploredNow, EXPLORER_GOAL, `${exploredNow} of ${EXPLORER_GOAL} cafés tried`)}
-            <p class="t-small t-muted">${explorer}</p>
-          </div>
-        </div>`;
-    }
-
-    function meter(value, goal, label) {
-      return html`<div class="meter" role="img" aria-label="${label}">
-        ${Array.from({ length: goal }, (_, i) => html`<span class="meter__seg${i < value ? " is-on" : ""}"></span>`)}
-      </div>`;
-    }
-
-    /** What the member can use here, from the ledger. My cafés and the old
-        tiers aren't sold any more, so there's no "Add to my plan" here. */
-    function actionHtml() {
-      // Signed out ("Look around first"): the plain offer, nobody's balance (Explore pass)
-      if (LCC.onboarding?.signedOut?.()) return html`<p class="t-small t-muted num" data-here-line><strong>Members: ${S.memberOffer(c.id).short}, one a day</strong></p>`;
-      const m = ctx.member();
-      // Accounts pass: a free account sees one quiet line and a small link (no member price: BRAND rule)
-      if (S.isFree(m)) return html`<p class="t-small t-muted num" data-here-line>${S.memberOffer(c.id).percent}% off with the Pass · <a class="po-link" href="#/app/offer">Get the Pass</a></p>`;
-      const here = S.cafeBalance(m.id, c.id);
-      if (here.type === "pass") {
-        const t = S.passToday();
-        const pct = S.memberOffer(c.id).percent;
-        return html`<p class="t-small t-muted num" data-here-line>${t.used
-          ? html`<strong>Today’s member coffee is used.</strong> Back tomorrow; this one is full price.`
-          : html`<strong>${t.limit > 1 ? `${t.left} of ${t.limit} member coffees left today.` : "Today’s member coffee: available."}</strong> ${pct}% off any drink here.`}</p>`;
+          <p class="tp-meta">${c.blurb}</p>`;
       }
-      if (here.type === "mycafes") {
-        return html`<p class="t-small t-muted num" data-here-line>${here.reserved
-          ? html`<strong>${fmt.cups(here.left)} reserved here</strong>, of ${here.reserved} this month.`
-          : html`<strong>Not in your plan.</strong> Your cups are for your cafés.`}</p>`;
-      }
-      if (!here.type) return html`<p class="t-small t-muted" data-here-line><strong>No plan yet.</strong></p>`;
-      const line = here.left <= 0
-        ? html`<strong>No cups left.</strong> ${S.planDateLine(m)}.`
-        : here.today >= here.dailyLimit
-          ? html`<strong>Today’s cup from your pack is used.</strong> The next one is tomorrow.`
-          : html`<strong>${fmt.cups(here.left)} left on your ${S.planName(m.plan)}</strong>, all usable here. One a day.`;
-      return html`<p class="t-small t-muted num" data-here-line>${line}</p>`;
+      const drinks = matchaMode() ? [...c.drinks.filter(isMatcha), ...c.drinks.filter((d) => !isMatcha(d))] : c.drinks;
+      return html`<p class="tp-meta tpc-offer num" data-here-line>${offerLine(ctx, c.id)}</p>
+        <ul role="list" class="tp-list tpc-menu">
+          ${drinks.map((d) => html`<li>
+            <button type="button" class="tpc-drink" data-start-order="${c.id}" data-drink="${d.id}" aria-label="${d.name}, ${fmt.rs(d.price)}. Order for pickup">
+              <span class="tpc-drink__name">${d.name}${matchaMode() && isMatcha(d) ? html`<span class="tpc-tag">Matcha</span>` : ""}</span>
+              <span class="tpc-drink__price num">${fmt.rs(d.price)}${topUpFor(c, d)}</span>
+            </button>
+          </li>`)}
+        </ul>
+        <p class="tpg-demo">Menu prices from the café’s public menu. Tap a drink to order it for pickup.</p>`;
     }
-
-    function paintOpen() {
-      const n = $("[data-open-state]", view);
-      if (n) n.textContent = S.openState(c).label;
-    }
-
-    let onScroll = null;
+    const paintPanel = () => { const p = $(`#cafe-panel-${c.id}`, view); if (p && !p.contains(document.activeElement)) p.innerHTML = panelHtml().s; };
+    const onClick = (e) => {
+      const b = e.target.closest("[data-cafe-tab]");
+      if (!b) return;
+      cafeTabs[c.id] = b.dataset.cafeTab;
+      $$("[data-cafe-tab]", view).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      $(`#cafe-panel-${c.id}`, view).innerHTML = panelHtml().s;
+    };
+    const onFlavour = () => { if (tab() === "menu") paintPanel(); };
+    const st = S.openState(c);
     return {
       html: html`
-        <div class="cafe-detail">
-          <div class="screen-bar" data-screen-bar>
-            <button type="button" class="icon-btn" data-back="#/app/cafes" aria-label="Back">${icon("arrowLeft")}</button>
-            <span class="screen-bar__title" aria-hidden="true">${c.name}</span>
+        <div class="tpg tpc tp-full">
+          <div class="tpg-hero">
+            ${raw(LCC.drawings.picture(c, { kind: "cafe", cls: "tpc-pic" }))}
+            <button type="button" class="tp-back" data-sheet-close aria-label="Back">${icon("chevronLeft", { size: 20 })}</button>
           </div>
-          <div class="app-screen cafe-detail__body">
-            <div class="stack" style="--stack-gap:var(--space-2)">
-              <p class="eyebrow">${area.name} · ${c.distanceKm} km</p>
-              <h1 class="t-title" data-detail-title>${c.name}</h1>
-              <p class="t-body t-muted">${c.blurb}</p>
+          <div class="tpg-body">
+            <div class="tpg-intro">
+              <h1 class="tpg-title" tabindex="-1" data-detail-title>${c.name}</h1>
+              <p class="tp-meta tpg-line">${area.name} · ${st.open ? st.label.replace(/^Open until/, "open until") : st.label}</p>
+              ${busyHtml(c)}
             </div>
-            <div class="cafe-detail__status">${ui.statusPill(c.id)}</div>
-
-            <dl class="facts">
-              <div><dt>${icon("clock", { size: 18 })}<span class="sr-only">Hours</span></dt><dd>${c.hours.label}<span class="t-faint"> · <span data-open-state>${S.openState(c).label}</span></span></dd></div>
-              <div><dt>${ui.cupIcon(S.usualStatus(c, USUAL_HOUR).status, { size: 18, cls: "" })}<span class="sr-only">Typical</span></dt><dd>Usually ${fmt.statusLabel(S.usualStatus(c, USUAL_HOUR).status).toLowerCase()} at 6 pm</dd></div>
-            </dl>
-            <div class="cluster" style="--cluster-gap:var(--space-2)">${c.tags.map((t) => html`<span class="badge">${t}</span>`)}</div>
-
-            <section class="app-section" aria-labelledby="drinks-h">
-              <h2 class="eyebrow app-section__title" id="drinks-h">Drinks</h2>
-              <p class="t-small t-muted">Menu prices. With ${S.passTier().name}: ${S.memberOffer(c.id).percent}% off ${S.passTier().dailyLimit === 1 ? "one coffee a day" : "two a day, same visit"}.</p>
-              <ul role="list" class="ilist">
-                ${(matchaMode() ? [...c.drinks.filter(isMatcha), ...c.drinks.filter((d) => !isMatcha(d))] : c.drinks).map((d) => html`<li>
-                  <button type="button" class="ilist__row drink-row" data-start-order="${c.id}" data-drink="${d.id}" aria-label="${d.name}, ${fmt.rs(d.price)}, ${bandLabel(c, d)}. Order for pickup">
-                    <span class="ilist__main"><span class="ilist__label">${d.name}</span>${bandLabel(c, d) !== "Classic" ? html`<span class="ilist__sub">${bandLabel(c, d)}</span>` : ""}</span>
-                    <span class="ilist__value num">${fmt.rs(d.price)}${topUpFor(c, d)}</span>
-                  </button>
-                </li>`)}
-              </ul>
-            </section>
-
-            ${LCC.onboarding?.signedOut?.() ? "" : html`<section class="app-section" aria-labelledby="visits-h">
-              <h2 class="eyebrow app-section__title" id="visits-h">Your visits</h2>
-              <div data-visits>${visitsHtml()}</div>
-            </section>`}
+            ${segHtml(c.id, tab())}
+            <div class="tpc-panel" id="cafe-panel-${c.id}" aria-live="polite">${panelHtml()}</div>
           </div>
-          <div class="sticky-action">
-            <button type="button" class="btn btn--primary btn--block" data-start-order="${c.id}">Order for pickup</button>
-            <div class="stack" style="--stack-gap:var(--space-3)" data-detail-action>${actionHtml()}</div>
-          </div>
+          <div class="tp-bar">${passBarHtml(ctx)}</div>
         </div>`.s,
       mount() {
-        // The bar shows the name once the big title scrolls away
-        const bar = $("[data-screen-bar]", view);
-        const title = $("[data-detail-title]", view);
-        onScroll = () => bar.classList.toggle("is-titled", title.getBoundingClientRect().bottom < bar.getBoundingClientRect().bottom);
-        view.addEventListener("scroll", onScroll, { passive: true });
-        return () => view.removeEventListener("scroll", onScroll);
+        view.addEventListener("click", onClick);
+        document.addEventListener("lcc:flavour", onFlavour);
+        return () => { view.removeEventListener("click", onClick); document.removeEventListener("lcc:flavour", onFlavour); };
       },
       on: {
-        redeem: ({ entry }) => { const v = $("[data-visits]", view); if (v && entry.memberId === ctx.member().id) v.innerHTML = visitsHtml().s; },
-        plan: () => { $("[data-detail-action]", view).innerHTML = actionHtml().s; },
-        ledger: () => { $("[data-detail-action]", view).innerHTML = actionHtml().s; },
-        tick: paintOpen,
+        redeem: paintPanel,
+        plan: paintPanel,
+        ledger: paintPanel,
+        tick: () => { const n = $("[data-open-state]", view); if (n) n.textContent = S.openState(c).label; },
       },
     };
   };

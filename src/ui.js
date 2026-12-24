@@ -173,7 +173,7 @@
      ring inside and the day's number on it; past days are Stone; days to
      come are dashed. cups: { [dayOfMonth]: count }. interactive: coffee
      days are buttons (data-cup-day="YYYY-MM-DD") for the caller to handle. */
-  function cupMonth({ year, month, cups = {}, today = new Date(), interactive = false, cls = "" } = {}) {
+  function cupMonth({ year, month, cups = {}, today = new Date(), interactive = false, selected = null, cls = "" } = {}) {
     const now = new Date(today);
     const y = year ?? now.getFullYear(), mo = month ?? now.getMonth();
     const days = new Date(y, mo + 1, 0).getDate();
@@ -192,7 +192,7 @@
       const iso = `${y}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
       const inner = `<span class="cm-num num" aria-hidden="true">${d}</span><span class="sr-only">${esc(label)}</span>`;
       cells += interactive && n
-        ? `<li class="cm-day ${state}${todayCls}"${style}><button type="button" class="cm-btn" data-cup-day="${iso}">${inner}</button></li>`
+        ? `<li class="cm-day ${state}${todayCls}"${style}><button type="button" class="cm-btn" data-cup-day="${iso}" aria-pressed="${selected === d}">${inner}</button></li>`
         : `<li class="cm-day ${state}${todayCls}"${style}><span class="cm-btn">${inner}</span></li>`;
     }
     const heads = ["M", "T", "W", "T", "F", "S", "S"].map((h) => `<span>${h}</span>`).join("");
@@ -477,7 +477,13 @@
     }
   });
 
-  /* QR code (qrcode-generator from cdnjs) -----------------------------
+  /** A Juliett figure with "Rs" first, in Montserrat (DESIGN.md): "Rs 48,250".
+      Sits inside a .t-title or any Juliett text; the size comes from there. */
+  function money(n, { cls = "" } = {}) {
+    return raw(`<span class="t-money num ${cls}"><span class="t-rs">Rs</span>${esc(fmt.num(Math.round(n)))}</span>`);
+  }
+
+  /* QR code (qrcode-generator 1.4.4, MIT, bundled into the page by build.sh) ---
      Returns SVG markup, or a fallback note when the library didn't load. */
   function qrSvg(payload, { fallback = "QR unavailable offline. Read the code below to the barista." } = {}) {
     if (typeof window.qrcode !== "function") return html`<div class="qr--fallback" style="height:100%">${fallback}</div>`.s;
@@ -551,7 +557,7 @@
     html, raw, esc, $, $$, icon, logo,
     pourTimer, setPourTimer, pourLoader, seatRing, cupMonth, avatar,
     cupIcon, statusPill, refreshStatusPills, refreshRelativeTimes,
-    animateNumber, toast, openSheet, closeSheet, qrSvg,
+    animateNumber, toast, openSheet, closeSheet, qrSvg, money,
     stepper, setStepper, segmented, selectSegment,
     sheetHead, sheetPanel, menuRow, disclosure, dayGroups, activityRow,
     reducedMotion,

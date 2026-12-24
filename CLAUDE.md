@@ -111,10 +111,8 @@ ideas only).
   up to 30; Pass members at least 15 places); `ui.cupMonth({ year, month,
   cups, interactive })` a Monday-first calendar (coffee days
   `--accent-text` with a thin Stone ring inside, past Stone, future
-  dashed; `data-cup-day` buttons when interactive). Not used on screens
-  yet: the Pass timer and the Profile calendar come in the member app
-  pass. The Pass has no ring for now: the QR sits on a plain Paper
-  rounded square on Ink.
+  dashed; `data-cup-day` buttons when interactive). The Pass timer is on
+  the Pass, the calendar on Profile (Three Pours member app pass).
 - Calm (member app only, under `.phone__screen`): 20px sides, 32px between
   sections, 24px card padding, cards without borders, list rows without
   dividers. One primary action per screen; secondary things go behind a
@@ -178,6 +176,12 @@ favicon are inlined; `<title>` "Three Pours"; `cafe.html` "Three Pours Cafés").
   Montserrat and Juliett, `mark-full.svg` and the one-line wordmark; the
   cover's chip is three ring lines, stamps read THREE POURS). The two are separate
   now: change this one, never the waitlist's
+- `pours.css` — the Three Pours member app layer (loaded after explore.css)
+- `drawings.js` — `LCC.drawings`: the source files' drawings (tote, book,
+  skyline, café front) for gatherings and cafés without a photo; loads
+  right after ui.js
+- `vendor/qrcode-generator/` — qrcode-generator 1.4.4 and its MIT
+  `LICENSE.txt`, inlined by build.sh (`VENDOR_JS`)
 - `data.js` — seed: 12 real Lahore cafés plus 2 listed "Menu coming soon" (prototype demo data, see "Real cafés pass"), the Double Shot brand (7 branches,
   menu, plans), `BANDS` and `PLANS` (5 Explorer tiers), members with plans and
   member numbers, the ledger (Mumtaz's earlier months, and a month generated
@@ -334,7 +338,9 @@ This order overrides any order implied by the spec.
     loading screen, 3D passport, kit. On `main` (fast-forwarded from
     `demo/extraction`; tag `before-three-pours` is the old main). No
     screen layout changed
-26. [ ] Three Pours member app (prompt 2)
+26. [x] Three Pours member app (prompt 2): Explore, gatherings, tickets,
+    Pass timer, Profile calendar, café pages, welcome (see "Three Pours
+    member app pass")
 27. [ ] Three Pours dashboards: counter, business, admin (prompt 3)
 
 Build order was 1, 2, 3, 4, 4.5, 6, 7, 5, 8, 9, 10 (6 and 7 came first on request).
@@ -342,6 +348,88 @@ The user's "Pass E" is Pass 9 here.
 
 **Rule: build one pass at a time, then stop and report. Do not start the
 next pass until asked.**
+
+## Three Pours member app pass (prompt 2; overrides earlier member app sections where they differ)
+
+The pictures in `docs/three-pours/screens/` decide the look; behaviour is
+as before unless written here. Styles: `src/pours.css` (loaded after
+explore.css, the Three Pours layer for the member app: `.tp-*` shared
+pieces, `.tpx` Explore, `.tpp` Pass, `.tpf` Profile, `.tpg` gathering,
+`.tpb` booking sheet, `.tpt` tickets, `.tpc` café pages, welcome). Drawings:
+`src/drawings.js` (`LCC.drawings.svg(kind)`, `picture(item)`, `kindFor(g)`;
+tote, book, skyline, café front, from the source files). Their colours are
+fixed `--draw-*` tokens (base.css), the same in every look; only the mark
+inside the tote turns green in Matcha.
+
+- Retired: the white Explore and its shadows, Montserrat sign-in titles,
+  the dark pour-timer ticket, borderless cards with radius 20 (cards are
+  now `--raised` white with a Stone hairline, radius 16, sheets 20), the
+  static LCC-0042 Pass QR, the wallet links on the Pass, the welcome's
+  terms line, the old Gatherings / My tickets list in the Circles page.
+- Type and colour: `--ink-2` is #5F5E5D on light, #C9C6C0 on Ink; the dark
+  `--line` is #353533; `--line-dash` #B9B1A1 (outline buttons, dashed
+  lines); `--raised` (white / #161615). "Rs" comes before the number:
+  `ui.money(n)` for a Juliett figure ("Rs" in Montserrat, `.t-rs`).
+- Welcome: mark-full (300px), THREE POURS (Juliett 40, 0.08em), "Stay for
+  the third.", a 56px Ink pill, "Look around first". Phone, code and name
+  titles are Juliett 36.
+- Explore (`#/app`, Paper): "Salam, [first name]" (34px, 28 when the name
+  is long), a search icon button (the Search sheet) and the avatar; the
+  Ink "Today's coffee" card (mark.svg; Pass status from `passStatus`,
+  cups left on a pack, "Get the Pass" for a free account; nothing signed
+  out) linking to the Pass; Gatherings: chips (This week, Workshops,
+  Reading, Runs), then a sideways row of 292px cards (drawing, date tile,
+  title, time and place, price, seats left); Cafés near you: three rows
+  with busy status, "All cafés and the map". From 744px the frameless
+  layout stays, the row becomes a grid.
+- Gathering (`#/app/gatherings/:id`, full height in the detail sheet):
+  drawing on top with a round back button, the page rising over it, the
+  facts card (when and seats, the café and host, coffee included), "If
+  plans change" (full refund until 24 hours before; demo policy), the host,
+  and a fixed bar (price, Book a seat; "Get the Pass to book" for free
+  accounts). Booking opens `#book-sheet`: seats (one per member for now:
+  `bookGathering` writes one ticket and the ledger was not changed),
+  JazzCash / Easypaisa / card with the account number (wallets 03XXXXXXXXX,
+  ending 0000 still fails), Pay, then the ticket.
+- Tickets tab (`#/app/gatherings`, `REG.tickets` in app-gatherings.js):
+  TICKETS, Coming up | Past. Coming up: the next ticket as the paper
+  ticket, other booked ones as rows, then gatherings to book; Past: rows.
+  Circles stay at `#/app/circles` (Profile → Around Lahore), titled
+  Circles. The ticket (`#/app/tickets/:id`) is the paper ticket: a
+  drawing strip, title, place, big date and time (Juliett 30), a dashed
+  tear line with notches, the QR (132px) and Name / Seats / Coffee; paper
+  in every look. Wallet badges and "Save image" as before; ticket-image.js
+  also paints `data-paint="drawing"`, `"tear"` and `"notch"`, and loads
+  Juliett first. File name `three-pours-ticket-<gathering>-<date>.png`.
+- Café and brand pages (full height): the café front drawing, name, "area
+  · open until …", busy dot and word with "updated …" (live), Menu |
+  Gatherings | About (`LCC.cafePage`, the tab kept per café). Menu: the
+  café's offer as one line (`select.memberOffer`, never a fixed percent),
+  menu prices only (Matcha drinks first in Matcha), a drink opens the
+  pickup order (café) or the order sheet (brand, Hot | Iced). About: area,
+  hours, usual busyness, your visits (brand: branches, your cups). Bar:
+  Show my Pass (Get the Pass for free, Sign in signed out).
+- Pass (`.phone__screen.is-pass`, `--card-bg` with the card tokens): name
+  on two lines, "Pass No." and the number, the QR on Paper inside
+  `ui.pourTimer`. Each ring is ten seconds, the outer one empties first;
+  at zero they refill and the QR redraws. The QR is `select.passQr(id)`:
+  "LCC-0042-NN", NN a two-digit ending from the 30-second window
+  (`// BACKEND: signed 30-second token`). `memberByNo` and the counter's
+  `STATIC_QR` accept the ending and ignore it, and still take "LCC-0042".
+  Under it: Today's coffee (from `passStatus`) and "Coffees in <month>"
+  (`select.memberCoffees`). No wallet links. Packs keep the six-digit code
+  and their own rotating QR on the same rings.
+- Profile (`#/app/profile`): name (Juliett 40, two lines), "No. 42 ·
+  Gulberg", 80px photo or initials; "Your <month>" with `ui.cupMonth`
+  from the ledger (tap a day: café and drink; Juliett 17 day numbers);
+  Your cafés (top three this month with counts); then "Pass and settings"
+  (Plan, Receipts and history → My cups, Pickup orders, Club,
+  Appearance, Privacy), Around Lahore (Cafés, Circles), Help.
+- Member copy names the café's offer, never a fixed 20% (plan picker,
+  Profile → Plan, Help, the offer screen, the card screen).
+- Other pages (Circles, Club, plan, payment, pickup, Profile pages): the
+  same white cards, 56px pill buttons, titles; not redesigned.
+- Focus outlines are `--accent-text` in the member app (green in Matcha).
 
 ## Accounts pass (overrides the Explore pass sign-up and "Member numbers" where they differ)
 
@@ -623,7 +711,7 @@ next pass until asked.**
   native select underneath).
 - Icons: `icons/` and the inlined favicon are the Three Pours icon
   (Cortado), from `docs/three-pours/logos/`; both manifests point at
-  them. `sw.js` `CACHE_VERSION` "lcc-v15" (Three Pours rebrand).
+  them. `sw.js` `CACHE_VERSION` "lcc-v16" (Three Pours member app).
 
 ## Neatness pass (member app layout; overrides earlier drawer and sheet notes)
 
@@ -1225,8 +1313,10 @@ Prototype listing."). A cup's list price at a café is its latte.
   publishable key is in the code; never add a secret key.
 - supabase-js 2.118.0 loads from jsDelivr (approved exception: it isn't on
   cdnjs), pinned with SRI.
-- QR library: qrcode-generator 1.4.4 from cdnjs; falls back to the 6-digit
-  code offline.
+- QR library: qrcode-generator 1.4.4 (MIT), bundled: the file is in
+  `src/vendor/qrcode-generator/` with its `LICENSE.txt`, and build.sh
+  inlines it (`VENDOR_JS`, the `<!-- @vendor -->` marker) with the licence
+  as a comment above it, so every QR works offline. No CDN for it.
 - three.js r170 (approved exception, for the 3D passport): self-hosted in
   `waitlist/vendor/three/`, inlined into index.html by build.sh as inert
   text, so no CDN. Only the Club tab's passport uses it.

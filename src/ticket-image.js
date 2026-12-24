@@ -15,6 +15,9 @@
      data-paint="qr"     the QR; data-qr="<payload>"
      data-paint="ring"   a ui.pourTimer svg (its circles drawn as they are)
      data-paint="logo"   a ui.logo svg; data-logo="mark"
+     data-paint="drawing" a drawings.js picture (rects, circles, paths)
+     data-paint="tear"   the tear line (the element's dashed top border)
+     data-paint="notch"  a round notch on the tear line
 
    LCC.ticketImage.render(card, { scale }) -> Promise<Blob>
    LCC.ticketImage.save(blob, fileName)    -> "shared" | "downloaded"
@@ -175,13 +178,86 @@
     x.restore();
   }
 
+  /** A drawing (drawings.js): its own rects, circles and paths with their
+      computed colours (the --draw-* and --logo-* tokens resolved), in its
+      viewBox, cropped like preserveAspectRatio "slice", clip paths kept. */
+  function paintDrawing(x, el, r) {
+    const svg = el.matches("svg") ? el : el.querySelector("svg");
+    if (!svg) return;
+    const vb = (svg.getAttribute("viewBox") || "0 0 100 100").split(/\s+/).map(Number);
+    const k = Math.max(r.w / vb[2], r.h / vb[3]);                 // slice
+    const ox = r.x + (r.w - vb[2] * k) / 2, oy = r.y + (r.h - vb[3] * k) / 2;
+    x.save();
+    x.beginPath(); x.rect(r.x, r.y, r.w, r.h); x.clip();
+    x.translate(ox, oy); x.scale(k, k); x.translate(-vb[0], -vb[1]);
+    const shapeOf = (n) => {
+      const t = n.tagName.toLowerCase(), a = (q) => +(n.getAttribute(q) || 0);
+      const p = new Path2D();
+      if (t === "rect") p.rect(a("x"), a("y"), +(n.getAttribute("width") || 0), +(n.getAttribute("height") || 0));
+      else if (t === "circle") p.arc(a("cx"), a("cy"), a("r"), 0, Math.PI * 2);
+      else if (t === "path") return new Path2D(n.getAttribute("d") || "");
+      else return null;
+      return p;
+    };
+    const walk = (node) => {
+      [...node.children].forEach((n) => {
+        const t = n.tagName.toLowerCase();
+        if (t === "clippath" || t === "defs") return;
+        if (t === "g") {
+          x.save();
+          const id = /url\(#([^)]+)\)/.exec(n.getAttribute("clip-path") || "")?.[1];
+          const cp = id && svg.querySelector(`[id="${id}"]`);
+          if (cp) { const path = new Path2D(); [...cp.children].forEach((c) => { const sp = shapeOf(c); if (sp) path.addPath(sp); }); x.clip(path); }
+          walk(n);
+          x.restore();
+          return;
+        }
+        const path = shapeOf(n);
+        if (!path) return;
+        const cs = getComputedStyle(n);
+        if (cs.fill && cs.fill !== "none") { x.fillStyle = cs.fill; x.fill(path); }
+        if (cs.stroke && cs.stroke !== "none") {
+          x.strokeStyle = cs.stroke; x.lineWidth = parseFloat(cs.strokeWidth) || 1;
+          x.lineCap = cs.strokeLinecap || "butt"; x.lineJoin = cs.strokeLinejoin || "miter";
+          x.stroke(path);
+        }
+      });
+    };
+    walk(svg);
+    x.restore();
+  }
+
+  /** The tear line: the element's dashed top border, across the card. */
+  function paintTear(x, el, r) {
+    const cs = getComputedStyle(el);
+    x.save();
+    x.strokeStyle = cs.borderTopColor;
+    x.lineWidth = parseFloat(cs.borderTopWidth) || 1;
+    x.setLineDash([3, 3]);
+    x.beginPath(); x.moveTo(r.x, r.y + 0.5); x.lineTo(r.x + r.w, r.y + 0.5); x.stroke();
+    x.restore();
+  }
+  /** A notch: a small circle in the page colour with the card's line. */
+  function paintNotch(x, el, r) {
+    const cs = getComputedStyle(el);
+    x.save();
+    x.beginPath(); x.arc(r.x + r.w / 2, r.y + r.h / 2, r.w / 2, 0, Math.PI * 2);
+    x.fillStyle = PAPER; x.fill();
+    x.strokeStyle = cs.borderTopColor; x.lineWidth = parseFloat(cs.borderTopWidth) || 1; x.stroke();
+    x.restore();
+  }
+
   /**
    * Draw the card (with a Paper margin) at `scale` and return a PNG blob.
    * Positions are measured in the card's own CSS pixels, so the desktop
    * frame's zoom doesn't matter.
    */
   async function render(card, { scale = 3, margin = 20 } = {}) {
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    if (document.fonts) {
+      // Juliett (titles, the date) and Montserrat, before anything is measured
+      await Promise.all(["400 30px Juliett", "700 22px Juliett", "400 14px Montserrat", "500 14px Montserrat", "600 14px Montserrat"].map((f) => document.fonts.load(f).catch(() => {})));
+      if (document.fonts.ready) await document.fonts.ready;
+    }
     const box = card.getBoundingClientRect();
     const W0 = card.offsetWidth, H0 = card.offsetHeight;
     if (!W0 || !box.width) throw new Error("The ticket isn't on screen.");
@@ -198,19 +274,32 @@
     x.translate(margin, margin);
 
     const cs = getComputedStyle(card);
+    const radius = parseFloat(cs.borderTopLeftRadius) || 20;
     x.fillStyle = cs.backgroundColor;
-    roundRect(x, 0, 0, W0, H0, parseFloat(cs.borderTopLeftRadius) || 20);
+    roundRect(x, 0, 0, W0, H0, radius);
     x.fill();
-
+    // Everything inside the card is clipped to its rounded corners (the picture strip)
+    x.save();
+    roundRect(x, 0, 0, W0, H0, radius);
+    x.clip();
+    const notches = [];
     card.querySelectorAll("[data-paint]").forEach((el) => {
       const r = rel(el);
       const kind = el.dataset.paint;
+      if (kind === "notch") { notches.push([el, r]); return; }
+      if (kind === "drawing") paintDrawing(x, el, r);
+      else if (kind === "tear") paintTear(x, el, r);
       if (kind === "text") paintText(x, el, r);
       else if (kind === "box") paintBox(x, el, r);
       else if (kind === "qr") paintQr(x, el, r);
       else if (kind === "ring") paintRing(x, el, r);
       else if (kind === "logo") paintLogo(x, el, r, card);
     });
+    x.restore();
+    // The card's hairline, then the notches over it (they sit half outside)
+    const bw = parseFloat(cs.borderTopWidth) || 0;
+    if (bw) { x.strokeStyle = cs.borderTopColor; x.lineWidth = bw; roundRect(x, bw / 2, bw / 2, W0 - bw, H0 - bw, radius); x.stroke(); }
+    notches.forEach(([el, r]) => paintNotch(x, el, r));
 
     return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG export failed"))), "image/png"));
   }

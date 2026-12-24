@@ -57,7 +57,7 @@
             ${section("Juliett", () => html`<div class="kit-type">
               <p class="t-title" style="font-size:44px">Mumtaz Begum <span class="kit-type__meta">Name · 400 · 40–44</span></p>
               <p class="t-title" style="font-size:36px">Tickets <span class="kit-type__meta">Screen title · 400 · 36–38</span></p>
-              <p class="t-title num" style="font-size:64px">48,250<span class="t-rs"> Rs</span> <span class="kit-type__meta">Big figure · 400 · 64, “Rs” in Montserrat</span></p>
+              <p class="t-title num" style="font-size:64px">${ui.money(48250)} <span class="kit-type__meta">Big figure · 400 · 64, “Rs” in Montserrat</span></p>
               <p class="t-title num" style="font-size:42px">143 <span class="kit-type__meta">Stat figure · 400 · 42</span></p>
               <p class="pd-title">This month <span class="kit-type__meta">Section heading · 700 · 20–22</span></p>
               <p class="t-title" style="font-size:20px;font-weight:700">Latte art basics <span class="kit-type__meta">Card title · 700 · 19–20</span></p>

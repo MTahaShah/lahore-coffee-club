@@ -306,17 +306,7 @@
     const ticketsHtml = () => (G() ? G().ticketsHtml() : "");
     function bodyHtml() {
       const has = circles().length > 0;
-      const tk = ticketsHtml();
       return html`
-        <section class="app-section" aria-labelledby="gt-h" data-gtickets-sec ${tk && tk.s ? "" : raw("hidden")}>
-          <h2 class="eyebrow app-section__title" id="gt-h">My tickets</h2>
-          <div data-gtickets>${tk}</div>
-        </section>
-        <section class="app-section" aria-labelledby="gu-h">
-          <h2 class="eyebrow app-section__title" id="gu-h">Coming up</h2>
-          <div data-gatherings>${gatheringsHtml()}</div>
-          <p class="t-micro t-faint">Demo listings. Every ticket includes one coffee.</p>
-        </section>
         <section class="app-section" aria-labelledby="cl-h">
           <h2 class="eyebrow app-section__title" id="cl-h">Your circles</h2>
           <div class="stack" style="--stack-gap:var(--space-4)" data-circles-list>${sectionHtml()}</div>
@@ -408,7 +398,8 @@
     let unbind = null;
     return {
       html: html`<div class="app-screen circles-tab">
-          <h1 class="t-title">Tickets</h1>
+          <h1 class="t-title">Circles</h1>
+          <p class="tp-meta">Your coffee groups, their rounds, and the club’s own events. Tickets for gatherings are in the Tickets tab.</p>
           <div data-cbody>${bodyHtml()}</div>
         </div>`.s,
       mount() {
