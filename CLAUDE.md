@@ -285,6 +285,8 @@ favicon are inlined; `<title>` "Three Pours"; `cafe.html` "Three Pours Cafés").
   the same page with this manifest, "Three Pours Cafés" titles, opening on
   `#/cafe` when there's no route. Installed, the café view keeps the screen
   awake (Wake Lock, re-requested on return, silent if unsupported)
+- `persist.js` — the demo saved on this device (`LCC.persist`: `reset`,
+  `save`, `restored`, `hasSaved`); loads last (see "App feel pass")
 - `og.png` (repo root) — 1200×630 link-preview image (from `docs/three-pours/logos/og.png`);
   referenced by absolute URL in the template's OG tags
 
@@ -345,12 +347,73 @@ This order overrides any order implied by the spec.
     member app pass")
 27. [x] Three Pours dashboards: counter, business, admin (prompt 3; see
     "Dashboards pass")
+28. [x] App feel (prompt 4): installed-app mode, saved demo, first open,
+    page motion, offline (see "App feel pass")
 
 Build order was 1, 2, 3, 4, 4.5, 6, 7, 5, 8, 9, 10 (6 and 7 came first on request).
 The user's "Pass E" is Pass 9 here.
 
 **Rule: build one pass at a time, then stop and report. Do not start the
 next pass until asked.**
+
+## App feel pass (prompt 4)
+
+- Installed (`display-mode: standalone`, or iOS `navigator.standalone`):
+  an inline script in `<head>` sets `html.is-standalone` before anything
+  paints; `--proto-h` drops to 0 (base.css), so the Prototype bar is
+  hidden and the page keeps only the safe-area insets (notch, home bar;
+  body and the tab bar add them; pours.css's tab bar now keeps
+  `max(18px, env(safe-area-inset-bottom))` on phones). Hidden way back: press and hold
+  Profile's version line ("Three Pours 0.28", `APP_VERSION` in
+  app.js) for 700ms (no long-press menu; the click after the hold is
+  swallowed for 500ms so the menu stays open): `LCC.protoBar.toggle()` adds `html.show-proto` and
+  opens the Demo menu (in a browser tab it just opens the menu); again
+  hides it. `--bar-h` is the bar itself; `--proto-h` is what the page
+  keeps clear at the top (bar + offline line).
+- Saved on this device (`src/persist.js`, loads last; approved exception):
+  localStorage `"lcc-demo"` = { v, savedAt, memberId, session, signedOut,
+  readNotices, members (created here, `m.live`), numbers (seed members
+  given a number here, such as Sana buying the Pass), membersIssued,
+  snapshot }. `snapshot` is
+  `store.roomSnapshot({ statuses: false })`, the same as a sync join
+  (this session's ledger entries, so tickets, bookings and today's coffee;
+  plan changes, RSVPs, orders, pickups, tables, Circles, photos, offers),
+  so the dashboards' sample names never get saved. Restored at load,
+  before the first render, through `store.applyRemote("snapshot")` (quiet,
+  nothing re-sent). Saved 400ms after any store change but the tick, and
+  on `visibilitychange` hidden and `pagehide`. Only the member app writes
+  who is signed in; a counter or dashboard window on the same computer
+  keeps the saved sign-in and adds its entries. Dropped (fresh start) when
+  the schema version differs, it's from another calendar month (the seed
+  is built around today), it can't be parsed, or applying it throws (then
+  one reload, guarded by sessionStorage `lcc:restore-failed`).
+  `LCC.onboarding.setSignedOut` keeps "Look around first" across reloads.
+  Demo menu → "Reset demo" (`LCC.persist.reset`): stops saving, clears
+  the key, reloads at `#/app` (the Coffee / Matcha choice stays).
+- First open: only on a bare `#/app` (not a deep link, not opened with
+  `?room=`; `OPENED_WITH` in router.js, read before sync.js adds the
+  remembered room): signed out goes to Welcome, signed in to Explore. An
+  installed app with nothing saved starts signed out (Welcome); a browser
+  tab still starts as Mumtaz for the presenter. The splash is under 1.5 s
+  (see "Loading screen").
+- Motion (member app): pages pushed over a tab's own screen (keys other
+  than `home`, `tickets`, `pass`, `profile`: profile pages, Club, Cafés,
+  a Circle, flows) slide in from the right; Back (`trail.pop` in `show`)
+  slides the page off to the right over the screen it returns to
+  (`.app-ghost.is-leaving`, `.slide-under`, 300ms). Sheets close by
+  dragging down (as before). `scrollMemo` keeps each screen's scroll:
+  restored on Back and when you return to a tab. Pressed states on
+  `.tp-btn`, `.tpx-card`, `.tpb-step__btn`, `.tp-row` (a passive
+  `touchstart` listener so iOS applies `:active`). Reduced motion: no
+  slides, pressed states fade instead of scaling.
+- Offline: `sw.js` `CACHE_VERSION` "lcc-v17" (network first, the cached
+  copy when there's none). While `navigator.onLine` is false the page
+  shows one line, "You’re offline. What’s already open still works."
+  (`#offline-line`, `html.is-offline` adds 28px to `--proto-h`). The
+  dashboards' sync line ("Offline, this device only") is about live sync
+  and stays as it was.
+- The Prototype bar fits at 360px (tighter padding; "Member app" reads
+  "App" under 400px).
 
 ## Dashboards pass (prompt 3; overrides the counter, dashboard and admin layout notes in earlier sections)
 
@@ -760,11 +823,11 @@ inside the tote turns green in Matcha.
   first thing in `<body>`, by `<!-- @splash -->` (also in `LOGO_FILES`).
   Its styles are `<style id="splash-css">` at the top of `<head>` (no web
   fonts, no JS files), so it paints before anything else.
-- CSS only: the cup and its outline fade in (0–250ms), then the three
-  pours one after another (scale 0.6 to 1 from the cup's centre, 300ms
-  each, 200ms apart: from 250, 450, 650ms), then the three sets of ring
-  lines (from 950ms, 120ms apart, done by about 1360ms, inside the 1400ms
-  minimum). Mark 112px (96px under 380px). Colours: `--logo-face`
+- CSS only (App feel pass: the whole moment is under 1.5 s): the cup and
+  its outline fade in (0–200ms), then the three pours one after another
+  (scale 0.6 to 1 from the cup's centre, 250ms each, 150ms apart: from
+  200, 350, 500ms), then the three sets of ring lines (from 650ms, 80ms
+  apart, 220ms each, done by 1030ms, inside the 1050ms minimum). Mark 112px (96px under 380px). Colours: `--logo-face`
   (Cortado #8C5A2E light, #C8945E dark; Matcha #6E8B3D / #A6C46A),
   `--logo-base` Ink, `--logo-cream` Stone. Reduced motion: the whole mark
   at once.
@@ -773,10 +836,11 @@ inside the tote turns green in Matcha.
   on dark from `prefers-color-scheme` (Light / Dark / Auto isn't saved),
   a Matcha mark when `lcc-flavour` is matcha and the route is the member
   app. It hides when `router.js` calls `LCC_SPLASH.ready()` (two frames
-  after the first render) and 1400ms have passed (600ms with reduced
+  after the first render) and 1050ms have passed (500ms with reduced
   motion): fade 300ms, the mark to 1.04, then removed. A tap removes it at
-  once. A 2600ms timer starts the fade whatever happens, so it is gone
-  before 3000ms even if a script fails.
+  once. A 1150ms timer starts the fade whatever happens, so it is gone
+  before 1500ms (measured: removed at about 1.4 s from navigation, 0.8 s
+  with reduced motion).
 
 ## Profile page and map fit pass (overrides the Neatness pass drawer)
 
@@ -821,7 +885,7 @@ inside the tote turns green in Matcha.
   native select underneath).
 - Icons: `icons/` and the inlined favicon are the Three Pours icon
   (Cortado), from `docs/three-pours/logos/`; both manifests point at
-  them. `sw.js` `CACHE_VERSION` "lcc-v16" (Three Pours member app).
+  them. `sw.js` `CACHE_VERSION` "lcc-v17" (App feel pass).
 
 ## Neatness pass (member app layout; overrides earlier drawer and sheet notes)
 
@@ -1434,6 +1498,9 @@ Prototype listing."). A cup's list price at a café is its latte.
   is remembered on the device in localStorage `"lcc-flavour"` (try/catch;
   if storage fails it defaults to Coffee). Light / Dark / Auto stays in
   memory.
+- Approved exception to "all state is in memory" (App feel pass): the demo
+  is saved on this device in localStorage `"lcc-demo"` (`src/persist.js`;
+  see "App feel pass"). Nothing leaves the device.
 - Plan changes apply immediately: leftover cups expire (ledger), new cups
   start fresh, renewal = one month from today.
 - Wallet numbers ending in 0000 simulate a failed payment (presenter

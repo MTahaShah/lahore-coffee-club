@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <!-- Opened from the home screen: no Prototype bar (App feel pass). Set before anything paints, so it never flashes. -->
+  <script>try { if ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true) document.documentElement.classList.add("is-standalone"); } catch (e) {}</script>
   <!-- Loading screen (CLAUDE.md "Loading screen"): only its own styles and
        colours, before the big stylesheet, so it paints first. No web fonts. -->
   <style id="splash-css">
@@ -15,15 +17,16 @@
     #splash.is-dark.is-matcha { --logo-face: #A6C46A; }
     #splash svg { display: block; width: 112px; height: auto; overflow: visible; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
     @media (max-width: 379px) { #splash svg { width: 96px; } }
-    /* The cup fades in (0–250ms, with its outline), then the three pours one
-       after another (scale 0.6 to 1, 300ms each, 200ms apart: 250, 450,
-       650ms), then the ring lines (from 950ms, 120ms apart, done by 1360ms,
-       inside the 1400ms minimum). */
-    #splash .mark-cup, #splash svg > circle:last-of-type { opacity: 0; animation: splash-fade 250ms ease forwards; }
+    /* App feel pass: the whole moment is under 1.5 s. The cup fades in
+       (0–200ms, with its outline), then the three pours one after another
+       (scale 0.6 to 1, 250ms each, 150ms apart: 200, 350, 500ms), then the
+       ring lines (from 650ms, 80ms apart, 220ms each, done by 1030ms),
+       inside the 1050ms minimum; the 300ms fade ends by 1450ms at most. */
+    #splash .mark-cup, #splash svg > circle:last-of-type { opacity: 0; animation: splash-fade 200ms ease forwards; }
     #splash .mark-pour { opacity: 0; transform: scale(0.6); transform-box: view-box; transform-origin: 500px 539px;
-      animation: splash-pour 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(250ms + var(--i) * 200ms); }
+      animation: splash-pour 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(200ms + var(--i) * 150ms); }
     #splash .mark-rings { opacity: 0; transform: scale(0.92);
-      animation: splash-pour 290ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(950ms + var(--i) * 120ms); }
+      animation: splash-pour 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(650ms + var(--i) * 80ms); }
     @keyframes splash-fade { to { opacity: 1; } }
     @keyframes splash-pour { to { opacity: 1; transform: none; } }
     #splash.is-out { opacity: 0; pointer-events: none; }
@@ -70,8 +73,9 @@
      dark (Light / Dark / Auto isn't saved; Auto is the default), a Matcha
      mark when "lcc-flavour" is matcha and the route is the member app.
      Hides when the first screen has rendered (router.js calls
-     LCC_SPLASH.ready()) and 1400ms have passed (600ms with reduced motion);
-     a tap skips it; it is gone by 3000ms whatever happens. */
+     LCC_SPLASH.ready()) and 1050ms have passed (500ms with reduced motion);
+     a tap skips it; the fade starts by 1150ms whatever happens, so it is
+     gone before 1.5 s (App feel pass). */
   (function () {
     var s = document.getElementById("splash");
     if (!s) return;
@@ -86,7 +90,7 @@
     var app = !h || h === "#" || h === "#/" || /^#\/app(\/|\?|$)/.test(h);
     if (mm("(prefers-color-scheme: dark)")) s.classList.add("is-dark");
     if (flavour === "matcha" && app) s.classList.add("is-matcha");
-    var t0 = Date.now(), min = mm("(prefers-reduced-motion: reduce)") ? 600 : 1400, ready = false, done = false;
+    var t0 = Date.now(), min = mm("(prefers-reduced-motion: reduce)") ? 500 : 1050, ready = false, done = false;
     function remove() { if (s.parentNode) s.parentNode.removeChild(s); }
     function hide(now) {
       if (done) { if (now) remove(); return; }
@@ -98,12 +102,13 @@
     function check() { if (ready && Date.now() - t0 >= min) hide(); }
     window.LCC_SPLASH = { ready: function () { if (ready) return; ready = true; setTimeout(check, Math.max(0, min - (Date.now() - t0))); } };
     s.addEventListener("click", function () { hide(true); });
-    setTimeout(function () { hide(); }, 2600); // fade starts by 2600ms: gone before 3000ms even if a script fails
+    setTimeout(function () { hide(); }, 1150); // fade starts by 1150ms: gone before 1500ms even if a script is slow
   })();
   </script>
   <a class="skip-link" href="#main">Skip to content</a>
 <!-- @logos -->
   <header id="proto-bar"></header>
+  <p id="offline-line" class="offline-line" role="status" hidden>You’re offline. What’s already open still works.</p>
   <main id="main" tabindex="-1"></main>
   <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
   <noscript><p style="padding:24px">This prototype needs JavaScript to run.</p></noscript>

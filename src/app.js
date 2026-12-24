@@ -226,10 +226,10 @@
         if (r.sheet && detail.key !== r.key) runCleanup(detail.cleanup), (detail = { key: null, cleanup: null, on: {} });
         const screen = r.make();
         if (screen.redirect) { history.replaceState(null, "", LCC.sync ? LCC.sync.withRoom(screen.redirect) : screen.redirect); LCC.router.render(); return; }
-        let forward = false;
+        let forward = false, backward = false;
         if (current !== r.key) {
           if (replacing && trail.length) trail[trail.length - 1] = r.key;
-          else if (trail[trail.length - 2] === r.key) trail.pop();
+          else if (trail[trail.length - 2] === r.key) { trail.pop(); backward = true; }
           else { trail.push(r.key); forward = true; }
         }
         replacing = false;
@@ -259,10 +259,17 @@
         }
         closeDetail();
         if (active.key === r.key && !force) return; // the sheet closed onto the screen that was under it
-        renderView(r, screen, p, forward);
+        renderView(r, screen, p, forward, backward);
       }
 
-      function renderView(r, screen, p, forward) {
+      // Tab roots: a tab's own screen. Anything else in the view is a page pushed on top of one.
+      const TAB_ROOTS = new Set(["home", "tickets", "pass", "profile"]);
+      const pushed = (r) => !!(r.slide || r.flow || !TAB_ROOTS.has(r.key));
+      const scrollMemo = {}; // screen key -> scrollTop, so tabs (and pages you come back to) keep their place
+
+      function renderView(r, screen, p, forward, backward = false) {
+        if (active.key) scrollMemo[active.key] = view.scrollTop;
+        const leaving = active;
         runCleanup(active.cleanup);
         $$("[data-tab]", el).forEach((btn) => {
           const on = btn.dataset.tab === r.tab;
@@ -280,13 +287,16 @@
         // Explore pass: Explore is white, and from 744px wide it drops the phone frame (explore.css)
         $(".stage", el).classList.toggle("is-explore", r.key === "home");
         view.setAttribute("aria-labelledby", `tab-${r.tab}`);
-        // Pushed screens (profile pages, the Club, focused flows) slide in from the right (300ms, transform only)
-        const slide = (r.slide || r.flow) && forward && !ui.reducedMotion();
+        // Pushed pages (profile pages, the Club, Cafés, a Circle, focused flows) slide in from the
+        // right; Back slides the page off to the right over the one underneath (300ms, transform only)
+        const motion = !ui.reducedMotion();
+        const slide = pushed(r) && forward && motion && !!view.firstElementChild; // not on a cold load
+        const slideOut = backward && leaving.pushed && motion;
         $$(".app-ghost", el).forEach((g) => g.remove());
         const prev = view.firstElementChild;
-        if (slide && prev) {
+        if ((slide || slideOut) && prev) {
           const ghost = document.createElement("div");
-          ghost.className = "app-ghost";
+          ghost.className = `app-ghost${slideOut ? " is-leaving" : ""}`;
           ghost.setAttribute("aria-hidden", "true");
           ghost.inert = true;
           ghost.style.top = `${view.offsetTop}px`;
@@ -296,12 +306,15 @@
           view.before(ghost);
           setTimeout(() => ghost.remove(), 320);
         }
-        view.innerHTML = `<div class="enter${slide ? " slide-in" : ""}">${screen.html}</div>`;
+        view.innerHTML = `<div class="enter${slide ? " slide-in" : ""}${slideOut ? " slide-under" : ""}">${screen.html}</div>`;
         view.scrollTop = 0;
         if (!r.flow) basePath = p;
         const mounted = screen.mount ? screen.mount() : null;
         const titled = largeTitle();
-        active = { key: r.key, tab: r.tab, flow: !!r.flow, cleanup: () => { runCleanup(mounted); runCleanup(titled); }, on: screen.on || {} };
+        active = { key: r.key, tab: r.tab, flow: !!r.flow, pushed: pushed(r), cleanup: () => { runCleanup(mounted); runCleanup(titled); }, on: screen.on || {} };
+        // Back, or a tab you return to: the place you left it (a page opened fresh starts at the top)
+        const keep = scrollMemo[r.key];
+        if (keep && (backward || TAB_ROOTS.has(r.key))) { view.scrollTop = keep; requestAnimationFrame(() => { if (active.key === r.key) view.scrollTop = keep; }); }
       }
 
       /** Large title: the screen's h1 sits left under a slim bar; once it scrolls
@@ -583,6 +596,8 @@
       }
 
       const WHATSAPP = "https://wa.me/923100008242";
+      // Profile's version line (press and hold it for the Demo menu, App feel pass)
+      const APP_VERSION = "0.28";
       function planLines(m) {
         const plan = S.memberPlan(m);
         if (!m.plan) return null;
@@ -727,7 +742,8 @@
               ${srow({ ic: "info", title: "Help", line: "Your Pass, plans and cups", href: "#/app/profile/help" })}
               ${srow({ ic: "share", title: "Message us on WhatsApp", href: WHATSAPP, external: true })}
             </div>
-          </section>`;
+          </section>
+          <p class="tpf-version num" data-version-line>Three Pours ${APP_VERSION}</p>`;
       }
 
       const SUB_TITLES = { plan: "Plan", pickups: "Pickup orders", privacy: "Privacy", look: "Appearance", help: "Help" };
@@ -823,7 +839,34 @@
               const d = $("[data-tpf-day]", box()); if (d) d.innerHTML = cupDayHtml(byDay[calDay], calDay, now).s;
             };
             view.addEventListener("click", onCal);
-            return () => { clearTimeout(timer); view.removeEventListener("click", onCal); };
+            // App feel pass: press and hold the version line (700ms) for the Prototype bar and its Demo menu
+            let hold = null, x0 = 0, y0 = 0;
+            const cancel = () => { clearTimeout(hold); hold = null; };
+            const onDown = (e) => {
+              if (!e.target.closest("[data-version-line]")) return;
+              x0 = e.clientX; y0 = e.clientY;
+              cancel();
+              hold = setTimeout(() => {
+                hold = null;
+                // The finger lifting after a hold can send a click: keep it from closing the menu just opened
+                // (the bar appearing moves the page, so that click can land anywhere; only for half a second)
+                const swallow = (ev) => { if (!ev.target.closest?.("#proto-bar")) { ev.stopPropagation(); ev.preventDefault(); } };
+                document.addEventListener("click", swallow, true);
+                setTimeout(() => document.removeEventListener("click", swallow, true), 500);
+                if (!LCC.protoBar?.toggle()) ui.toast("Prototype bar hidden.");
+              }, 700);
+            };
+            const onMove = (e) => { if (hold && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); };
+            const noMenu = (e) => { if (e.target.closest("[data-version-line]")) e.preventDefault(); }; // no long-press menu in the way
+            view.addEventListener("contextmenu", noMenu);
+            view.addEventListener("pointerdown", onDown);
+            view.addEventListener("pointermove", onMove);
+            ["pointerup", "pointercancel", "pointerleave"].forEach((t) => view.addEventListener(t, cancel));
+            return () => {
+              clearTimeout(timer); cancel(); view.removeEventListener("click", onCal);
+              view.removeEventListener("pointerdown", onDown); view.removeEventListener("pointermove", onMove); view.removeEventListener("contextmenu", noMenu);
+              ["pointerup", "pointercancel", "pointerleave"].forEach((t) => view.removeEventListener(t, cancel));
+            };
           },
           on: {
             ledger: () => paint(["plan"]),

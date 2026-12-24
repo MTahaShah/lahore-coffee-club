@@ -158,6 +158,12 @@
 .app-view > .slide-in { background: var(--bg); min-height: 100%; animation: slide-in 300ms var(--ease) both; }
 @keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .app-view > .slide-in { animation: none; } }
+/* App feel pass: Back slides the page off to the right, over the screen it returns to */
+.app-ghost.is-leaving { z-index: 3; background: var(--bg); animation: slide-out 300ms var(--ease) both; }
+.app-view > .slide-under { animation: slide-under 300ms var(--ease) both; }
+@keyframes slide-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes slide-under { from { transform: translateX(-24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app-ghost.is-leaving, .app-view > .slide-under { animation: none; } }
 
 .profile__body { padding-top: var(--space-2); }
 .phero { display: grid; justify-items: start; padding-bottom: var(--space-6); }

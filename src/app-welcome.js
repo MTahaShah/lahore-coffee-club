@@ -47,6 +47,8 @@
     restart() { ob = fresh(); ob.invite = inviteFromUrl(); },
     /** Presenter: forget the flow (Back to Mumtaz’s demo). */
     reset() { ob = fresh(); browsing = false; },
+    /** Saved on this device (persist.js): browsing signed out survives a reload. */
+    setSignedOut(on) { browsing = !!on; },
   };
 
   const CHECKS = {
@@ -242,7 +244,7 @@
         // Accounts pass: a phone we know signs in to that account, straight to Explore (no offer)
         const known = S.memberByPhone(ob.phone);
         if (known) {
-          browsing = false;
+          browsing = false; LCC.persist?.save();
           if (S.member().id !== known.id) A.viewAsMember(known.id);
           ob.issued = true; // the flow is over: a fresh start next time
           return ctx.go("#/app", { replace: true });
@@ -295,7 +297,7 @@
       // The offer: "Get the Pass" opens the payment; "Not now" keeps a free account
       if (LCC.passOffer?.handle(e, ctx)) return;
       if (e.target.closest("[data-po-not]")) { ob.issued = true; return ctx.go("#/app", { replace: true }); }
-      if (e.target.closest("[data-ob-look]")) { browsing = true; return ctx.go("#/app", { replace: true }); }
+      if (e.target.closest("[data-ob-look]")) { browsing = true; LCC.persist?.save(); return ctx.go("#/app", { replace: true }); }
       if (e.target.closest("[data-ob-resend]")) {
         // BACKEND: POST /auth/otp again
         startResend({ again: true });

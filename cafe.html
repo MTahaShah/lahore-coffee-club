@@ -5,6 +5,8 @@
   <script>if (!location.hash || location.hash === "#") history.replaceState(null, "", location.pathname + location.search + "#/cafe");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <!-- Opened from the home screen: no Prototype bar (App feel pass). Set before anything paints, so it never flashes. -->
+  <script>try { if ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true) document.documentElement.classList.add("is-standalone"); } catch (e) {}</script>
   <!-- Loading screen (CLAUDE.md "Loading screen"): only its own styles and
        colours, before the big stylesheet, so it paints first. No web fonts. -->
   <style id="splash-css">
@@ -16,15 +18,16 @@
     #splash.is-dark.is-matcha { --logo-face: #A6C46A; }
     #splash svg { display: block; width: 112px; height: auto; overflow: visible; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
     @media (max-width: 379px) { #splash svg { width: 96px; } }
-    /* The cup fades in (0–250ms, with its outline), then the three pours one
-       after another (scale 0.6 to 1, 300ms each, 200ms apart: 250, 450,
-       650ms), then the ring lines (from 950ms, 120ms apart, done by 1360ms,
-       inside the 1400ms minimum). */
-    #splash .mark-cup, #splash svg > circle:last-of-type { opacity: 0; animation: splash-fade 250ms ease forwards; }
+    /* App feel pass: the whole moment is under 1.5 s. The cup fades in
+       (0–200ms, with its outline), then the three pours one after another
+       (scale 0.6 to 1, 250ms each, 150ms apart: 200, 350, 500ms), then the
+       ring lines (from 650ms, 80ms apart, 220ms each, done by 1030ms),
+       inside the 1050ms minimum; the 300ms fade ends by 1450ms at most. */
+    #splash .mark-cup, #splash svg > circle:last-of-type { opacity: 0; animation: splash-fade 200ms ease forwards; }
     #splash .mark-pour { opacity: 0; transform: scale(0.6); transform-box: view-box; transform-origin: 500px 539px;
-      animation: splash-pour 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(250ms + var(--i) * 200ms); }
+      animation: splash-pour 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(200ms + var(--i) * 150ms); }
     #splash .mark-rings { opacity: 0; transform: scale(0.92);
-      animation: splash-pour 290ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(950ms + var(--i) * 120ms); }
+      animation: splash-pour 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: calc(650ms + var(--i) * 80ms); }
     @keyframes splash-fade { to { opacity: 1; } }
     @keyframes splash-pour { to { opacity: 1; transform: none; } }
     #splash.is-out { opacity: 0; pointer-events: none; }
@@ -245,7 +248,9 @@
   --dur-3: 300ms;
 
   /* Layout */
-  --proto-h: 40px;
+  --bar-h: 40px;      /* the Prototype bar itself */
+  --offline-h: 0px;   /* the offline line, while there is no connection (App feel pass) */
+  --proto-h: calc(var(--bar-h) + var(--offline-h)); /* what the page keeps clear at the top */
   --gutter: clamp(16px, 4vw, 48px);
   --container: 1200px;
 }
@@ -1118,7 +1123,7 @@ textarea.input { height: auto; min-height: 120px; padding: var(--space-4); line-
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 80;
-  height: calc(var(--proto-h) + env(safe-area-inset-top));
+  height: calc(var(--bar-h) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -1343,6 +1348,39 @@ textarea.input { height: auto; min-height: 120px; padding: var(--space-4); line-
 .sync-pill[data-state="connecting"] .sync-pill__dot { animation: sync-pulse 1.2s var(--ease) infinite alternate; }
 @keyframes sync-pulse { to { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .sync-pill__dot { animation: none !important; } }
+
+/* =====================================================================
+   App feel pass
+   - Opened from the home screen (html.is-standalone, set in the head):
+     no Prototype bar, the page clears the notch and the home bar
+     (body and the tab bar already add the safe-area insets). A long
+     press on Profile's version line adds .show-proto to bring it back.
+   - The offline line: one quiet line while there's no connection.
+   ===================================================================== */
+html.is-standalone:not(.show-proto) { --proto-h: var(--offline-h); }
+html.is-standalone:not(.show-proto) #proto-bar { display: none; }
+html.is-standalone .skip-link { display: none; }
+html.is-offline { --offline-h: 28px; }
+/* 360px phones: the whole Prototype bar fits (Demo and the theme button were cut off) */
+@media (max-width: 400px) {
+  .proto-bar { gap: var(--space-1); padding-left: max(var(--space-2), env(safe-area-inset-left)); padding-right: max(var(--space-2), env(safe-area-inset-right)); }
+  .proto-bar__link { padding: 0 6px; }
+  .proto-bar__theme { padding: 0 6px; }
+  .proto-bar__nav, .proto-bar__end { gap: 0; }
+  .proto-bar__xl { display: none; } /* "Member app" reads "App" */
+}
+@media (min-width: 401px) { .proto-bar__xs { display: none; } }
+.proto-demo__reset { border-top: var(--hairline); border-radius: 0 0 var(--radius-sm) var(--radius-sm) !important; margin-top: var(--space-1); color: var(--ink-2) !important; }
+/* One quiet line under the bar (or the notch), in the space the page keeps clear for it */
+.offline-line {
+  position: fixed; z-index: 79; left: 0; right: 0;
+  top: calc(var(--proto-h) - var(--offline-h) + env(safe-area-inset-top));
+  height: var(--offline-h); margin: 0; padding: 0 var(--space-4);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2); color: var(--ink-2); border-bottom: var(--hairline);
+  font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.offline-line[hidden] { display: none; }
 
 /* ---- src/cafe.css ---- */
 /* =====================================================================
@@ -2215,6 +2253,12 @@ p.cv-topup { font-size: var(--fs-28); line-height: 1.15; }
 .app-view > .slide-in { background: var(--bg); min-height: 100%; animation: slide-in 300ms var(--ease) both; }
 @keyframes slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @media (prefers-reduced-motion: reduce) { .app-view > .slide-in { animation: none; } }
+/* App feel pass: Back slides the page off to the right, over the screen it returns to */
+.app-ghost.is-leaving { z-index: 3; background: var(--bg); animation: slide-out 300ms var(--ease) both; }
+.app-view > .slide-under { animation: slide-under 300ms var(--ease) both; }
+@keyframes slide-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes slide-under { from { transform: translateX(-24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .app-ghost.is-leaving, .app-view > .slide-under { animation: none; } }
 
 .profile__body { padding-top: var(--space-2); }
 .phero { display: grid; justify-items: start; padding-bottom: var(--space-6); }
@@ -4366,6 +4410,8 @@ a.tp-row, button.tp-row { cursor: pointer; }
 /* Tab bar (pictures): Paper with a Stone line, 80px, icons 24px; the
    active tab's icon in the accent at 2px, its label Ink SemiBold */
 .phone__screen .tabbar { min-height: 80px; padding: 10px 12px 18px; background: var(--bg); border-top: 1px solid var(--line); }
+/* On a phone the tab bar clears the home bar (App feel pass) */
+@media (max-width: 520px) { .phone__screen .tabbar { padding-bottom: max(18px, env(safe-area-inset-bottom)); } }
 .phone__screen .tab { gap: 4px; padding-top: 0; min-height: 52px; color: var(--ink-2); font-weight: 500; }
 .phone__screen .tab[aria-selected="true"] { color: var(--ink); font-weight: 600; }
 .phone__screen .tab[aria-selected="true"] svg { color: var(--accent); stroke-width: 2; }
@@ -4620,6 +4666,23 @@ a.tp-row, button.tp-row { cursor: pointer; }
 .phone__screen .card.is-selected, .phone__screen .card[aria-pressed="true"], .phone__screen .card[aria-checked="true"] { background: var(--raised); border-radius: 16px; }
 .phone__screen .btn { border-radius: var(--r-pill); font-weight: 600; }
 .phone__screen .btn--primary.btn--block, .phone__screen .sticky-action .btn--primary { --btn-h: 56px; }
+
+/* =====================================================================
+   App feel pass: pressed states on the Three Pours pieces (the rest of
+   the member app already scales to 0.98), the Profile version line
+   ===================================================================== */
+.phone__screen :is(.tp-btn, .tpx-card, .tpb-step__btn) { transition: transform 120ms var(--ease), opacity 120ms var(--ease); }
+.phone__screen :is(.tp-btn, .tpb-step__btn):active { transform: scale(0.97); }
+.phone__screen .tpx-card:active { transform: scale(0.98); }
+.phone__screen a.tp-row:active, .phone__screen button.tp-row:active { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .phone__screen :is(.tp-btn, .tpx-card, .tpb-step__btn):active { transform: none; opacity: 0.8; }
+}
+.tpf-version {
+  margin: var(--space-6) 0 var(--space-2); padding: var(--space-3) 0; text-align: center;
+  font-size: var(--fs-12); color: var(--ink-3);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; cursor: default;
+}
 
 /* ---- src/admin.css ---- */
 /* =====================================================================
@@ -5040,8 +5103,9 @@ a.tp-row, button.tp-row { cursor: pointer; }
      dark (Light / Dark / Auto isn't saved; Auto is the default), a Matcha
      mark when "lcc-flavour" is matcha and the route is the member app.
      Hides when the first screen has rendered (router.js calls
-     LCC_SPLASH.ready()) and 1400ms have passed (600ms with reduced motion);
-     a tap skips it; it is gone by 3000ms whatever happens. */
+     LCC_SPLASH.ready()) and 1050ms have passed (500ms with reduced motion);
+     a tap skips it; the fade starts by 1150ms whatever happens, so it is
+     gone before 1.5 s (App feel pass). */
   (function () {
     var s = document.getElementById("splash");
     if (!s) return;
@@ -5056,7 +5120,7 @@ a.tp-row, button.tp-row { cursor: pointer; }
     var app = !h || h === "#" || h === "#/" || /^#\/app(\/|\?|$)/.test(h);
     if (mm("(prefers-color-scheme: dark)")) s.classList.add("is-dark");
     if (flavour === "matcha" && app) s.classList.add("is-matcha");
-    var t0 = Date.now(), min = mm("(prefers-reduced-motion: reduce)") ? 600 : 1400, ready = false, done = false;
+    var t0 = Date.now(), min = mm("(prefers-reduced-motion: reduce)") ? 500 : 1050, ready = false, done = false;
     function remove() { if (s.parentNode) s.parentNode.removeChild(s); }
     function hide(now) {
       if (done) { if (now) remove(); return; }
@@ -5068,7 +5132,7 @@ a.tp-row, button.tp-row { cursor: pointer; }
     function check() { if (ready && Date.now() - t0 >= min) hide(); }
     window.LCC_SPLASH = { ready: function () { if (ready) return; ready = true; setTimeout(check, Math.max(0, min - (Date.now() - t0))); } };
     s.addEventListener("click", function () { hide(true); });
-    setTimeout(function () { hide(); }, 2600); // fade starts by 2600ms: gone before 3000ms even if a script fails
+    setTimeout(function () { hide(); }, 1150); // fade starts by 1150ms: gone before 1500ms even if a script is slow
   })();
   </script>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -5099,6 +5163,7 @@ a.tp-row, button.tp-row { cursor: pointer; }
 </template>
 </div>
   <header id="proto-bar"></header>
+  <p id="offline-line" class="offline-line" role="status" hidden>You’re offline. What’s already open still works.</p>
   <main id="main" tabindex="-1"></main>
   <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
   <noscript><p style="padding:24px">This prototype needs JavaScript to run.</p></noscript>
@@ -12117,6 +12182,13 @@ export function createContactShadow(THREE, groundY) {
     const { name, path } = parse();
     // #/ and any unknown route open the member app (the room query stays)
     if (!surfaces[name]) { history.replaceState(null, "", "#/app" + (location.hash.match(/\?.*$/)?.[0] || "")); return render(); }
+    // First open (App feel pass): the app's front door is Welcome when signed out,
+    // Explore when signed in. Only on the bare #/app, never a deep link or a sync room.
+    if (current.name === null && name === "app" && !path.length && !/[?&]room=/.test(OPENED_WITH)) {
+      // An installed app on a device with nothing saved starts signed out (a browser tab keeps Mumtaz's demo)
+      if (STANDALONE && LCC.persist && !LCC.persist.hasSaved()) LCC.onboarding?.setSignedOut(true);
+      if (LCC.onboarding?.signedOut()) { history.replaceState(null, "", "#/app/welcome"); return render(); }
+    }
     const main = $("#main");
     const def = surfaces[name];
 
@@ -12218,7 +12290,7 @@ export function createContactShadow(THREE, groundY) {
                 ${counterMenuItems()}
               </div>
             </div>`
-          : html`<a class="proto-bar__link" href="${s.href}" ${s.name === active ? raw('aria-current="page"') : ""}>${s.name === "partner" ? raw('Partner<span class="proto-bar__long">&nbsp;dashboard</span>') : s.label}</a>`)}
+          : html`<a class="proto-bar__link" href="${s.href}" ${s.name === active ? raw('aria-current="page"') : ""}>${s.name === "partner" ? raw('Partner<span class="proto-bar__long">&nbsp;dashboard</span>') : s.name === "app" ? raw('<span class="proto-bar__xl">Member&nbsp;app</span><span class="proto-bar__xs">App</span>') : s.label}</a>`)}
       </nav>
       <div class="proto-bar__end">
         <div class="proto-demo">
@@ -12228,6 +12300,7 @@ export function createContactShadow(THREE, groundY) {
             <button type="button" role="menuitem" data-demo="mumtaz">Mumtaz: Three Pours Pass</button>
             <button type="button" role="menuitem" data-demo="pack">Alina: Classic 8 pack</button>
             <button type="button" role="menuitem" data-demo="free">Sana: free account</button>
+            <button type="button" role="menuitem" data-demo="reset" class="proto-demo__reset">Reset demo</button>
           </div>
         </div>
         <button type="button" class="proto-bar__theme" data-theme-toggle aria-label="Colour theme: ${theme}. Change theme">
@@ -12249,6 +12322,8 @@ export function createContactShadow(THREE, groundY) {
   const withRoom = (h) => (LCC.sync ? LCC.sync.withRoom(h) : h);
   function demoAction(which) {
     demoMenu(false);
+    // App feel pass: forget what this device saved and start again from the seed
+    if (which === "reset") return LCC.persist ? LCC.persist.reset() : location.reload();
     if (which === "new") {
       LCC.onboarding?.restart();
       const already = current.name === "app" && parse().path[0] === "welcome" && !parse().path[1];
@@ -12354,6 +12429,44 @@ export function createContactShadow(THREE, groundY) {
     },
   });
 
+  /* App feel pass ------------------------------------------------------
+     Opened from the home screen (display-mode standalone, or iOS's
+     navigator.standalone): the head script has set html.is-standalone, so
+     the Prototype bar is hidden and the page clears the notch and the home
+     bar. A long press on Profile's version line brings the bar back
+     (LCC.protoBar.toggle). */
+  const STANDALONE = document.documentElement.classList.contains("is-standalone");
+  // The address the page was opened with, before sync.js adds the remembered room to it
+  const OPENED_WITH = location.hash;
+  LCC.protoBar = {
+    standalone: STANDALONE,
+    /** Show the bar (with the Demo menu open) or hide it again. */
+    toggle() {
+      const root = document.documentElement;
+      if (STANDALONE) {
+        const on = !root.classList.contains("show-proto");
+        root.classList.toggle("show-proto", on);
+        if (on) requestAnimationFrame(() => demoMenu(true));
+        return on;
+      }
+      demoMenu(true);
+      return true;
+    },
+  };
+  // iOS only applies :active (the pressed state) once a page listens for touches
+  document.addEventListener("touchstart", () => {}, { passive: true });
+
+  /* Offline: one quiet line while the device has no connection. Everything
+     is in the one page (and the service worker's copy), so screens still open. */
+  function paintOnline() {
+    const line = document.getElementById("offline-line");
+    const off = navigator.onLine === false;
+    if (line) line.hidden = !off;
+    document.documentElement.classList.toggle("is-offline", off);
+  }
+  window.addEventListener("online", paintOnline);
+  window.addEventListener("offline", paintOnline);
+
   /* Boot ---------------------------------------------------------------- */
   window.addEventListener("hashchange", render);
   LCC.router = { register, navigate, render, parse };
@@ -12362,6 +12475,7 @@ export function createContactShadow(THREE, groundY) {
   // Defer first render so later scripts (kit.js, screens) can register first.
   // Then, once that first screen has painted, the loading screen may go.
   document.addEventListener("DOMContentLoaded", () => {
+    paintOnline();
     try { render(); } finally {
       requestAnimationFrame(() => requestAnimationFrame(() => window.LCC_SPLASH?.ready()));
     }
@@ -16134,10 +16248,10 @@ export function createContactShadow(THREE, groundY) {
         if (r.sheet && detail.key !== r.key) runCleanup(detail.cleanup), (detail = { key: null, cleanup: null, on: {} });
         const screen = r.make();
         if (screen.redirect) { history.replaceState(null, "", LCC.sync ? LCC.sync.withRoom(screen.redirect) : screen.redirect); LCC.router.render(); return; }
-        let forward = false;
+        let forward = false, backward = false;
         if (current !== r.key) {
           if (replacing && trail.length) trail[trail.length - 1] = r.key;
-          else if (trail[trail.length - 2] === r.key) trail.pop();
+          else if (trail[trail.length - 2] === r.key) { trail.pop(); backward = true; }
           else { trail.push(r.key); forward = true; }
         }
         replacing = false;
@@ -16167,10 +16281,17 @@ export function createContactShadow(THREE, groundY) {
         }
         closeDetail();
         if (active.key === r.key && !force) return; // the sheet closed onto the screen that was under it
-        renderView(r, screen, p, forward);
+        renderView(r, screen, p, forward, backward);
       }
 
-      function renderView(r, screen, p, forward) {
+      // Tab roots: a tab's own screen. Anything else in the view is a page pushed on top of one.
+      const TAB_ROOTS = new Set(["home", "tickets", "pass", "profile"]);
+      const pushed = (r) => !!(r.slide || r.flow || !TAB_ROOTS.has(r.key));
+      const scrollMemo = {}; // screen key -> scrollTop, so tabs (and pages you come back to) keep their place
+
+      function renderView(r, screen, p, forward, backward = false) {
+        if (active.key) scrollMemo[active.key] = view.scrollTop;
+        const leaving = active;
         runCleanup(active.cleanup);
         $$("[data-tab]", el).forEach((btn) => {
           const on = btn.dataset.tab === r.tab;
@@ -16188,13 +16309,16 @@ export function createContactShadow(THREE, groundY) {
         // Explore pass: Explore is white, and from 744px wide it drops the phone frame (explore.css)
         $(".stage", el).classList.toggle("is-explore", r.key === "home");
         view.setAttribute("aria-labelledby", `tab-${r.tab}`);
-        // Pushed screens (profile pages, the Club, focused flows) slide in from the right (300ms, transform only)
-        const slide = (r.slide || r.flow) && forward && !ui.reducedMotion();
+        // Pushed pages (profile pages, the Club, Cafés, a Circle, focused flows) slide in from the
+        // right; Back slides the page off to the right over the one underneath (300ms, transform only)
+        const motion = !ui.reducedMotion();
+        const slide = pushed(r) && forward && motion && !!view.firstElementChild; // not on a cold load
+        const slideOut = backward && leaving.pushed && motion;
         $$(".app-ghost", el).forEach((g) => g.remove());
         const prev = view.firstElementChild;
-        if (slide && prev) {
+        if ((slide || slideOut) && prev) {
           const ghost = document.createElement("div");
-          ghost.className = "app-ghost";
+          ghost.className = `app-ghost${slideOut ? " is-leaving" : ""}`;
           ghost.setAttribute("aria-hidden", "true");
           ghost.inert = true;
           ghost.style.top = `${view.offsetTop}px`;
@@ -16204,12 +16328,15 @@ export function createContactShadow(THREE, groundY) {
           view.before(ghost);
           setTimeout(() => ghost.remove(), 320);
         }
-        view.innerHTML = `<div class="enter${slide ? " slide-in" : ""}">${screen.html}</div>`;
+        view.innerHTML = `<div class="enter${slide ? " slide-in" : ""}${slideOut ? " slide-under" : ""}">${screen.html}</div>`;
         view.scrollTop = 0;
         if (!r.flow) basePath = p;
         const mounted = screen.mount ? screen.mount() : null;
         const titled = largeTitle();
-        active = { key: r.key, tab: r.tab, flow: !!r.flow, cleanup: () => { runCleanup(mounted); runCleanup(titled); }, on: screen.on || {} };
+        active = { key: r.key, tab: r.tab, flow: !!r.flow, pushed: pushed(r), cleanup: () => { runCleanup(mounted); runCleanup(titled); }, on: screen.on || {} };
+        // Back, or a tab you return to: the place you left it (a page opened fresh starts at the top)
+        const keep = scrollMemo[r.key];
+        if (keep && (backward || TAB_ROOTS.has(r.key))) { view.scrollTop = keep; requestAnimationFrame(() => { if (active.key === r.key) view.scrollTop = keep; }); }
       }
 
       /** Large title: the screen's h1 sits left under a slim bar; once it scrolls
@@ -16491,6 +16618,8 @@ export function createContactShadow(THREE, groundY) {
       }
 
       const WHATSAPP = "https://wa.me/923100008242";
+      // Profile's version line (press and hold it for the Demo menu, App feel pass)
+      const APP_VERSION = "0.28";
       function planLines(m) {
         const plan = S.memberPlan(m);
         if (!m.plan) return null;
@@ -16635,7 +16764,8 @@ export function createContactShadow(THREE, groundY) {
               ${srow({ ic: "info", title: "Help", line: "Your Pass, plans and cups", href: "#/app/profile/help" })}
               ${srow({ ic: "share", title: "Message us on WhatsApp", href: WHATSAPP, external: true })}
             </div>
-          </section>`;
+          </section>
+          <p class="tpf-version num" data-version-line>Three Pours ${APP_VERSION}</p>`;
       }
 
       const SUB_TITLES = { plan: "Plan", pickups: "Pickup orders", privacy: "Privacy", look: "Appearance", help: "Help" };
@@ -16731,7 +16861,34 @@ export function createContactShadow(THREE, groundY) {
               const d = $("[data-tpf-day]", box()); if (d) d.innerHTML = cupDayHtml(byDay[calDay], calDay, now).s;
             };
             view.addEventListener("click", onCal);
-            return () => { clearTimeout(timer); view.removeEventListener("click", onCal); };
+            // App feel pass: press and hold the version line (700ms) for the Prototype bar and its Demo menu
+            let hold = null, x0 = 0, y0 = 0;
+            const cancel = () => { clearTimeout(hold); hold = null; };
+            const onDown = (e) => {
+              if (!e.target.closest("[data-version-line]")) return;
+              x0 = e.clientX; y0 = e.clientY;
+              cancel();
+              hold = setTimeout(() => {
+                hold = null;
+                // The finger lifting after a hold can send a click: keep it from closing the menu just opened
+                // (the bar appearing moves the page, so that click can land anywhere; only for half a second)
+                const swallow = (ev) => { if (!ev.target.closest?.("#proto-bar")) { ev.stopPropagation(); ev.preventDefault(); } };
+                document.addEventListener("click", swallow, true);
+                setTimeout(() => document.removeEventListener("click", swallow, true), 500);
+                if (!LCC.protoBar?.toggle()) ui.toast("Prototype bar hidden.");
+              }, 700);
+            };
+            const onMove = (e) => { if (hold && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) cancel(); };
+            const noMenu = (e) => { if (e.target.closest("[data-version-line]")) e.preventDefault(); }; // no long-press menu in the way
+            view.addEventListener("contextmenu", noMenu);
+            view.addEventListener("pointerdown", onDown);
+            view.addEventListener("pointermove", onMove);
+            ["pointerup", "pointercancel", "pointerleave"].forEach((t) => view.addEventListener(t, cancel));
+            return () => {
+              clearTimeout(timer); cancel(); view.removeEventListener("click", onCal);
+              view.removeEventListener("pointerdown", onDown); view.removeEventListener("pointermove", onMove); view.removeEventListener("contextmenu", noMenu);
+              ["pointerup", "pointercancel", "pointerleave"].forEach((t) => view.removeEventListener(t, cancel));
+            };
           },
           on: {
             ledger: () => paint(["plan"]),
@@ -23670,6 +23827,8 @@ export function createContactShadow(THREE, groundY) {
     restart() { ob = fresh(); ob.invite = inviteFromUrl(); },
     /** Presenter: forget the flow (Back to Mumtaz’s demo). */
     reset() { ob = fresh(); browsing = false; },
+    /** Saved on this device (persist.js): browsing signed out survives a reload. */
+    setSignedOut(on) { browsing = !!on; },
   };
 
   const CHECKS = {
@@ -23865,7 +24024,7 @@ export function createContactShadow(THREE, groundY) {
         // Accounts pass: a phone we know signs in to that account, straight to Explore (no offer)
         const known = S.memberByPhone(ob.phone);
         if (known) {
-          browsing = false;
+          browsing = false; LCC.persist?.save();
           if (S.member().id !== known.id) A.viewAsMember(known.id);
           ob.issued = true; // the flow is over: a fresh start next time
           return ctx.go("#/app", { replace: true });
@@ -23918,7 +24077,7 @@ export function createContactShadow(THREE, groundY) {
       // The offer: "Get the Pass" opens the payment; "Not now" keeps a free account
       if (LCC.passOffer?.handle(e, ctx)) return;
       if (e.target.closest("[data-po-not]")) { ob.issued = true; return ctx.go("#/app", { replace: true }); }
-      if (e.target.closest("[data-ob-look]")) { browsing = true; return ctx.go("#/app", { replace: true }); }
+      if (e.target.closest("[data-ob-look]")) { browsing = true; LCC.persist?.save(); return ctx.go("#/app", { replace: true }); }
       if (e.target.closest("[data-ob-resend]")) {
         // BACKEND: POST /auth/otp again
         startResend({ again: true });
@@ -24503,6 +24662,157 @@ export function createContactShadow(THREE, groundY) {
       },
     };
   };
+})();
+
+</script>
+<script>
+/* ---- src/persist.js ---- */
+/* =====================================================================
+   Three Pours — saved on this device (App feel pass)
+   ---------------------------------------------------------------------
+   Approved exception to "all state is in memory" (CLAUDE.md, Decisions):
+   sign-in, tickets, bookings, today's coffee and everything else this
+   session added are kept in localStorage "lcc-demo", on this device only,
+   so a reload (or reopening the installed app) picks up where it left off.
+
+   What is saved is the same thing a device sends when another one joins
+   its sync room (store.roomSnapshot: this session's ledger entries, plan
+   changes, RSVPs, orders, Circles…), plus who is signed in and the
+   members created here. It is put back through the same quiet path as a
+   join snapshot, so nothing is re-sent and no toasts fire.
+
+   Saved data is dropped, and the demo starts fresh, when it is from
+   another schema version or another calendar month (the seed is built
+   around today, so last month's entries would not fit it), or when it
+   can't be read or applied. "Reset demo" in the Demo menu clears it.
+   Loads last: after every surface has registered, before the first render.
+   // BACKEND: the real app keeps none of this on the device; it is the
+   // member's account, ledger and tickets on the server.
+   ===================================================================== */
+(function () {
+  "use strict";
+  const LCC = window.LCC;
+  const store = LCC.store;
+  const KEY = "lcc-demo";
+  const FAILED = "lcc:restore-failed"; // sessionStorage: reload once after a broken restore, never loop
+  const VERSION = 1;
+  const monthOf = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}`; };
+  let resetting = false;
+  let timer = null;
+
+  const read = () => {
+    try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+  };
+  const drop = () => { try { localStorage.removeItem(KEY); } catch (e) { /* nothing to drop */ } };
+  /** The member app owns who is signed in; a counter or dashboard window keeps the saved one. */
+  const isMemberApp = () => {
+    const h = location.hash;
+    return !/[?&]app=cafe/.test(location.search) && !/cafe\.html$/.test(location.pathname) && (!h || h === "#" || h === "#/" || /^#\/app(\/|\?|$)/.test(h));
+  };
+
+  function valid(saved) {
+    return saved && typeof saved === "object" && saved.v === VERSION && typeof saved.savedAt === "number"
+      && monthOf(saved.savedAt) === monthOf(Date.now()) && saved.savedAt <= Date.now() + 60000
+      && saved.snapshot && typeof saved.snapshot === "object" && Array.isArray(saved.members);
+  }
+
+  /* ---------------- Put it back (once, at load) ---------------- */
+  function restore() {
+    const saved = read();
+    if (!saved) return false;
+    if (!valid(saved)) { drop(); return false; }
+    const state = store.getState();
+    // Members who joined on this device (they are not in the seed)
+    saved.members.forEach((m) => {
+      if (!m || typeof m.id !== "string" || state.members[m.id]) return;
+      state.members[m.id] = m;
+      if (m.memberNo > state.club.membersIssued) state.club.membersIssued = m.memberNo;
+    });
+    // Numbers given here to members from the seed (a free account that bought the Pass)
+    Object.entries(saved.numbers || {}).forEach(([id, n]) => {
+      const m = state.members[id];
+      if (m && m.memberNo == null && typeof n?.memberNo === "number") { m.memberNo = n.memberNo; if (n.memberSince) m.memberSince = n.memberSince; }
+    });
+    if (typeof saved.membersIssued === "number" && saved.membersIssued > state.club.membersIssued) state.club.membersIssued = saved.membersIssued;
+    store.applyRemote("snapshot", saved.snapshot);
+    Object.values(state.members).forEach((m) => { if (m.memberNo > state.club.membersIssued) state.club.membersIssued = m.memberNo; });
+    // Notices already read stay read
+    const seen = new Set(saved.readNotices || []);
+    state.notices.forEach((n) => { if (seen.has(n.id)) n.read = true; });
+    // Who is signed in
+    if (saved.memberId && state.members[saved.memberId]) state.memberId = saved.memberId;
+    if (saved.session && (!saved.session.memberId || state.members[saved.session.memberId])) state.session.saved = saved.session.memberId ? saved.session : null;
+    if (saved.signedOut) LCC.onboarding?.setSignedOut?.(true);
+    store.emit("session", { memberId: state.memberId }, { remote: true });
+    return true;
+  }
+
+  /* ---------------- Save (after each change, debounced) ---------------- */
+  function save() {
+    clearTimeout(timer);
+    timer = null;
+    if (resetting) return;
+    try {
+      const state = store.getState();
+      const prev = read();
+      const old = valid(prev) ? prev : null;
+      const snapshot = store.roomSnapshot({ statuses: false });
+      // Another window on this computer (the counter, say) may have saved entries this one never saw
+      if (old) {
+        const ids = new Set(snapshot.entries.map((e) => e.id));
+        (old.snapshot.entries || []).forEach((e) => { if (e && !ids.has(e.id)) snapshot.entries.push(e); });
+      }
+      const members = Object.values(state.members).filter((m) => m.live).map((m) => ({ ...m }));
+      if (old) old.members.forEach((m) => { if (m && !members.some((x) => x.id === m.id)) members.push(m); });
+      const mine = isMemberApp() || !old;
+      const data = {
+        v: VERSION,
+        savedAt: Date.now(),
+        memberId: mine ? state.memberId : old.memberId,
+        session: mine ? state.session.saved : old.session,
+        signedOut: mine ? !!LCC.onboarding?.signedOut?.() : !!old.signedOut,
+        readNotices: state.notices.filter((n) => n.read).map((n) => n.id),
+        // Seed members whose plan changed here keep the number it gave them
+        numbers: Object.fromEntries(Object.values(state.members).filter((m) => m.planChangedAt && m.memberNo != null && !m.live).map((m) => [m.id, { memberNo: m.memberNo, memberSince: m.memberSince || null }])),
+        membersIssued: state.club.membersIssued,
+        members,
+        snapshot,
+      };
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) { /* storage full or blocked: this session still works, it just won't be kept */ }
+  }
+  const soon = () => { if (!resetting) { clearTimeout(timer); timer = setTimeout(save, 400); } };
+
+  /** Demo menu → Reset demo: forget this device's demo and start again from the seed. */
+  function reset() {
+    resetting = true;
+    clearTimeout(timer);
+    drop();
+    try { sessionStorage.removeItem(FAILED); sessionStorage.removeItem("lcc:splash-seen"); } catch (e) { /* fine */ }
+    location.replace(location.pathname + location.search + "#/app");
+    location.reload();
+  }
+
+  // Restore now (all scripts have run; the first render waits for DOMContentLoaded)
+  let restored = false;
+  try {
+    restored = restore();
+    try { sessionStorage.removeItem(FAILED); } catch (e) { /* fine */ }
+  } catch (err) {
+    // Broken or from an older build: start fresh instead of crashing, and reload once so no half-applied state is left
+    console.warn("[LCC] saved demo could not be restored; starting fresh", err);
+    drop();
+    let again = false;
+    try { again = sessionStorage.getItem(FAILED) === "1"; sessionStorage.setItem(FAILED, "1"); } catch (e) { again = true; }
+    if (!again) { resetting = true; location.reload(); }
+  }
+
+  // Every change but the clock's tick (nothing to keep there)
+  store.subscribe((type) => { if (type !== "tick") soon(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") save(); });
+  window.addEventListener("pagehide", save);
+
+  LCC.persist = { restored: () => restored, hasSaved: () => !!read(), reset, save };
 })();
 
 </script>

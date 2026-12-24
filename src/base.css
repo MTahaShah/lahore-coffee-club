@@ -182,7 +182,9 @@
   --dur-3: 300ms;
 
   /* Layout */
-  --proto-h: 40px;
+  --bar-h: 40px;      /* the Prototype bar itself */
+  --offline-h: 0px;   /* the offline line, while there is no connection (App feel pass) */
+  --proto-h: calc(var(--bar-h) + var(--offline-h)); /* what the page keeps clear at the top */
   --gutter: clamp(16px, 4vw, 48px);
   --container: 1200px;
 }
@@ -1055,7 +1057,7 @@ textarea.input { height: auto; min-height: 120px; padding: var(--space-4); line-
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 80;
-  height: calc(var(--proto-h) + env(safe-area-inset-top));
+  height: calc(var(--bar-h) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) max(var(--space-4), env(safe-area-inset-right)) 0 max(var(--space-4), env(safe-area-inset-left));
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -1280,3 +1282,36 @@ textarea.input { height: auto; min-height: 120px; padding: var(--space-4); line-
 .sync-pill[data-state="connecting"] .sync-pill__dot { animation: sync-pulse 1.2s var(--ease) infinite alternate; }
 @keyframes sync-pulse { to { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .sync-pill__dot { animation: none !important; } }
+
+/* =====================================================================
+   App feel pass
+   - Opened from the home screen (html.is-standalone, set in the head):
+     no Prototype bar, the page clears the notch and the home bar
+     (body and the tab bar already add the safe-area insets). A long
+     press on Profile's version line adds .show-proto to bring it back.
+   - The offline line: one quiet line while there's no connection.
+   ===================================================================== */
+html.is-standalone:not(.show-proto) { --proto-h: var(--offline-h); }
+html.is-standalone:not(.show-proto) #proto-bar { display: none; }
+html.is-standalone .skip-link { display: none; }
+html.is-offline { --offline-h: 28px; }
+/* 360px phones: the whole Prototype bar fits (Demo and the theme button were cut off) */
+@media (max-width: 400px) {
+  .proto-bar { gap: var(--space-1); padding-left: max(var(--space-2), env(safe-area-inset-left)); padding-right: max(var(--space-2), env(safe-area-inset-right)); }
+  .proto-bar__link { padding: 0 6px; }
+  .proto-bar__theme { padding: 0 6px; }
+  .proto-bar__nav, .proto-bar__end { gap: 0; }
+  .proto-bar__xl { display: none; } /* "Member app" reads "App" */
+}
+@media (min-width: 401px) { .proto-bar__xs { display: none; } }
+.proto-demo__reset { border-top: var(--hairline); border-radius: 0 0 var(--radius-sm) var(--radius-sm) !important; margin-top: var(--space-1); color: var(--ink-2) !important; }
+/* One quiet line under the bar (or the notch), in the space the page keeps clear for it */
+.offline-line {
+  position: fixed; z-index: 79; left: 0; right: 0;
+  top: calc(var(--proto-h) - var(--offline-h) + env(safe-area-inset-top));
+  height: var(--offline-h); margin: 0; padding: 0 var(--space-4);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-2); color: var(--ink-2); border-bottom: var(--hairline);
+  font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+.offline-line[hidden] { display: none; }

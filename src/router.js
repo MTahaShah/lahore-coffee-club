@@ -49,6 +49,13 @@
     const { name, path } = parse();
     // #/ and any unknown route open the member app (the room query stays)
     if (!surfaces[name]) { history.replaceState(null, "", "#/app" + (location.hash.match(/\?.*$/)?.[0] || "")); return render(); }
+    // First open (App feel pass): the app's front door is Welcome when signed out,
+    // Explore when signed in. Only on the bare #/app, never a deep link or a sync room.
+    if (current.name === null && name === "app" && !path.length && !/[?&]room=/.test(OPENED_WITH)) {
+      // An installed app on a device with nothing saved starts signed out (a browser tab keeps Mumtaz's demo)
+      if (STANDALONE && LCC.persist && !LCC.persist.hasSaved()) LCC.onboarding?.setSignedOut(true);
+      if (LCC.onboarding?.signedOut()) { history.replaceState(null, "", "#/app/welcome"); return render(); }
+    }
     const main = $("#main");
     const def = surfaces[name];
 
@@ -150,7 +157,7 @@
                 ${counterMenuItems()}
               </div>
             </div>`
-          : html`<a class="proto-bar__link" href="${s.href}" ${s.name === active ? raw('aria-current="page"') : ""}>${s.name === "partner" ? raw('Partner<span class="proto-bar__long">&nbsp;dashboard</span>') : s.label}</a>`)}
+          : html`<a class="proto-bar__link" href="${s.href}" ${s.name === active ? raw('aria-current="page"') : ""}>${s.name === "partner" ? raw('Partner<span class="proto-bar__long">&nbsp;dashboard</span>') : s.name === "app" ? raw('<span class="proto-bar__xl">Member&nbsp;app</span><span class="proto-bar__xs">App</span>') : s.label}</a>`)}
       </nav>
       <div class="proto-bar__end">
         <div class="proto-demo">
@@ -160,6 +167,7 @@
             <button type="button" role="menuitem" data-demo="mumtaz">Mumtaz: Three Pours Pass</button>
             <button type="button" role="menuitem" data-demo="pack">Alina: Classic 8 pack</button>
             <button type="button" role="menuitem" data-demo="free">Sana: free account</button>
+            <button type="button" role="menuitem" data-demo="reset" class="proto-demo__reset">Reset demo</button>
           </div>
         </div>
         <button type="button" class="proto-bar__theme" data-theme-toggle aria-label="Colour theme: ${theme}. Change theme">
@@ -181,6 +189,8 @@
   const withRoom = (h) => (LCC.sync ? LCC.sync.withRoom(h) : h);
   function demoAction(which) {
     demoMenu(false);
+    // App feel pass: forget what this device saved and start again from the seed
+    if (which === "reset") return LCC.persist ? LCC.persist.reset() : location.reload();
     if (which === "new") {
       LCC.onboarding?.restart();
       const already = current.name === "app" && parse().path[0] === "welcome" && !parse().path[1];
@@ -286,6 +296,44 @@
     },
   });
 
+  /* App feel pass ------------------------------------------------------
+     Opened from the home screen (display-mode standalone, or iOS's
+     navigator.standalone): the head script has set html.is-standalone, so
+     the Prototype bar is hidden and the page clears the notch and the home
+     bar. A long press on Profile's version line brings the bar back
+     (LCC.protoBar.toggle). */
+  const STANDALONE = document.documentElement.classList.contains("is-standalone");
+  // The address the page was opened with, before sync.js adds the remembered room to it
+  const OPENED_WITH = location.hash;
+  LCC.protoBar = {
+    standalone: STANDALONE,
+    /** Show the bar (with the Demo menu open) or hide it again. */
+    toggle() {
+      const root = document.documentElement;
+      if (STANDALONE) {
+        const on = !root.classList.contains("show-proto");
+        root.classList.toggle("show-proto", on);
+        if (on) requestAnimationFrame(() => demoMenu(true));
+        return on;
+      }
+      demoMenu(true);
+      return true;
+    },
+  };
+  // iOS only applies :active (the pressed state) once a page listens for touches
+  document.addEventListener("touchstart", () => {}, { passive: true });
+
+  /* Offline: one quiet line while the device has no connection. Everything
+     is in the one page (and the service worker's copy), so screens still open. */
+  function paintOnline() {
+    const line = document.getElementById("offline-line");
+    const off = navigator.onLine === false;
+    if (line) line.hidden = !off;
+    document.documentElement.classList.toggle("is-offline", off);
+  }
+  window.addEventListener("online", paintOnline);
+  window.addEventListener("offline", paintOnline);
+
   /* Boot ---------------------------------------------------------------- */
   window.addEventListener("hashchange", render);
   LCC.router = { register, navigate, render, parse };
@@ -294,6 +342,7 @@
   // Defer first render so later scripts (kit.js, screens) can register first.
   // Then, once that first screen has painted, the loading screen may go.
   document.addEventListener("DOMContentLoaded", () => {
+    paintOnline();
     try { render(); } finally {
       requestAnimationFrame(() => requestAnimationFrame(() => window.LCC_SPLASH?.ready()));
     }

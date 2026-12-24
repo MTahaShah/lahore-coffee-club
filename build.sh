@@ -113,6 +113,7 @@ JS_FILES=(
   app-welcome.js
   app-explore.js
   app-offer.js
+  persist.js
 )
 
 # Third-party scripts bundled into the page (no CDN), each with its licence
