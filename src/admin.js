@@ -107,7 +107,6 @@
       const lf = { brand: "", branch: "", member: "", type: "", staff: "", from: "", to: "", limit: PAGE }; // ledger filters
       let payMonth = monthStart(0);
       LCC.partnerScope = null; // admin sees every brand's messages
-      store.actions.useSampleNames(true); // invented names here (data.js sampleNames); off again on leaving
 
       /* Sign in --------------------------------------------------------- */
       function renderSignIn(err = "") {
@@ -679,7 +678,6 @@
       renderAll();
       return () => {
         offs.forEach((off) => off());
-        store.actions.useSampleNames(false);
         el.removeEventListener("click", onClick);
         el.removeEventListener("input", onInput);
         el.removeEventListener("change", onChange);

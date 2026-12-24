@@ -190,7 +190,8 @@
       <section class="tpx-sec tpx-pad" aria-labelledby="xp-c">
         <h2 class="tp-h2" id="xp-c">Cafés near you</h2>
         <div class="tpx-cafes" data-xp-cafes>${cafesHtml()}</div>
-      </section>`;
+      </section>
+      <p class="tp-sample tpx-pad">Sample cafés and prices</p>`;
   }
   function greetHtml(m) {
     const out = signedOut();

@@ -148,7 +148,6 @@
       let addingStaff = null;            // branch id with the add-staff form open
       let editingPin = null;             // staff id whose PIN is being changed
       LCC.partnerScope = () => session?.brandId || null;
-      store.actions.useSampleNames(true); // invented names here (data.js sampleNames); off again on leaving
 
       const brand = () => S.brand(session.brandId);
       const branches = () => S.branches(session.brandId);
@@ -958,7 +957,6 @@
         if (session?.fromCounter) session = null;
         LCC.partnerScope = null;
         offs.forEach((off) => off());
-        store.actions.useSampleNames(false);
         el.removeEventListener("click", onClick);
         el.removeEventListener("change", onChange);
         el.removeEventListener("submit", onSubmit);

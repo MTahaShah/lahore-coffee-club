@@ -991,7 +991,7 @@
           <input type="checkbox" role="switch" class="switch" data-privacy="${key}" ${on ? raw("checked") : ""} ${disabled ? raw("disabled") : ""}>
         </label>`;
         return html`${sw("share", p.share, "Share my coffee with my Circles", "The café and the time, after you’ve had it. Never where you are now.")}
-          ${sw("hideBranch", p.hideBranch, "Hide which branch", "Your Circles see “Double Shot”, not the branch.", !p.share)}`;
+          ${sw("hideBranch", p.hideBranch, "Hide which branch", "Your Circles see “Two Rivers Coffee”, not the branch.", !p.share)}`;
       }
 
       function paintRing() {

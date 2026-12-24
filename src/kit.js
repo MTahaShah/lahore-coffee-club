@@ -164,8 +164,8 @@
 
             <section class="card">
               <div class="panel-title"><h2 class="eyebrow">Status · shared store</h2></div>
-              <p class="t-small t-muted" style="margin-bottom:var(--space-3)">Change Drip here, then open the member app or café view. Open two windows to see it mirror across them.</p>
-              <div class="cluster" style="--cluster-gap:var(--space-2);margin-bottom:var(--space-4)" role="group" aria-label="Set Drip status">
+              <p class="t-small t-muted" style="margin-bottom:var(--space-3)">Change Kiln &amp; Bean here, then open the member app or café view. Open two windows to see it mirror across them.</p>
+              <div class="cluster" style="--cluster-gap:var(--space-2);margin-bottom:var(--space-4)" role="group" aria-label="Set Kiln &amp; Bean status">
                 ${store.statuses.map((s) => html`<button type="button" class="chip" aria-pressed="${drip.status === s}" data-kit-status="${s}">${fmt.statusLabel(s)}</button>`)}
               </div>
               <div class="row"><div class="row__main"><div class="row__title">Mumtaz</div><div class="row__meta" data-kit-plan>${planMeta()}</div></div><span class="row__trail num" data-kit-ayesha>${store.select.balance().left} of ${store.select.balance().total}</span></div>

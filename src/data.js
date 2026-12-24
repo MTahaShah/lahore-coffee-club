@@ -91,7 +91,7 @@
     { id: "signature", label: "Signature", maxPrice: PLAN_CONFIG.bandLimits.signature, myCafesPrice: 720,
       line: "Flavoured and a little indulgent.", examples: ["Spanish latte", "Caramel and hazelnut lattes", "Mocha", "Matcha", "Frappes", "Hot chocolate"] },
     { id: "reserve",   label: "Reserve",   maxPrice: PLAN_CONFIG.bandLimits.reserve,   myCafesPrice: 1010,
-      line: "Slow brews and showpieces.", examples: ["V60 pour-over", "Single origins", "Flavoured matcha", "Kunafa and Java chip", "Ube drinks"] },
+      line: "Slow brews and showpieces.", examples: ["V60 pour-over", "Single origins", "Flavoured matcha", "Pastry frappes and chocolate chip", "Ube drinks"] },
   ];
   // The band a price falls in, or null above the top band
   const bandOf = (price) => BANDS.find((b) => price <= b.maxPrice) || null;
@@ -150,16 +150,16 @@
   const brands = [
     {
       id: "doubleshot",
-      name: "Double Shot",
-      monogram: "DS",
+      name: "Two Rivers Coffee", // sample name (Sample names pass); the id stays
+      monogram: "TR",
       ownerPin: "0000",
       // Executive access to the dashboard (6 digits): the brand owner sees every branch;
       // each branch also has its own (branch.executivePin) that sees that branch only
       executive: { name: "Brand owner", pin: "000000" },
       rules: { perMemberPerDay: 2, branchCupsPerDay: 150 },
-      account: { label: "Double Shot head office account", last4: "7302" },
+      account: { label: "Two Rivers Coffee head office account", last4: "7302" },
       line: "Seven branches across Lahore. One membership for all of them.",
-      menuNote: "Prices from Double Shot’s public menu, Nov 2026. Demo only.",
+      menuNote: "Sample café and prices. Demo only.",
       // Retired plans: no one holds them (their members moved to cup packs in
       // the Payout pass). Kept only because a non-empty list still marks Double
       // Shot as a chain (cafe.chainId: brand page, branch picker).
@@ -172,7 +172,7 @@
       // Where the menu didn't say hot or iced, espresso-bar and seasonal drinks are hot
       // and frappes, smoothies, spritzes, iced teas and ube drinks are iced.
       menu: [
-        { id: "ds-espresso",      section: "Espresso", name: "Double Shot Espresso", hot: 540,  iced: null },
+        { id: "ds-espresso",      section: "Espresso", name: "Espresso",             hot: 540,  iced: null },
         { id: "ds-americano",     section: "Espresso", name: "Americano",            hot: 585,  iced: 585 },
         { id: "ds-orange-amer",   section: "Espresso", name: "Orange Americano",     hot: 650,  iced: 695 },
         { id: "ds-cortado",       section: "Espresso", name: "Cortado",              hot: 615,  iced: 615 },
@@ -188,8 +188,8 @@
         { id: "ds-hazelnut",      section: "Lattes", name: "Hazelnut Latte",         hot: 785,  iced: 785 },
         { id: "ds-toffee-nut",    section: "Lattes", name: "Toffee Nut Latte",       hot: 785,  iced: 785 },
         { id: "ds-honey",         section: "Lattes", name: "Honey Latte",            hot: 785,  iced: 785 },
-        { id: "ds-mocha-101",     section: "Lattes", name: "Mocha 101",              hot: 795,  iced: 795 },
-        { id: "ds-cinnamon",      section: "Lattes", name: "Sri Lankan Cinnamon Spice", hot: 765, iced: null },
+        { id: "ds-mocha-101",     section: "Lattes", name: "Mocha",                  hot: 795,  iced: 795 },
+        { id: "ds-cinnamon",      section: "Lattes", name: "Cinnamon Spice Latte", hot: 765, iced: null },
         { id: "ds-dark-latte",    section: "Lattes", name: "Dark Latte",             hot: 870,  iced: 870 },
         { id: "ds-salted-caramel", section: "Lattes", name: "Salted Caramel Latte",  hot: 910,  iced: 910 },
         { id: "ds-pistachio",     section: "Lattes", name: "Pistachio Latte",        hot: null, iced: 995 },
@@ -206,38 +206,38 @@
         { id: "ds-mango-m",       section: "Matcha", name: "Mango Matcha",           hot: null, iced: 1040 },
         { id: "ds-banana-m",      section: "Matcha", name: "Toasted Banana Matcha",  hot: null, iced: 1040 },
         { id: "ds-earl-m",        section: "Matcha", name: "Citrus Earl Matcha",     hot: null, iced: 1040 },
-        { id: "ds-matcha-frapp",  section: "Matcha", name: "Matcha Frappuccino",     hot: null, iced: 1040 },
+        { id: "ds-matcha-frapp",  section: "Matcha", name: "Matcha Frappe",          hot: null, iced: 1040 },
 
-        { id: "ds-caramel-f",     section: "Frappes", name: "Caramel Frappuccino",   hot: null, iced: 880 },
-        { id: "ds-vanilla-f",     section: "Frappes", name: "Vanilla Frappuccino",   hot: null, iced: 880 },
-        { id: "ds-hazelnut-f",    section: "Frappes", name: "Hazelnut Frappuccino",  hot: null, iced: 880 },
-        { id: "ds-mocha-f",       section: "Frappes", name: "Mocha Frappuccino",     hot: null, iced: 880 },
-        { id: "ds-toffee-f",      section: "Frappes", name: "Toffee Nut Frappuccino", hot: null, iced: 880 },
-        { id: "ds-hazel-rush",    section: "Frappes", name: "Hazel Rush",            hot: null, iced: 1210 },
-        { id: "ds-frosted-toffee", section: "Frappes", name: "Frosted Toffee",       hot: null, iced: 1220 },
-        { id: "ds-java-chip",     section: "Frappes", name: "Java Chip",             hot: null, iced: 1250 },
-        { id: "ds-kunafa",        section: "Frappes", name: "Kunafa Super Frappe",   hot: null, iced: 1290 },
+        { id: "ds-caramel-f",     section: "Frappes", name: "Caramel Frappe",        hot: null, iced: 880 },
+        { id: "ds-vanilla-f",     section: "Frappes", name: "Vanilla Frappe",        hot: null, iced: 880 },
+        { id: "ds-hazelnut-f",    section: "Frappes", name: "Hazelnut Frappe",       hot: null, iced: 880 },
+        { id: "ds-mocha-f",       section: "Frappes", name: "Mocha Frappe",          hot: null, iced: 880 },
+        { id: "ds-toffee-f",      section: "Frappes", name: "Toffee Nut Frappe",     hot: null, iced: 880 },
+        { id: "ds-hazel-rush",    section: "Frappes", name: "Hazelnut Crunch Frappe", hot: null, iced: 1210 },
+        { id: "ds-frosted-toffee", section: "Frappes", name: "Toffee Cream Frappe",  hot: null, iced: 1220 },
+        { id: "ds-java-chip",     section: "Frappes", name: "Chocolate Chip Frappe", hot: null, iced: 1250 },
+        { id: "ds-kunafa",        section: "Frappes", name: "Pistachio Pastry Frappe", hot: null, iced: 1290 },
 
         { id: "ds-choc-classic",  section: "Dark chocolate", name: "Classic Chocolate", hot: 980, iced: 980 },
         { id: "ds-choc-orange",   section: "Dark chocolate", name: "Orange Chocolate",  hot: 980, iced: 980 },
         { id: "ds-choc-mint",     section: "Dark chocolate", name: "Mint Chocolate",    hot: 980, iced: 980 },
-        { id: "ds-choc-bounty",   section: "Dark chocolate", name: "Bounty Chocolate",  hot: 980, iced: 980 },
+        { id: "ds-choc-bounty",   section: "Dark chocolate", name: "Coconut Chocolate", hot: 980, iced: 980 },
         { id: "ds-choc-cortado",  section: "Dark chocolate", name: "Dark Chocolate Cortado", hot: 910, iced: null },
 
         { id: "ds-ube-latte",     section: "Ube", name: "Ube Latte",                 hot: null, iced: 955 },
-        { id: "ds-ube-cloud",     section: "Ube", name: "Ube Cloud",                 hot: null, iced: 1130 },
+        { id: "ds-ube-cloud",     section: "Ube", name: "Ube Cream",                 hot: null, iced: 1130 },
         { id: "ds-ube-smoothie",  section: "Ube", name: "Ube Smoothie",              hot: null, iced: 1180 },
 
         { id: "ds-chai",          section: "Zero shot and more", name: "Chai Latte",            hot: 650, iced: null },
         { id: "ds-peach-tea",     section: "Zero shot and more", name: "Peach Iced Tea",        hot: null, iced: 670 },
         { id: "ds-pom-tea",       section: "Zero shot and more", name: "Pomegranate Iced Tea",  hot: null, iced: 670 },
         { id: "ds-elder-tea",     section: "Zero shot and more", name: "Elderflower Iced Tea",  hot: null, iced: 670 },
-        { id: "ds-berry-spritz",  section: "Zero shot and more", name: "Berry Blast Spritz",    hot: null, iced: 670 },
+        { id: "ds-berry-spritz",  section: "Zero shot and more", name: "Berry Spritz",          hot: null, iced: 670 },
         { id: "ds-honey-spritz",  section: "Zero shot and more", name: "Honey Lemon Spritz",    hot: null, iced: 700 },
         { id: "ds-coco-spritz",   section: "Zero shot and more", name: "Coconut Lemon Spritz",  hot: null, iced: 700 },
         { id: "ds-pb-smoothie",   section: "Zero shot and more", name: "Peanut Butter Date Smoothie", hot: null, iced: 840 },
         { id: "ds-berry-smoothie", section: "Zero shot and more", name: "Berry Smoothie",       hot: null, iced: 840 },
-        { id: "ds-mango-smoothie", section: "Zero shot and more", name: "Mango Drift Smoothie", hot: null, iced: 840 },
+        { id: "ds-mango-smoothie", section: "Zero shot and more", name: "Mango Smoothie",       hot: null, iced: 840 },
         { id: "ds-protein",       section: "Zero shot and more", name: "Espresso Protein Shake", hot: null, iced: 980, inPlan: false },
       ],
     },
@@ -361,7 +361,10 @@
     ["Usman", "Iqra", "Hira"], ["Faraz", "Sadia", "Amna"], ["Danish", "Bushra", "Rida"], ["Saad", "Komal", "Mahnoor"],
     ["Taimur", "Aleena", "Iqbal"], ["Hamid", "Zoya", "Sara"], ["Ali", "Mehak", "Noor"],
   ];
-  const DS_CODES = ["DS-GUL", "DS-CAN", "DS-MOD", "DS-PH6", "DS-LJC", "DS-PIN", "DS-DOL"];
+  const DS_CODES = ["TR-GUL", "TR-CAN", "TR-MOD", "TR-PH6", "TR-PH4", "TR-PH2", "TR-PH5"];
+  // Setup codes before the Sample names pass still set a counter up (state.branchBySetupCode)
+  const OLD_SETUP_CODES = { DSGUL: "ds-gulberg", DSCAN: "ds-cantt", DSMOD: "ds-modeltown", DSPH6: "ds-dha6", DSLJC: "ds-lalakjan", DSPIN: "ds-pine", DSDOL: "ds-dolmen",
+    DR01: "drip", BL01: "blank", TC01: "thirdculture", BW01: "brewtique", HS01: "housespecialty", KT01: "kite", AC01: "artisan", NF01: "nofilter", RG01: "retrograde", ZY01: "zyah", LN01: "luna" };
   let dsBranchNo = 0;
 
   /* Cafés ----------------------------------------------------------------
@@ -375,7 +378,7 @@
     const n = ++dsBranchNo;
     const [a, b, manager] = DS_STAFF[n - 1];
     return {
-      id, brandId: DS.id, name: DS.name, branch: branchName, short: pinName.replace(/^DS · /, ""), label: `${DS.name} · ${branchName.replace(" · ", " ")}`, pinName,
+      id, brandId: DS.id, name: DS.name, branch: branchName, short: pinName.replace(/^TR · /, ""), label: `${DS.name} · ${branchName.replace(" · ", " ")}`, pinName,
       area, price: DS.menu.find((d) => d.id === "ds-latte").hot,
       tags: ["Late night", "Work-friendly"], status, statusUpdatedAt: minsAgo(statusMins), hours,
       blurb: DS.line, distanceKm, x, y, drinks: brandDrinks(DS), busyByHour, avgDailyCups,
@@ -397,27 +400,27 @@
   const REAL = [
     // id, name, area, map x, y, [espresso, cappuccino, latte, flat white, spanish latte], signatures [name, price, "hot" | "iced" | both],
     // pattern: tags, status, minutes since update, hours, km from the member, cups a day, busyByHour
-    ["drip", "Drip", "gulberg", 545, 345, [499, 699, 699, 780, 849], [["Banana Cinnamon Latte", 850], ["Tiramisu Latte", 850], ["Spanish Mocha", 999]],
+    ["drip", "Kiln & Bean", "gulberg", 545, 345, [499, 699, 699, 780, 849], [["Banana Cinnamon Latte", 850], ["Tiramisu Latte", 850], ["Spanish Mocha", 999]],
       ["Pastries", "Work-friendly"], "moderate", 6, { open: "8:00", close: "23:00", label: "8 am – 11 pm" }, 0.8, 9, [0.2, 0.45, 0.6, 0.5, 0.4, 0.45, 0.5, 0.4, 0.45, 0.6, 0.8, 0.85, 0.7, 0.55, 0.4, 0.2]],
-    ["artisan", "Artisan Coffee Roasters", "gulberg", 575, 395, [490, 690, 690, 690, 750], [["Sticky Toffee Latte", 800], ["Saffron Latte", 1090], ["Pistachio Latte", 1190]],
+    ["artisan", "Noon Café", "gulberg", 575, 395, [490, 690, 690, 690, 750], [["Sticky Toffee Latte", 800], ["Saffron Latte", 1090], ["Pistachio Latte", 1190]],
       ["Pastries", "Breakfast", "Outdoor"], "quiet", 22, { open: "7:00", close: "20:00", label: "7 am – 8 pm" }, 1.1, 6, [0.6, 0.75, 0.6, 0.45, 0.5, 0.55, 0.4, 0.3, 0.3, 0.35, 0.3, 0.2, 0.1, 0, 0, 0]],
-    ["retrograde", "Retrograde", "gulberg", 560, 320, [600, 700, 750, 700, 825], [["Matcha", 850], ["Mocha Latte", 950], ["Iced Pistachio Latte", 950, "iced"]],
+    ["retrograde", "Brass & Bloom", "gulberg", 560, 320, [600, 700, 750, 700, 825], [["Matcha", 850], ["Mocha Latte", 950], ["Iced Pistachio Latte", 950, "iced"]],
       ["Work-friendly", "Late night"], "quiet", 15, { open: "10:00", close: "1:00", label: "10 am – 1 am" }, 0.9, 5, [0.05, 0.1, 0.2, 0.3, 0.35, 0.4, 0.45, 0.45, 0.5, 0.55, 0.65, 0.75, 0.8, 0.85, 0.75, 0.6]],
-    ["zyah", "Zyah", "gulberg", 605, 360, [580, 820, 820, null, 880], [["Mandarin Americano", 860], ["Coconut Cloud", 950, "iced"], ["Caffeinated Milo", 980]],
+    ["zyah", "Juniper House", "gulberg", 605, 360, [580, 820, 820, null, 880], [["Orange Americano", 860], ["Iced Coconut Latte", 950, "iced"], ["Malted Chocolate", 980]],
       ["Pastries", "Outdoor"], "packed", 5, { open: "8:00", close: "23:00", label: "8 am – 11 pm" }, 1.4, 6, [0.25, 0.5, 0.65, 0.6, 0.5, 0.55, 0.6, 0.5, 0.5, 0.6, 0.7, 0.7, 0.55, 0.4, 0.25, 0.1]],
-    ["kite", "Kite", "liberty", 440, 405, [550, 720, 740, 700, 980], [["Day Dream Latte", 950], ["Creme Brulee Latte", 980], ["Rocky Road Latte", 1190]],
+    ["kite", "Slow Pour", "liberty", 440, 405, [550, 720, 740, 700, 980], [["Vanilla Cloud Latte", 950], ["Creme Brulee Latte", 980], ["Rocky Road Latte", 1190]],
       ["Late night", "Work-friendly"], "packed", 4, { open: "9:00", close: "24:00", label: "9 am – midnight" }, 1.6, 7, [0.15, 0.3, 0.45, 0.5, 0.55, 0.5, 0.55, 0.6, 0.7, 0.8, 0.9, 0.95, 0.85, 0.7, 0.5, 0.3]],
-    ["thirdculture", "Third Culture", "cantt", 700, 395, [480, 570, 630, 630, 750], [["Hot Tiramisu Latte", 880, "hot"], ["Honey Latte", 690], ["Matcha Kyoto", 760]],
+    ["thirdculture", "Ember Coffee Co.", "cantt", 700, 395, [480, 570, 630, 630, 750], [["Hot Tiramisu Latte", 880, "hot"], ["Honey Latte", 690], ["Ceremonial Matcha", 760]],
       ["Pastries", "Outdoor"], "packed", 3, { open: "7:30", close: "22:00", label: "7:30 am – 10 pm" }, 4.0, 7, [0.5, 0.7, 0.75, 0.55, 0.45, 0.5, 0.55, 0.5, 0.6, 0.75, 0.9, 0.85, 0.65, 0.5, 0.3, 0.15]],
-    ["brewtique", "Brewtique", "cantt", 765, 405, [550, 720, 720, 720, 750], [["Popcorn Latte", 1050], ["Peanut Praline Latte", 1150], ["Creme Brulee Raf", 1250]],
+    ["brewtique", "Third Floor", "cantt", 765, 405, [550, 720, 720, 720, 750], [["Popcorn Latte", 1050], ["Peanut Praline Latte", 1150], ["Creme Brulee Latte", 1250]],
       ["Work-friendly", "Late night"], "quiet", 18, { open: "10:00", close: "1:00", label: "10 am – 1 am" }, 4.6, 4, [0.05, 0.1, 0.2, 0.3, 0.35, 0.4, 0.45, 0.45, 0.5, 0.55, 0.65, 0.75, 0.8, 0.85, 0.75, 0.6]],
-    ["housespecialty", "House Specialty Coffee", "cantt", 730, 455, [400, 545, 595, 595, 645], [["Creme Brulee Latte", 655], ["Belgium Brown", 845], ["Pistachio Latte", 1145]],
+    ["housespecialty", "Quiet Hours", "cantt", 730, 455, [400, 545, 595, 595, 645], [["Creme Brulee Latte", 655], ["Belgian Chocolate Latte", 845], ["Pistachio Latte", 1145]],
       ["Work-friendly", "Pastries", "Outdoor"], "moderate", 9, { open: "8:00", close: "21:00", label: "8 am – 9 pm" }, 4.3, 4, [0.3, 0.5, 0.55, 0.45, 0.35, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.45, 0.3, 0.15, 0.05, 0]],
-    ["blank", "Blank", "dha", 790, 660, [490, 690, 690, 690, 690], [["Hot Tiramisu Latte", 790, "hot"], ["Kinder Bueno Latte", 950], ["Pistachio Latte", 1200]],
+    ["blank", "Maple Roastery", "dha", 790, 660, [490, 690, 690, 690, 690], [["Hot Tiramisu Latte", 790, "hot"], ["Hazelnut Wafer Latte", 950], ["Pistachio Latte", 1200]],
       ["Work-friendly"], "quiet", 12, { open: "9:00", close: "22:00", label: "9 am – 10 pm" }, 9.4, 5, [0.1, 0.25, 0.4, 0.45, 0.35, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.65, 0.55, 0.4, 0.25, 0.1]],
-    ["luna", "Luna", "dha", 820, 640, [520, 680, 680, 650, 730], [["Lavender Latte", 790], ["Smores Latte", 900], ["Nutty Raf", 975]],
+    ["luna", "Willow Lane", "dha", 820, 640, [520, 680, 680, 650, 730], [["Lavender Latte", 790], ["Smores Latte", 900], ["Hazelnut Cream Latte", 975]],
       ["Pastries", "Late night"], "moderate", 8, { open: "9:00", close: "24:00", label: "9 am – midnight" }, 9.8, 5, [0.1, 0.25, 0.35, 0.4, 0.4, 0.4, 0.45, 0.5, 0.55, 0.65, 0.75, 0.8, 0.7, 0.55, 0.4, 0.25]],
-    ["nofilter", "No Filter", "dha", 735, 600, [510, 680, 680, null, 720], [["Tiramisu Latte", 730], ["Taro Latte", 850], ["Pistachio Latte", 900]],
+    ["nofilter", "Grind & Grain", "dha", 735, 600, [510, 680, 680, null, 720], [["Tiramisu Latte", 730], ["Taro Latte", 850], ["Pistachio Latte", 900]],
       ["Pastries"], "moderate", 14, { open: "8:00", close: "23:00", label: "8 am – 11 pm" }, 7.2, 5, [0.25, 0.5, 0.65, 0.6, 0.5, 0.55, 0.6, 0.5, 0.5, 0.6, 0.7, 0.7, 0.55, 0.4, 0.25, 0.1]],
   ];
   const AREA_LINE = { gulberg: "Gulberg", liberty: "Liberty", cantt: "Cantt", dha: "DHA" };
@@ -438,8 +441,8 @@
   /* Listed but not yet priced: on the café list and map with "Menu coming
      soon". Not partners at the counter or in the ledger demos.         */
   const comingSoon = [
-    { id: "slab", name: "Slab Coffee", area: "dha", x: 765, y: 690, distanceKm: 9.9, blurb: "Specialty coffee in DHA Phase 6. Prototype listing.", areaLine: "DHA Phase 6", comingSoon: true },
-    { id: "sixthree", name: "6.3 Coffee", area: "dha", x: 845, y: 705, distanceKm: 12.1, blurb: "Specialty coffee in DHA Phase 8. Prototype listing.", areaLine: "DHA Phase 8", comingSoon: true },
+    { id: "slab", name: "Stone Mill", area: "dha", x: 765, y: 690, distanceKm: 9.9, blurb: "Specialty coffee in DHA Phase 6. Prototype listing.", areaLine: "DHA Phase 6", comingSoon: true },
+    { id: "sixthree", name: "Half Moon Roasters", area: "dha", x: 845, y: 705, distanceKm: 12.1, blurb: "Specialty coffee in DHA Phase 8. Prototype listing.", areaLine: "DHA Phase 8", comingSoon: true },
   ];
   /* DEMO DATA: Extraction Coffee branches. Gulberg keeps the old single
      café's staff, setup code EX-01 and manager PIN 9678. Branch executive
@@ -467,13 +470,13 @@
     ],
   });
   const cafes = [
-    branch("ds-gulberg",  "Gulberg · Falcon Complex", "DS · Gulberg",  "gulberg",    480, 315, "moderate", 4,  LATE, 1.1, 16, EVENING),
-    branch("ds-cantt",    "Cantt · C Block",          "DS · Cantt",    "cantt",      740, 430, "quiet",    9,  LATE, 4.2, 9,  EVENING),
-    branch("ds-modeltown", "Model Town",              "DS · Model Town", "model-town", 560, 575, "moderate", 7, LATE, 5.4, 10, EVENING),
-    branch("ds-dha6",     "DHA · Phase 6",            "DS · Phase 6",  "dha",        810, 690, "packed",   3,  LATE, 9.6, 13, EVENING),
-    branch("ds-lalakjan", "DHA · Lalak Jan Chowk",    "DS · Lalak Jan", "dha",       720, 505, "moderate", 12, LATE, 7.3, 11, EVENING),
-    branch("ds-pine",     "Pine Avenue",              "DS · Pine Ave", "dha",        630, 670, "quiet",    16, LATE, 8.8, 8,  EVENING),
-    branch("ds-dolmen",   "DHA · Dolmen Mall",        "DS · Dolmen",   "dha",        800, 640, "moderate", 6,  { open: "10:00", close: "23:00", label: "10 am – 11 pm" }, 9.9, 12, [0, 0, 0.35, 0.45, 0.5, 0.55, 0.6, 0.6, 0.65, 0.75, 0.85, 0.85, 0.7, 0.5, 0.3, 0.1]),
+    branch("ds-gulberg",  "Gulberg",                  "TR · Gulberg",  "gulberg",    480, 315, "moderate", 4,  LATE, 1.1, 16, EVENING),
+    branch("ds-cantt",    "Cantt",                    "TR · Cantt",    "cantt",      740, 430, "quiet",    9,  LATE, 4.2, 9,  EVENING),
+    branch("ds-modeltown", "Model Town",              "TR · Model Town", "model-town", 560, 575, "moderate", 7, LATE, 5.4, 10, EVENING),
+    branch("ds-dha6",     "DHA · Phase 6",            "TR · Phase 6",  "dha",        810, 690, "packed",   3,  LATE, 9.6, 13, EVENING),
+    branch("ds-lalakjan", "DHA · Phase 4",            "TR · Phase 4", "dha",       720, 505, "moderate", 12, LATE, 7.3, 11, EVENING),
+    branch("ds-pine",     "DHA · Phase 2",            "TR · Phase 2", "dha",        630, 670, "quiet",    16, LATE, 8.8, 8,  EVENING),
+    branch("ds-dolmen",   "DHA · Phase 5",            "TR · Phase 5",   "dha",        800, 640, "moderate", 6,  { open: "10:00", close: "23:00", label: "10 am – 11 pm" }, 9.9, 12, [0, 0, 0.35, 0.45, 0.5, 0.55, 0.6, 0.6, 0.65, 0.75, 0.85, 0.85, 0.7, 0.5, 0.3, 0.1]),
     // DEMO DATA: Extraction Coffee's four branches (pitch branch)
     ...EX_BRANCHES.map(exBranch),
     // Real Lahore cafés as prototype demo data (menu prices from their public menus, Nov 2026).
@@ -488,24 +491,24 @@
      (Gulberg) is the main demo café.                                   */
   const SINGLE = {
     //                monogram, owner PIN, setup code, staff (two at the counter, then the manager), manager PIN, member cups a day
-    drip:           ["DR", "1111", "DR-01", ["Bilal", "Hira", "Saad"], "2468", 40],
-    blank:          ["BL", "2222", "BL-01", ["Sameer", "Laiba", "Junaid"], "2678", 30],
-    thirdculture:   ["TC", "3333", "TC-01", ["Waqas", "Hafsa", "Nabeel"], "3678", 35],
-    brewtique:      ["BW", "4444", "BW-01", ["Arham", "Mishal", "Rehan"], "4678", 25],
-    housespecialty: ["HS", "5555", "HS-01", ["Ammar", "Eman", "Shahid"], "5678", 25],
-    kite:           ["KT", "6666", "KT-01", ["Zain", "Anaya", "Fahad"], "6678", 35],
-    artisan:        ["AC", "7777", "AC-01", ["Huzaifa", "Maham", "Adeel"], "7678", 30],
-    nofilter:       ["NF", "8888", "NF-01", ["Talha", "Ayesha", "Kashif"], "8678", 30],
-    retrograde:     ["RG", "1212", "RG-01", ["Hamid", "Sadia", "Moiz"], "1278", 25],
-    zyah:           ["ZY", "1313", "ZY-01", ["Faizan", "Rameen", "Usama"], "1378", 25],
-    luna:           ["LN", "1414", "LN-01", ["Danyal", "Areesha", "Bilawal"], "1478", 30],
+    drip:           ["KB", "1111", "KB-01", ["Bilal", "Hira", "Saad"], "2468", 40],
+    blank:          ["MR", "2222", "MR-01", ["Sameer", "Laiba", "Junaid"], "2678", 30],
+    thirdculture:   ["EC", "3333", "EC-01", ["Waqas", "Hafsa", "Nabeel"], "3678", 35],
+    brewtique:      ["TF", "4444", "TF-01", ["Arham", "Mishal", "Rehan"], "4678", 25],
+    housespecialty: ["QH", "5555", "QH-01", ["Ammar", "Eman", "Shahid"], "5678", 25],
+    kite:           ["SP", "6666", "SP-01", ["Zain", "Anaya", "Fahad"], "6678", 35],
+    artisan:        ["NC", "7777", "NC-01", ["Huzaifa", "Maham", "Adeel"], "7678", 30],
+    nofilter:       ["GG", "8888", "GG-01", ["Talha", "Ayesha", "Kashif"], "8678", 30],
+    retrograde:     ["BB", "1212", "BB-01", ["Hamid", "Sadia", "Moiz"], "1278", 25],
+    zyah:           ["JH", "1313", "JH-01", ["Faizan", "Rameen", "Usama"], "1378", 25],
+    luna:           ["WL", "1414", "WL-01", ["Danyal", "Areesha", "Bilawal"], "1478", 30],
   };
   cafes.filter((c) => c.menu).forEach((c) => {
     c.price = c.menu.find((d) => d.id === c.latte).hot; // the latte price
     const [monogram, ownerPin, setupCode, [a, b, manager], managerPin, perDay] = SINGLE[c.id];
     const brand = {
       id: c.id, name: c.name, monogram, ownerPin, executive: { name: "Brand owner", pin: ownerPin.repeat(2).slice(0, 6) }, line: c.blurb,
-      menuNote: `Prices from ${c.name}’s public menu, Nov 2026. Demo only.`,
+      menuNote: "Sample café and prices. Demo only.",
       plans: [],
       rules: { perMemberPerDay: rules.dailyLimitPerCafe, branchCupsPerDay: perDay },
       account: { label: "bank account", last4: c.id === "drip" ? "4821" : String(1000 + ((c.x * 7 + c.y) % 9000)) },
@@ -1367,7 +1370,7 @@
       {
         id: "gather-blank-cupping",
         kind: "Club morning",
-        title: "Tasting morning at Blank",
+        title: "Tasting morning at Maple Roastery",
         cafeId: "blank",
         at: saturdayFrom(now + 14 * DAY, 1) + 9 * 60 * MIN,
         seats: 30,
@@ -1378,7 +1381,7 @@
       {
         id: "gather-kite-brew",
         kind: "Club evening",
-        title: "Brew bar at Kite",
+        title: "Brew bar at Slow Pour",
         cafeId: "kite",
         at: saturdayFrom(now - 14 * DAY, -1) + 18 * 60 * MIN,
         seats: 24,
@@ -1389,7 +1392,7 @@
         // By invitation only: 1,500 Beans (see beans.rewards). Not listed under Gatherings.
         id: "gather-members-evening",
         kind: "Members’ evening",
-        title: "An evening at Artisan",
+        title: "An evening at Noon Café",
         cafeId: "artisan",
         at: saturdayFrom(now + 21 * DAY, 1) + 19 * 60 * MIN,
         seats: 20,
@@ -1490,18 +1493,13 @@
   cafes.forEach((c) => { c.photo = PHOTOS[c.id] || null; });
   comingSoon.forEach((c) => { c.photo = PHOTOS[c.id] || null; });
 
-  /* Sample names (Dashboards fixes): the owner's dashboard and Admin show
-     invented names for the real cafés (Extraction Coffee keeps its own), so
-     their figures can't be read as a real café's sales. [name, monogram].
-     The member app and the counter keep the real names.                  */
-  const sampleNames = {
-    drip: ["Kiln & Bean", "KB"], artisan: ["Noon Café", "NC"], kite: ["Slow Pour", "SP"], thirdculture: ["Ember Coffee Co.", "EC"],
-    brewtique: ["Third Floor", "TF"], housespecialty: ["Quiet Hours", "QH"], blank: ["Maple Roastery", "MR"], nofilter: ["Grind & Grain", "GG"],
-    retrograde: ["Brass & Bloom", "BB"], zyah: ["Juniper House", "JH"], luna: ["Willow Lane", "WL"], doubleshot: ["Two Rivers Coffee", "TR"],
-    slab: ["Stone Mill", "SM"], sixthree: ["Half Moon Roasters", "HM"],
-  };
+  /* Sample names pass: every café but Extraction Coffee has an invented
+     name, monogram, branch names, setup codes and menu note everywhere (the
+     ids stay: drip is Kiln & Bean, doubleshot is Two Rivers Coffee…), so no
+     screen names a real café. Prices stay as seeded ("Sample cafés and
+     prices"). The earlier setup codes still work (OLD_SETUP_CODES).     */
   LCC.data = {
-    sampleNames,
+    OLD_SETUP_CODES,
     seededAt: now,
     rules,
     BANDS,

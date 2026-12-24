@@ -352,3 +352,7 @@ a.tp-row, button.tp-row { cursor: pointer; }
   font-size: var(--fs-12); color: var(--ink-3);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; cursor: default;
 }
+
+/* Sample names pass: one quiet line under Explore and the café list */
+.tp-sample { margin: var(--space-6) 0 var(--space-4); font-size: var(--fs-12); color: var(--ink-3); text-align: center; }
+.cs-list .cs-sample { list-style: none; padding: var(--space-2) 0 var(--space-4); margin: 0; }

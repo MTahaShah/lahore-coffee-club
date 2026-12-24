@@ -375,7 +375,7 @@
       } else if (!shown.length) {
         listEl.innerHTML = html`<li class="cs-empty"><p class="t-body">No cafés in this part of the map.</p>
           <button type="button" class="btn btn--secondary btn--compact" data-cs-fit>Show all ${plural(all.length, "café")}</button></li>`.s;
-      } else listEl.innerHTML = html`${shown.map(cardHtml)}`.s;
+      } else listEl.innerHTML = html`${shown.map(cardHtml)}<li class="tp-sample cs-sample">Sample cafés and prices</li>`.s;
     }
 
     /* ---------- Search bar and chips ---------- */

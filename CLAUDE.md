@@ -356,6 +356,31 @@ The user's "Pass E" is Pass 9 here.
 **Rule: build one pass at a time, then stop and report. Do not start the
 next pass until asked.**
 
+## Sample names pass (after prompt 4; overrides the real café names everywhere)
+
+- No screen names a real café. Every café but Extraction Coffee has an
+  invented name in `data.js` itself (ids, PINs, prices and totals are
+  unchanged): drip Kiln & Bean (KB), artisan Noon Café (NC), retrograde
+  Brass & Bloom (BB), zyah Juniper House (JH), kite Slow Pour (SP),
+  thirdculture Ember Coffee Co. (EC), brewtique Third Floor (TF),
+  housespecialty Quiet Hours (QH), blank Maple Roastery (MR), luna Willow
+  Lane (WL), nofilter Grind & Grain (GG), doubleshot Two Rivers Coffee
+  (TR), slab Stone Mill, sixthree Half Moon Roasters. In the tables of
+  older sections, read the old names as these.
+- Two Rivers branches: Gulberg, Cantt, Model Town, DHA · Phase 6, DHA ·
+  Phase 4 (ds-lalakjan), DHA · Phase 2 (ds-pine), DHA · Phase 5
+  (ds-dolmen); pins "TR · …". Setup codes follow the monograms (KB-01,
+  NC-01 … TR-GUL, TR-CAN, TR-MOD, TR-PH6, TR-PH4, TR-PH2, TR-PH5); the old
+  ones still work (`OLD_SETUP_CODES`, `select.branchBySetupCode`). Menu
+  notes read "Sample café and prices. Demo only." Drinks that named a café
+  or a trademark are generic ("Espresso", "Mocha", "… Frappe", "Pistachio
+  Pastry Frappe", "Coconut Chocolate", "Hazelnut Wafer Latte", "Malted
+  Chocolate", "Vanilla Cloud Latte", "Ceremonial Matcha"…; ids kept).
+  Extraction Coffee keeps its name, branches, addresses and menu.
+- "Sample cafés and prices" (`.tp-sample`) sits quietly at the bottom of
+  Explore and of the Cafés list.
+- `actions.useSampleNames` and `data.sampleNames` are gone.
+
 ## App feel pass (prompt 4)
 
 - Installed (`display-mode: standalone`, or iOS `navigator.standalone`):
@@ -491,17 +516,9 @@ three stay Cortado in every flavour (the Matcha attribute is only set on
 - Destructive actions name their target: "Pause Drip", "Remove Bilal",
   "Reset Drip’s PIN", "Pause Gulberg for 30 minutes", Mark paid labelled
   with branch and month.
-- Dashboard fixes (after prompt 3): the owner's dashboard and Admin show
-  invented names for the real cafés (`data.js` `sampleNames`: Drip is Kiln
-  & Bean, Double Shot is Two Rivers Coffee (TR), Artisan Noon Café, Kite
-  Slow Pour, Third Culture Ember Coffee Co., Brewtique Third Floor, House
-  Specialty Quiet Hours, Blank Maple Roastery, No Filter Grind & Grain,
-  Retrograde Brass & Bloom, Zyah Juniper House, Luna Willow Lane, Slab
-  Stone Mill, 6.3 Half Moon Roasters); Extraction Coffee keeps its name.
-  `actions.useSampleNames(on)` swaps the names while #/partner or #/admin
-  is mounted and restores them on leaving (`brandConfig` still sends the
-  real ones; the counter and member app keep real names). Both sidebars
-  say "Sample figures". The seed spreads background cups over the whole
+- Dashboard fixes (after prompt 3): every screen now uses the sample
+  names (see "Sample names pass" below; the dashboard-only swap is gone).
+  Both sidebars say "Sample figures". The seed spreads background cups over the whole
   month (`SPAN`, `PACE` in data.js: the same number of cups as ten full
   days, days before the cycle began are an earlier pack, cycle "_prev"),
   so there is no jump on day 15. Offer wording: "any drink" when the offer
