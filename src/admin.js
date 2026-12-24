@@ -28,7 +28,7 @@
   "use strict";
   const LCC = window.LCC;
   const { store, fmt, ui } = LCC;
-  const { html, raw, $, $$ } = ui;
+  const { html, raw, $, $$, icon } = ui;
   const S = store.select;
 
   /** "1 cup", "2 cups": a count with the right word. */
@@ -36,11 +36,24 @@
   const A = store.actions;
 
   const SECTIONS = [
-    { id: "cafes", label: "Cafés" },
-    { id: "members", label: "Members" },
-    { id: "ledger", label: "Ledger" },
-    { id: "payouts", label: "Payouts" },
+    { id: "cafes", label: "Cafés", icon: "store" },
+    { id: "members", label: "Members", icon: "people" },
+    { id: "ledger", label: "Ledger", icon: "list" },
+    { id: "payouts", label: "Payouts", icon: "money" },
   ];
+  const NAV_ICON = {
+    store: '<path d="M4 9.5L5.5 4h13L20 9.5M4 9.5h16M5.5 12.5V20h13v-7.5M10 20v-4.5h4V20"/>',
+    people: '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.5 14.8c1.8.7 3 2.3 3.5 4.7"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+    money: '<rect x="3.5" y="6" width="17" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9.5v5M17 9.5v5"/>',
+  };
+  const navIcon = (id) => raw(`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${NAV_ICON[id]}</svg>`);
+  /* The offer choices Admin offers: the same as the owner's dashboard. */
+  const QUIET = { from: "16:00", to: "19:00" };
+  const chosenIds = (b) => b.menu.filter((d) => d.section === "Espresso").map((d) => d.id);
+  /** What a Pass member reads on the café page (app-cafes.js offerLine, the same words). */
+  const memberLine = (o) => `${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText},`} for one a day with your Pass.`;
+  const SOON = () => (LCC.data && LCC.data.comingSoon) || [];
   const TYPE_LABEL = {
     purchase: "Purchase", redeem: "Redeem", hold: "Hold (pickup)", release: "Release", cancel: "Cancel", undo: "Undo",
     adjust: "Adjust", reward: "Complimentary", gift: "Gift", expire: "Expire", beans: "Beans",
@@ -115,40 +128,79 @@
         $("#ad-pin", el).focus();
       }
 
-      /* Shell ------------------------------------------------------------ */
+      /* Shell: the dashboards' sidebar on Stone and the Paper panel (9-admin.png) */
+      let navOpen = false;
+      let pick = null;            // the café chosen in the Cafés table (a brand id or a coming-soon id)
+      let listFilter = "all";     // all | live | review | paused
+      let draft = null;           // the offer being edited: { brandId, percent, chosen, quiet }
+      let toolsOpen = false;      // today's branch, staff, menu and PIN tools
+      let sheetOpen = false;      // under 900px the café panel is a sheet
       function renderAll() {
         if (!session) return renderSignIn();
-        el.innerHTML = html`<div class="surface pd ad">
-          <header class="pd-head">
-            <div class="ct-head__id">
-              <span class="ad-mark">${ui.logo("mark")}</span>
-              <div>
-                <h1 class="ct-name t-title">Admin</h1>
-                <p class="t-small t-muted">${S.partnerBrands().length} partners · ${S.cafes().length} branches · ${members().length} members · ${fmt.date(Date.now())}</p>
-              </div>
-            </div>
-            <div class="pd-head__aside">
-              ${LCC.sync ? LCC.sync.pill() : ""}
-              <button type="button" class="btn btn--link" data-ad-signout>Sign out</button>
-            </div>
-          </header>
-          <div class="cv-body pd-body">
-            <nav class="cv-nav" aria-label="Admin">
-              <div class="cv-tabs pd-tabs" role="tablist" aria-label="Sections">
-                ${SECTIONS.map((x) => html`<button type="button" role="tab" class="cv-tab" id="ad-tab-${x.id}" data-ad-section="${x.id}" aria-controls="ad-panel"
-                  aria-selected="${x.id === section}" tabindex="${x.id === section ? 0 : -1}"><span>${x.label}</span></button>`)}
-              </div>
-            </nav>
-            <main class="cv-main" id="ad-panel" role="tabpanel" aria-labelledby="ad-tab-${section}" tabindex="-1" data-ad-panel></main>
+        const cur = SECTIONS.find((x) => x.id === section);
+        el.innerHTML = html`<div class="surface dsh ad" data-nav-open="${navOpen}">
+          <div class="dsh-bar">
+            <button type="button" class="dash-pill" data-nav-toggle aria-expanded="${navOpen}" aria-controls="ad-nav">${icon("menu", { size: 20 })}<span>Menu</span></button>
+            <span class="dsh-bar__title">Three Pours Admin · <span data-bar-section>${cur.label}</span></span>
           </div>
+          <nav class="dsh-nav" id="ad-nav" aria-label="Admin">
+            <div class="dsh-nav__id">
+              ${ui.logo("mark", { cls: "dsh-nav__mark" })}
+              <div><p class="dsh-nav__name">Three Pours</p><p class="dash-meta">Admin</p></div>
+            </div>
+            <ul class="dsh-nav__list" role="list">
+              ${SECTIONS.map((x) => html`<li><button type="button" class="dsh-nav__link" id="ad-tab-${x.id}" data-ad-section="${x.id}" ${x.id === section ? raw('aria-current="page"') : ""}>
+                ${navIcon(x.icon)}<span>${x.label}</span>${x.id === "cafes" ? html`<span class="dsh-nav__count num">${S.partnerBrands().length + SOON().length}</span>` : ""}</button></li>`)}
+            </ul>
+            <div class="dsh-nav__foot">
+              <p class="dash-meta num">${S.partnerBrands().length} partners · ${S.cafes().length} branches · ${members().length} members. Demo data.</p>
+              ${LCC.sync ? LCC.sync.pill() : ""}
+              <button type="button" class="dash-pill" data-ad-signout>Sign out</button>
+            </div>
+          </nav>
+          <div class="dsh-scrim" data-nav-close aria-hidden="true"></div>
+          <main class="dsh-main" id="ad-panel" aria-labelledby="ad-tab-${section}" tabindex="-1" data-ad-panel></main>
+          <dialog class="dash-dialog" data-ad-find aria-labelledby="ad-find-h">
+            <form method="dialog" class="dash-dialog__body" data-ad-find-form>
+              <h2 class="dash-h3" id="ad-find-h">Find a café</h2>
+              <label class="sr-only" for="ad-find-q">Café name or area</label>
+              <input class="input" id="ad-find-q" type="search" data-ad-find-q placeholder="Café name or area" autocomplete="off">
+              <ul class="dash-dialog__list" role="list" data-ad-find-list></ul>
+              <button type="submit" class="dash-btn" value="cancel">Close</button>
+            </form>
+          </dialog>
+          <dialog class="dash-dialog" role="alertdialog" data-ad-confirm aria-labelledby="ad-confirm-h" aria-describedby="ad-confirm-p">
+            <form method="dialog" class="dash-dialog__body">
+              <h2 class="dash-h3" id="ad-confirm-h"></h2>
+              <p class="dash-meta" id="ad-confirm-p"></p>
+              <div class="dash-dialog__acts">
+                <button type="submit" class="dash-btn" value="cancel" data-ad-confirm-no autofocus>Keep it live</button>
+                <button type="submit" class="dash-btn dash-btn--ink" value="ok" data-ad-confirm-yes></button>
+              </div>
+            </form>
+          </dialog>
         </div>`;
         paint();
+        setNav(navOpen);
+      }
+      function setNav(open) {
+        navOpen = open;
+        const shell = $(".dsh", el); if (!shell) return;
+        shell.dataset.navOpen = open;
+        $("[data-nav-toggle]", el)?.setAttribute("aria-expanded", open);
+        const nav = $("#ad-nav", el);
+        if (nav && matchMedia("(max-width: 899px)").matches) {
+          if (open) { nav.removeAttribute("inert"); $("[aria-current=page]", nav)?.focus(); } else nav.setAttribute("inert", "");
+        } else nav?.removeAttribute("inert");
       }
       function showSection(id) {
         section = id;
-        $$("[data-ad-section]", el).forEach((b) => { const on = b.dataset.adSection === id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+        $$("[data-ad-section]", el).forEach((b) => { if (b.dataset.adSection === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
         $("[data-ad-panel]", el).setAttribute("aria-labelledby", `ad-tab-${id}`);
+        const bar = $("[data-bar-section]", el); if (bar) bar.textContent = SECTIONS.find((x) => x.id === id).label;
+        setNav(false);
         paint();
+        $("[data-ad-panel]", el).focus({ preventScroll: true });
       }
       function paint() {
         const panel = $("[data-ad-panel]", el);
@@ -156,33 +208,141 @@
         const fk = document.activeElement?.closest?.("[data-ad-panel]") ? document.activeElement.dataset.fk : null;
         const pos = fk && document.activeElement.selectionStart;
         panel.innerHTML = ({ cafes: cafesHtml, members: membersHtml, ledger: ledgerHtml, payouts: payoutsHtml }[section])().s;
+        ui.cellLabels(panel);
         if (fk) { const n = $(`[data-fk="${fk}"]`, panel); n?.focus({ preventScroll: true }); if (n && pos != null && n.setSelectionRange) try { n.setSelectionRange(pos, pos); } catch (_) {} }
       }
-      const head = (title, line) => html`<div class="pd-section__head"><h2 class="pd-title">${title}</h2><p class="t-small t-muted">${line}</p></div>`;
+      const head = (title, line) => html`<header class="dsh-page__head"><div><h1 class="dash-h1">${title}</h1><p class="dash-meta">${line}</p></div></header>`;
 
       /* Cafés ------------------------------------------------------------ */
-      function pinCell(key, label, resetAttrs) {
+      function pinCell(key, label, resetAttrs, who) {
         const fresh = shownPin && shownPin.key === key;
         return html`<div class="ad-pin">
           <span class="t-micro t-faint">${label}</span>
           <span class="num ad-pin__value">${fresh ? shownPin.pin : "••••••"}</span>
-          <button type="button" class="btn btn--link" ${raw(resetAttrs)}>Reset</button>
+          <button type="button" class="btn btn--link" ${raw(resetAttrs)}>Reset ${who}’s PIN</button>
           ${fresh ? html`<span class="t-small t-faint">New PIN, shown once. Send it to the owner.</span>` : ""}
         </div>`;
       }
+      /** One row per partner (the offer is per brand), plus the cafés listed "Menu coming soon". */
+      function cafeRows() {
+        const month = new Date().toLocaleDateString("en-GB", { month: "short" });
+        const rows = S.partnerBrands().map((b) => {
+          const list = S.branches(b.id);
+          const listing = S.listing(b.id);
+          return {
+            id: b.id, brand: b, name: b.name, status: listing === "paused" ? "paused" : "live",
+            where: list.length > 1 ? `${list.length} branches` : S.area(list[0].area)?.name || "",
+            offer: S.memberOffer(b.id),
+            cups: list.reduce((n, c) => n + S.rateStepAt(c.id).cups, 0),
+            owe: S.brandMoney(b.id).earned, // the same figure as the partner's Money and Overview
+          };
+        });
+        SOON().forEach((c) => rows.push({ id: c.id, soon: c, name: c.name, status: "review", where: c.areaLine || S.area(c.area)?.name || "", offer: null, cups: null, owe: null }));
+        return { rows, month };
+      }
+      const STATUS = { live: "Live", review: "To review", paused: "Paused" };
+      const statusTag = (st) => html`<span class="dash-tag ${st === "live" ? "dash-tag--ink" : st === "paused" ? "dash-tag--stone" : ""}">${st === "paused" ? html`${icon("pause", { size: 14 })} ` : ""}${STATUS[st]}</span>`;
+      function draftFor(b) {
+        if (draft?.brandId === b.id) return draft;
+        const o = S.memberOffer(b.id);
+        draft = { brandId: b.id, percent: o.percent, chosen: Array.isArray(o.appliesTo), quiet: o.hours !== "all day" && !!o.hours };
+        return draft;
+      }
+      const draftOffer = (b, d) => ({ percent: d.percent, appliesTo: d.chosen ? chosenIds(b) : "all", hours: d.quiet ? QUIET : "all day" });
       function cafesHtml() {
-        const b = S.brand(brandId);
+        const { rows, month } = cafeRows();
+        if (!pick || !rows.some((r) => r.id === pick)) pick = rows[0]?.id;
+        const counts = { all: rows.length, live: rows.filter((r) => r.status === "live").length, review: rows.filter((r) => r.status === "review").length, paused: rows.filter((r) => r.status === "paused").length };
+        const shown = rows.filter((r) => listFilter === "all" || r.status === listFilter);
+        const sel = rows.find((r) => r.id === pick);
+        if (sel?.brand) brandId = sel.brand.id; // the tools below and the in-plan switch follow the chosen café
+        const last = monthStart(1);
+        const unpaid = S.cafes().filter((c) => !S.payoutRecord(c.id, last) && S.monthPayout(c.id, last).earned > 0);
+        const flags = (store.getState().flags || []).length;
+        const reports = Object.keys(store.getState().reports || {}).length;
+        const strip = [
+          counts.review ? { title: `${pl(counts.review, "café")} to review`, line: rows.filter((r) => r.status === "review").map((r) => r.name).join(" and "), act: "Review", attrs: 'data-ad-filter-go="review"' } : null,
+          unpaid.length ? { title: `${monthLabel(last).split(" ")[0]} payouts to mark paid`, line: `${pl(unpaid.length, "branch", "branches")} not marked paid yet`, act: "Open", attrs: `data-ad-go-payouts="${last}"` } : null,
+          reports || flags ? { title: `${pl(reports + flags, "“Not you” report")}`, line: "From members, about a cup or a Pass use", act: "See ledger", attrs: 'data-ad-section="ledger"' } : null,
+        ].filter(Boolean);
+        return html`<section class="dsh-page" aria-labelledby="ad-cafes-h">
+          <header class="dsh-page__head">
+            <h1 class="dash-h1" id="ad-cafes-h">Cafés</h1>
+            <button type="button" class="dash-pill ad-find-btn" data-ad-find-open>${icon("search", { size: 18 })}<span>Find a café</span></button>
+          </header>
+          ${strip.length ? html`<ul class="dash-card ad-strip" role="list" aria-label="Waiting for you">${strip.map((x) => html`<li>
+            <div><p class="ad-strip__title">${x.title}</p><p class="dash-meta">${x.line}</p></div>
+            <button type="button" class="dash-pill" ${raw(x.attrs)}>${x.act}</button></li>`)}</ul>` : ""}
+          <div class="ad-cols">
+            <section class="dash-card ad-list" aria-label="Partner cafés">
+              <div class="dash-seg ad-seg" role="group" aria-label="Show">${[["all", "All"], ["live", "Live"], ["review", "To review"], ["paused", "Paused"]].map(([v, l]) => html`<button type="button" data-ad-filter="${v}" aria-pressed="${listFilter === v}">${l} <span class="num">${counts[v]}</span></button>`)}</div>
+              ${shown.length ? html`<table class="dsh-table ad-cafes">
+                <thead><tr><th>Café</th><th>Member offer</th><th>Status</th><th class="dsh-r">Cups in ${month}</th><th class="dsh-r">We owe</th></tr></thead>
+                <tbody>${shown.map((r) => html`<tr class="${r.id === pick ? "is-picked" : ""}">
+                  <td><button type="button" class="ad-pick" data-ad-pick="${r.id}" aria-pressed="${r.id === pick}" aria-controls="ad-side"><strong>${r.name}</strong><span class="dash-meta">${r.where}</span></button></td>
+                  <td data-th="Member offer">${r.offer ? r.offer.text : html`<span class="dash-meta">Menu coming soon</span>`}</td>
+                  <td data-th="Status">${statusTag(r.status)}</td>
+                  <td data-th="Cups in ${month}" class="dsh-r num">${r.cups == null ? "–" : fmt.num(r.cups)}</td>
+                  <td data-th="We owe" class="dsh-r num"><strong>${r.owe ? fmt.rs(r.owe) : "–"}</strong></td>
+                </tr>`)}</tbody></table>` : html`<p class="dash-meta">No cafés here. ${listFilter === "paused" ? "Every partner is live." : ""}</p>`}
+              <p class="dash-meta">Cups: member cups this month (Pass and pack). We owe: what each partner’s Money shows, pack cups at the rate step plus paid orders less the fee.</p>
+            </section>
+            <aside class="dash-card ad-side" id="ad-side" aria-label="${sel ? sel.name : "Café"}" data-sheet-open="${sheetOpen}">
+              ${sel ? sideHtml(sel) : ""}
+            </aside>
+          </div>
+          ${sel?.brand && toolsOpen ? toolsHtml(sel.brand.id) : ""}
+        </section>`;
+      }
+      function sideHtml(r) {
+        const close = html`<button type="button" class="dash-pill dash-pill--sm ad-side__close" data-ad-sheet-close>Close</button>`;
+        if (r.soon) return html`${close}<h2 class="ad-side__name">${r.name}</h2><p class="dash-meta">${r.where} · To review</p>
+          <p class="dash-meta">Listed in the member app as “Menu coming soon”. Not at counters, in the ledger or in payouts until their menu and offer are in.</p>`;
+        const b = r.brand;
+        const d = draftFor(b);
+        const preview = S.memberOffer(b.id, draftOffer(b, d));
+        const saved = S.memberOffer(b.id);
+        const changed = preview.text !== saved.text;
+        const paused = r.status === "paused";
+        return html`${close}
+          <h2 class="ad-side__name">${b.name}</h2>
+          <p class="dash-meta">${r.where} · ${STATUS[r.status]}</p>
+          <form class="ad-offer" data-ad-offer novalidate>
+            <div class="ad-offer__row"><label for="ad-pct" class="ad-offer__label">Member discount</label><output class="num ad-offer__pct" for="ad-pct" data-ad-pct-out>${d.percent}%</output></div>
+            <input type="range" id="ad-pct" class="ad-range" min="5" max="30" step="5" value="${d.percent}" data-ad-pct data-fk="pct" aria-valuetext="${d.percent}% off" style="--v:${((d.percent - 5) / 25).toFixed(3)}">
+            <p class="ad-offer__label" id="ad-which-l">Which drinks</p>
+            <div class="dash-seg ad-seg2" role="group" aria-labelledby="ad-which-l">
+              <button type="button" data-ad-chosen="0" aria-pressed="${!d.chosen}">Any drink</button>
+              <button type="button" data-ad-chosen="1" aria-pressed="${d.chosen}">Chosen</button>
+            </div>
+            ${d.chosen ? html`<p class="dash-meta">Chosen: ${chosenIds(b).map((id) => S.menuItem(b.id, id)?.name).filter(Boolean).join(", ")}.</p>` : ""}
+            <p class="ad-offer__label" id="ad-when-l">When</p>
+            <div class="dash-seg ad-seg2" role="group" aria-labelledby="ad-when-l">
+              <button type="button" data-ad-quiet="0" aria-pressed="${!d.quiet}">All day</button>
+              <button type="button" data-ad-quiet="1" aria-pressed="${d.quiet}">Quiet hours, 4–7 pm</button>
+            </div>
+            <div class="ad-read" aria-live="polite">
+              <p class="dash-meta">Members will read</p>
+              <p class="ad-read__line" data-ad-read>${memberLine(preview)}</p>
+              <p class="dash-meta" data-ad-read-counter>At the counter: ${preview.text}.</p>
+            </div>
+            <button type="submit" class="dash-btn dash-btn--ink dash-btn--block" ${changed ? "" : raw("disabled")} data-ad-save>${changed ? "Save offer" : "Saved"}</button>
+          </form>
+          ${paused
+            ? html`<button type="button" class="dash-btn dash-btn--block" data-ad-restore="${b.id}">Restore ${b.name}</button>
+              <p class="dash-meta">${icon("pause", { size: 14 })} Paused. Members pay the menu price at ${b.name}; counters say “Paused by Three Pours”.</p>`
+            : html`<button type="button" class="dash-btn dash-btn--block" data-ad-pause="${b.id}">Pause ${b.name}</button>`}
+          <button type="button" class="dash-btn dash-btn--block" data-ad-tools aria-expanded="${toolsOpen}" aria-controls="ad-tools">${toolsOpen ? "Hide" : "Branches, staff, menu and PINs"}</button>`;
+      }
+      function toolsHtml(id) {
+        const b = S.brand(id);
         const list = S.branches(b.id);
         const single = list.length === 1;
-        return html`<section class="pd-section">
-          ${head("Cafés and branches", "Menus, bands and rates, staff, and executive PINs for every partner.")}
-          <div class="pd-filters">
-            <label class="pd-filter"><span class="t-micro t-faint">Partner</span>
-              <span class="select"><select class="input" data-ad-brand data-fk="brand">${S.partnerBrands().map((x) => html`<option value="${x.id}" ${x.id === b.id ? raw("selected") : ""}>${x.name}${S.branches(x.id).length > 1 ? ` (${S.branches(x.id).length} branches)` : ""}</option>`)}</select></span></label>
-          </div>
+        return html`<section class="pd-section ad-tools" id="ad-tools" aria-labelledby="ad-tools-h">
+          <h2 class="dash-h2" id="ad-tools-h">${b.name}: branches, staff, menu and PINs</h2>
           <div class="pd-card">
             <h3 class="eyebrow">${b.name}${b.plans.length ? " · sells its own plans" : ""}</h3>
-            ${pinCell(`owner:${b.id}`, single ? "Owner and branch executive PIN (one café, one PIN)" : "Brand owner executive PIN (every branch)", `data-ad-reset-owner="${b.id}"`)}
+            ${pinCell(`owner:${b.id}`, single ? "Owner and branch executive PIN (one café, one PIN)" : "Brand owner executive PIN (every branch)", `data-ad-reset-owner="${b.id}"`, single ? b.name : `the ${b.name} owner`)}
             <p class="t-small t-muted num">Limits: ${pl(b.rules.perMemberPerDay, "cup")} per member a day at one branch · ${b.rules.branchCupsPerDay} member cups a day per branch</p>
           </div>
 
@@ -191,7 +351,7 @@
             ${list.map((c) => html`<div class="pd-card">
               <p class="pd-branchrule__name">${branchLabel(c)}</p>
               <p class="t-small t-muted">${S.area(c.area)?.name || ""} · ${c.hours.label} · setup code <span class="num">${c.setupCode}</span></p>
-              ${single ? "" : pinCell(`branch:${c.id}`, "Branch executive PIN (this branch only)", `data-ad-reset-branch="${c.id}"`)}
+              ${single ? "" : pinCell(`branch:${c.id}`, "Branch executive PIN (this branch only)", `data-ad-reset-branch="${c.id}"`, branchLabel(c))}
               <ul class="ad-staff" role="list">${c.staff.map((s) => html`<li><span>${s.name}</span><span class="t-small t-faint">${s.role === "manager" ? "manager" : "counter"} · PIN ••••</span></li>`)}</ul>
             </div>`)}
           </div>
@@ -211,6 +371,32 @@
               </tr>`;
             })}</tbody></table></div>
         </section>`;
+      }
+      /* The Find a café dialog */
+      function paintFind() {
+        const q = ($("[data-ad-find-q]", el)?.value || "").trim().toLowerCase();
+        const { rows } = cafeRows();
+        const hits = rows.filter((r) => !q || r.name.toLowerCase().includes(q) || r.where.toLowerCase().includes(q)
+          || (r.brand && S.branches(r.brand.id).some((c) => (c.branch || c.name).toLowerCase().includes(q) || (S.area(c.area)?.name || "").toLowerCase().includes(q))));
+        $("[data-ad-find-list]", el).innerHTML = (hits.length ? html`${hits.map((r) => html`<li><button type="button" class="ad-find-hit" data-ad-pick="${r.id}" data-ad-find-pick>
+          <strong>${r.name}</strong><span class="dash-meta">${r.where} · ${STATUS[r.status]}</span></button></li>`)}` : html`<li class="dash-meta">No café matches “${q}”.</li>`).s;
+      }
+      /* Pausing asks first, naming the café. */
+      function confirmPause(b) {
+        const dlg = $("[data-ad-confirm]", el);
+        $("#ad-confirm-h", dlg).textContent = `Pause ${b.name}?`;
+        const n = S.branches(b.id).length;
+        $("#ad-confirm-p", dlg).textContent = `Members won’t get the ${b.name} offer, use pack cups or order ahead at ${n > 1 ? `its ${n} branches` : "the café"} until you restore it. They can still pay the menu price at the counter.`;
+        $("[data-ad-confirm-yes]", dlg).textContent = `Pause ${b.name}`;
+        dlg.onclose = () => {
+          if (dlg.returnValue !== "ok") return $(`[data-ad-pause="${b.id}"]`, el)?.focus();
+          A.setListing(b.id, "paused");
+          paint();
+          $(`[data-ad-restore="${b.id}"]`, el)?.focus();
+          ui.toast(`${b.name} is paused. Counters say “Paused by Three Pours”.`);
+        };
+        dlg.returnValue = "";
+        dlg.showModal();
       }
 
       /* Members ---------------------------------------------------------- */
@@ -342,7 +528,7 @@
                 <td class="ad-num num">${fmt.num(r.cups)}</td><td class="ad-num num">${Math.round(S.rateStepAt(r.cafe.id, payMonth).rate * 100)}%</td><td class="ad-num num">${cell(r.cupEarned)}</td><td class="ad-num num">${cell(r.paidNet)}</td>
                 <td class="ad-num num"><strong>${fmt.rs(r.total)}</strong></td>
                 <td>${r.rec ? html`<span class="t-small">Paid ${fmt.longDate(r.rec.paidAt)}${r.rec.ref ? html` · <span class="num">${r.rec.ref}</span>` : ""}</span>`
-                  : html`<button type="button" class="btn btn--secondary btn--compact" data-ad-pay="${r.cafe.id}" data-fk="pay-${r.cafe.id}">Mark paid</button>`}</td>
+                  : html`<button type="button" class="btn btn--secondary btn--compact" data-ad-pay="${r.cafe.id}" data-fk="pay-${r.cafe.id}" aria-label="Mark ${branchLabel(r.cafe)} paid for ${monthLabel(payMonth)}">Mark paid</button>`}</td>
               </tr>`)}
               ${x.rows.length > 1 ? html`<tr class="ad-subtotal"><td>${x.b.name} total</td><td class="ad-num num">${fmt.num(x.cups)}</td><td></td><td></td><td class="ad-num num"><strong>${fmt.rs(x.total)}</strong></td>
                 <td>${x.open.length ? html`<button type="button" class="btn btn--secondary btn--compact" data-ad-paybrand="${x.b.id}" data-fk="paybrand-${x.b.id}">Mark ${x.open.length === x.rows.length ? "all" : `${x.open.length} more`} paid</button>` : html`<span class="t-small">All paid</span>`}</td></tr>` : ""}
@@ -358,6 +544,34 @@
         const t = e.target;
         const sec = t.closest("[data-ad-section]");
         if (sec) return showSection(sec.dataset.adSection);
+        if (t.closest("[data-nav-toggle]")) return setNav(!navOpen);
+        if (t.closest("[data-nav-close]")) { setNav(false); return $("[data-nav-toggle]", el)?.focus(); }
+        const fl = t.closest("[data-ad-filter]");
+        if (fl) { listFilter = fl.dataset.adFilter; paint(); return $(`[data-ad-filter="${listFilter}"]`, el)?.focus(); }
+        const fg = t.closest("[data-ad-filter-go]");
+        if (fg) { listFilter = fg.dataset.adFilterGo; paint(); return $(`[data-ad-filter="${listFilter}"]`, el)?.focus(); }
+        const gp = t.closest("[data-ad-go-payouts]");
+        if (gp) { payMonth = Number(gp.dataset.adGoPayouts); return showSection("payouts"); }
+        const pk = t.closest("[data-ad-pick]");
+        if (pk) {
+          pick = pk.dataset.adPick; draft = null; toolsOpen = false; shownPin = null;
+          if (pk.closest("[data-ad-find]")) $("[data-ad-find]", el).close();
+          if (listFilter !== "all" && !cafeRows().rows.some((r) => r.id === pick && r.status === listFilter)) listFilter = "all";
+          sheetOpen = matchMedia("(max-width: 899px)").matches;
+          paint();
+          return (sheetOpen ? $(".ad-side__name", el) && $("#ad-side [data-ad-pct], #ad-side .ad-side__close", el) : $(`[data-ad-pick="${pick}"]`, el))?.focus();
+        }
+        if (t.closest("[data-ad-sheet-close]")) { sheetOpen = false; paint(); return $(`[data-ad-pick="${pick}"]`, el)?.focus(); }
+        if (t.closest("[data-ad-find-open]")) { const d = $("[data-ad-find]", el); $("[data-ad-find-q]", d).value = ""; paintFind(); d.showModal(); return $("[data-ad-find-q]", d).focus(); }
+        const ch = t.closest("[data-ad-chosen]");
+        if (ch) { draft.chosen = ch.dataset.adChosen === "1"; paint(); return $(`[data-ad-chosen="${ch.dataset.adChosen}"]`, el)?.focus(); }
+        const qu = t.closest("[data-ad-quiet]");
+        if (qu) { draft.quiet = qu.dataset.adQuiet === "1"; paint(); return $(`[data-ad-quiet="${qu.dataset.adQuiet}"]`, el)?.focus(); }
+        const pz = t.closest("[data-ad-pause]");
+        if (pz) return confirmPause(S.brand(pz.dataset.adPause));
+        const rs = t.closest("[data-ad-restore]");
+        if (rs) { const b = S.brand(rs.dataset.adRestore); A.setListing(b.id, "live"); paint(); $(`[data-ad-pause="${b.id}"]`, el)?.focus(); return ui.toast(`${b.name} is live again. Member offers apply at once.`); }
+        if (t.closest("[data-ad-tools]")) { toolsOpen = !toolsOpen; paint(); if (toolsOpen) { sheetOpen = false; $("#ad-tools", el)?.scrollIntoView({ block: "start" }); } return $("[data-ad-tools]", el)?.focus({ preventScroll: true }); }
         if (t.closest("[data-ad-signout]")) { session = null; return renderSignIn(); }
         const om = t.closest("[data-open-member]");
         if (om) { memberId = om.dataset.openMember; adjustErr = ""; if (section !== "members") return showSection("members"); return paint(); }
@@ -375,6 +589,19 @@
       const onInput = (e) => {
         const t = e.target;
         if (t.matches("[data-ad-mq]")) { memberQuery = t.value; return paint(); }
+        if (t.matches("[data-ad-find-q]")) return paintFind();
+        if (t.matches("[data-ad-pct]")) {
+          draft.percent = Number(t.value);
+          const b = S.brand(draft.brandId);
+          const pv = S.memberOffer(b.id, draftOffer(b, draft));
+          const changed = pv.text !== S.memberOffer(b.id).text;
+          $("[data-ad-pct-out]", el).textContent = `${draft.percent}%`;
+          t.setAttribute("aria-valuetext", `${draft.percent}% off`); t.style.setProperty("--v", ((draft.percent - 5) / 25).toFixed(3));
+          $("[data-ad-read]", el).textContent = memberLine(pv);
+          $("[data-ad-read-counter]", el).textContent = `At the counter: ${pv.text}.`;
+          const sv = $("[data-ad-save]", el); sv.disabled = !changed; sv.textContent = changed ? "Save offer" : "Saved";
+          return;
+        }
         if (t.matches('[data-lf="member"]')) { lf.member = t.value; lf.limit = PAGE; return paint(); }
       };
       const onChange = (e) => {
@@ -402,6 +629,14 @@
           session = { at: Date.now() };
           return renderAll();
         }
+        if (f.matches("[data-ad-offer]")) {
+          e.preventDefault();
+          const b = S.brand(draft.brandId);
+          const res = A.setMemberOffer(b.id, draftOffer(b, draft));
+          draft = null; paint();
+          $("[data-ad-pct]", el)?.focus();
+          return ui.toast(`${b.name}: ${res.offer.text}. Members and counters see it now.`);
+        }
         if (f.matches("[data-ad-adjust]")) {
           e.preventDefault();
           const m = S.member(memberId);
@@ -412,6 +647,8 @@
         }
       };
       const onKeydown = (e) => {
+        if (e.key === "Escape" && navOpen) { setNav(false); return $("[data-nav-toggle]", el)?.focus(); }
+        if (e.key === "Escape" && sheetOpen && !e.target.closest?.("dialog")) { sheetOpen = false; paint(); return $(`[data-ad-pick="${pick}"]`, el)?.focus(); }
         const tab = e.target.closest?.("[data-ad-section]");
         if (!tab) return;
         const ids = SECTIONS.map((x) => x.id);
@@ -435,7 +672,7 @@
         store.on("ledger", () => repaint(["members", "ledger", "payouts"])),
         store.on("undo", () => repaint(["members", "ledger", "payouts"])),
         store.on("pickup", () => repaint(["payouts"])),
-        store.on("brand", () => repaint(["cafes", "payouts"])),
+        store.on("brand", () => { if (!el.contains(document.activeElement?.closest?.("[data-ad-offer]"))) repaint(["cafes", "payouts"]); }),
         store.on("snapshot", () => repaint(["members", "ledger", "payouts", "cafes"])),
       ];
 

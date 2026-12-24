@@ -177,6 +177,8 @@ favicon are inlined; `<title>` "Three Pours"; `cafe.html` "Three Pours Cafés").
   cover's chip is three ring lines, stamps read THREE POURS). The two are separate
   now: change this one, never the waitlist's
 - `pours.css` — the Three Pours member app layer (loaded after explore.css)
+- `dash.css` — the dashboards layer (counter, owner's dashboard, admin;
+  loaded last, always Cortado; see "Dashboards pass")
 - `drawings.js` — `LCC.drawings`: the source files' drawings (tote, book,
   skyline, café front) for gatherings and cafés without a photo; loads
   right after ui.js
@@ -341,13 +343,95 @@ This order overrides any order implied by the spec.
 26. [x] Three Pours member app (prompt 2): Explore, gatherings, tickets,
     Pass timer, Profile calendar, café pages, welcome (see "Three Pours
     member app pass")
-27. [ ] Three Pours dashboards: counter, business, admin (prompt 3)
+27. [x] Three Pours dashboards: counter, business, admin (prompt 3; see
+    "Dashboards pass")
 
 Build order was 1, 2, 3, 4, 4.5, 6, 7, 5, 8, 9, 10 (6 and 7 came first on request).
 The user's "Pass E" is Pass 9 here.
 
 **Rule: build one pass at a time, then stop and report. Do not start the
 next pass until asked.**
+
+## Dashboards pass (prompt 3; overrides the counter, dashboard and admin layout notes in earlier sections)
+
+The pictures `docs/three-pours/screens/7-counter.png`, `8-business.png` and
+`9-admin.png` decide the look; behaviour and numbers as before. Styles:
+`src/dash.css` (loaded last; `.dash-*` shared pieces, `.ct-*` counter,
+`.dsh-*` the sidebar shell, Overview and chart, `.ad-*` admin Cafés). All
+three stay Cortado in every flavour (the Matcha attribute is only set on
+`#/app`; dash.css reads no flavour).
+
+- Counter (`#/cafe`): header with mark.svg, the branch name (Juliett Bold
+  22; Montserrat over five words), the status line, the busy control
+  (Quiet, Moderate, Packed, Auto; `data-busy-set` → `actions.setBusyMode`)
+  and "<name>, lock" (switch staff) while someone is on. Footer: Pair a
+  phone, Manager, Executive, and "End <name>’s shift" only while someone
+  is on (the "End ’s shift" bug). Left: "Scan the member’s Pass" (or "Find
+  the member" without BarcodeDetector) with the field and keypad; once a
+  member is found, the member card (64px photo or initials, Juliett 28
+  name, "No. 150 · Pass", today's state), "Which drink?" tiles (Ink when
+  chosen; Pass: menu price; packs: band and Included / Cup + top-up),
+  Hot | Iced, mods, "Extras, full price" tiles. Right: the charge card
+  (`chargeCardHtml`): Pass members only see money (Charge in Montserrat
+  Light 40, the drink and list price, "Member price, X% off", extras,
+  Apply member price, "Tax is in the price."); packs see "1 cup" and
+  "Redeem 1 cup", no Rs; refusals in words. After a cup: "Ring it up as /
+  Three Pours, X% off" (the entry's own discount), the amount, Next
+  member, Undo with its two-minute countdown; the keypad stays for the next
+  member. Served today (`S.counterToday`): time, drink, member number, and
+  Undo with the countdown on this cashier's cups; no totals. Phones: one
+  column (find, member and drinks, charge, keypad, served today). Orders,
+  Gathering, Today and Members keep their behaviour in the same style.
+- Owner's dashboard (`#/partner`): Stone page, a 220px sidebar (mark,
+  brand, "Showing" branch filter for owners, sections, role line, sync,
+  Lock / Sign out) and a rounded Paper panel. Live is now Overview (id
+  `live`). Overview: "<Month> so far"; the Ink "We owe you" card =
+  `S.brandMoney(...).earned`, the same figure as Money and admin (pack
+  cups at the rate step plus paid orders less the fee; gathering coffees
+  are named as paid separately, they are not in Money); Member cups (Pass
+  plus pack, "N Pass, N pack"), New customers, Discount you gave; "Member
+  cups by day" (`cupsByDay`, from the ledger: Pass and pack in Ink,
+  gathering coffees grey; All | Member cups | Gatherings; every bar a
+  button with a label, read on hover, tap and focus into an aria-live
+  line); Latest member cups (When, Member, Drink, Plan, Menu price, They
+  paid, Served by); at the side the next gathering (drawing, seats
+  progress) and the member offer ("Change the offer" opens the same
+  selects, owner only). Below: rate step and payouts, gatherings (stats,
+  table, Host a gathering here), Today and As it happens, as before.
+- Admin (`#/admin`): the same sidebar (Cafés, Members, Ledger, Payouts).
+  Cafés: "Find a café" (a dialog with a search box), a strip of what's
+  waiting (cafés to review, last month's payouts not marked paid, “Not
+  you” reports; only when there are some), All | Live | To review |
+  Paused, and a table, one row per partner brand plus the two "Menu coming
+  soon" cafés (To review): offer (`memberOffer().text`), status (tag with
+  words), member cups this month (rate-step count), We owe (brandMoney,
+  the same as Money). Choosing a row opens its panel: discount (5–30%,
+  steps of 5), Which drinks (Any drink | Chosen = the Espresso section),
+  When (All day | Quiet hours, 4–7 pm), "Members will read" (the café
+  page's line for a Pass member, and the counter's), Save offer
+  (`setMemberOffer`), Pause <café> (asks first, naming the café) or Restore
+  <café>, and "Branches, staff, menu and PINs" (the old Cafés tools,
+  under the table). Members, Ledger and Payouts keep their functions.
+- New in-memory field: `brand.listing` ("live" | "paused", missing =
+  live) with `listingAt`, `select.listing(id)`, `actions.setListing`
+  (`// BACKEND`); travels in the `brand` message. A paused café: the
+  counter refuses ("Paused by Three Pours"), `passStatus` with a branch
+  says so, the café and brand pages read "Member offers are paused here
+  for now. Menu prices apply.", and `pickupAvailable` refuses orders ahead
+  ("<café> is paused by Three Pours. Ordering ahead is off for now.").
+- `select.memberOffer(id, draft)` takes an unsaved offer for the preview.
+  `ui.cellLabels(root)` copies column names onto cells (`data-th`) so
+  tables read as cards under 900px.
+- Under 900px: the sidebar is a Menu button (a panel from the left, scrim,
+  Escape closes, `inert` while closed), tables become cards, the admin
+  café panel opens as a bottom sheet with Close.
+- Destructive actions name their target: "Pause Drip", "Remove Bilal",
+  "Reset Drip’s PIN", "Pause Gulberg for 30 minutes", Mark paid labelled
+  with branch and month.
+- Left out (no data or no function behind them): statements as files,
+  "Invite a café", refunds to approve, the picture's Office plans,
+  Settings, Audit log and Gatherings / Payments / Statements nav items, a
+  "See all" for Latest member cups, the counter's "Pass it to a friend".
 
 ## Three Pours member app pass (prompt 2; overrides earlier member app sections where they differ)
 

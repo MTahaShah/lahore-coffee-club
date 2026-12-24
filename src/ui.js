@@ -54,6 +54,13 @@
     copy: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="1.5"/><path d="M15.5 8.5V5.5A1.5 1.5 0 0 0 14 4H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3"/>',
     share: '<path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/>',
     users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.5 14.8c1.8.7 3 2.3 3.5 4.7"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+    download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    tag: '<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.5"/>',
+    chart: '<path d="M5 19V11M10 19V6M15 19v-5M20 19V9"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    pause: '<path d="M9 5v14M15 5v14"/>',
     user: '<circle cx="12" cy="8.5" r="3.75"/><path d="M4.75 20c.9-3.75 3.75-5.75 7.25-5.75s6.35 2 7.25 5.75"/>',
     sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     sun: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M6 18l1.4-1.4M16.6 7.4L18 6"/>',
@@ -479,6 +486,24 @@
 
   /** A Juliett figure with "Rs" first, in Montserrat (DESIGN.md): "Rs 48,250".
       Sits inside a .t-title or any Juliett text; the size comes from there. */
+  /** Dashboards: copy each table's column names onto its cells (data-th), so that
+      under 900px a row can read as a card ("Cups 164"). Works on <table> and on
+      role="table" grids. */
+  function cellLabels(root) {
+    root.querySelectorAll("table").forEach((t) => {
+      const names = [...t.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+      t.querySelectorAll("tbody tr, tfoot tr").forEach((tr) => {
+        if (tr.querySelector("th[colspan]")) return;
+        [...tr.children].forEach((td, i) => { if (!td.dataset.th && names[i] && i > 0) td.dataset.th = names[i]; });
+      });
+    });
+    root.querySelectorAll('[role="table"]').forEach((t) => {
+      const names = [...t.querySelectorAll('[role="columnheader"]')].map((h) => h.textContent.trim());
+      t.querySelectorAll('[role="row"]').forEach((row) => {
+        [...row.querySelectorAll(':scope > [role="cell"]')].forEach((c, i) => { if (!c.dataset.th && names[i] && i > 0) c.dataset.th = names[i]; });
+      });
+    });
+  }
   function money(n, { cls = "" } = {}) {
     return raw(`<span class="t-money num ${cls}"><span class="t-rs">Rs</span>${esc(fmt.num(Math.round(n)))}</span>`);
   }
@@ -557,7 +582,7 @@
     html, raw, esc, $, $$, icon, logo,
     pourTimer, setPourTimer, pourLoader, seatRing, cupMonth, avatar,
     cupIcon, statusPill, refreshStatusPills, refreshRelativeTimes,
-    animateNumber, toast, openSheet, closeSheet, qrSvg, money,
+    animateNumber, toast, openSheet, closeSheet, qrSvg, money, cellLabels,
     stepper, setStepper, segmented, selectSegment,
     sheetHead, sheetPanel, menuRow, disclosure, dayGroups, activityRow,
     reducedMotion,

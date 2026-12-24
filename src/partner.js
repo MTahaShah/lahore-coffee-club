@@ -42,7 +42,7 @@
   const A = store.actions;
 
   const SECTIONS = [
-    { id: "live", label: "Live" },
+    { id: "live", label: "Overview" },
     { id: "menu", label: "Menu" },
     { id: "rules", label: "Rules" },
     { id: "money", label: "Money" },
@@ -51,7 +51,7 @@
     { id: "branches", label: "Branches" },
   ];
   const RAIL = {
-    live: '<circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.4 10.4 0 0 0 0 14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8"/>',
+    live: '<path d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',
     menu: '<path d="M6 4.5h12M6 9.5h12M6 14.5h8M6 19.5h5"/>',
     rules: '<path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
     money: '<rect x="3.5" y="6" width="17" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9.5v5M17 9.5v5"/>',
@@ -191,45 +191,61 @@
         $("#pd-pin", el).focus();
       }
 
-      /* Shell ------------------------------------------------------------- */
+      /* Shell: a Stone page, the sidebar, and a rounded Paper panel (8-business.png).
+         Under 900px the sidebar is a menu (the Menu button opens it). */
+      let navOpen = false;
       function renderAll() {
         if (!session || !S.brand(session.brandId)) return renderSignIn();
         const b = brand();
-        el.innerHTML = html`<div class="surface pd">
-          <header class="pd-head">
-            <div class="ct-head__id">
-              <span class="monogram" aria-hidden="true">${b.monogram}</span>
-              <div>
-                <h1 class="ct-name t-title">${b.name}</h1>
-                <p class="t-small t-muted">${roleLabel()} · ${fmt.date(Date.now())}${b.featured ? " · Demo data: sample month, not real sales" : ""}</p>
-              </div>
+        const cur = SECTIONS.find((x) => x.id === section);
+        el.innerHTML = html`<div class="surface dsh pd" data-nav-open="${navOpen}">
+          <div class="dsh-bar">
+            <button type="button" class="dash-pill" data-nav-toggle aria-expanded="${navOpen}" aria-controls="pd-nav">${icon("menu", { size: 20 })}<span>Menu</span></button>
+            <span class="dsh-bar__title">${b.name} · <span data-bar-section>${cur.label}</span></span>
+          </div>
+          <nav class="dsh-nav" id="pd-nav" aria-label="Dashboard">
+            <div class="dsh-nav__id">
+              ${ui.logo("mark", { cls: "dsh-nav__mark" })}
+              <div><p class="dsh-nav__name">${b.name}</p><p class="dash-meta">${scope() ? branchShort(S.branch(scope())) : branches().length > 1 ? `${branches().length} branches` : S.branch(branches()[0].id).area}</p></div>
             </div>
-            <div class="pd-head__aside">
-              ${owner() && branches().length > 1 ? html`<label class="pd-filter"><span class="t-micro t-faint">Showing</span>
-                <span class="select"><select class="input" data-branch-filter><option value="">All branches</option>${branches().map((c) => html`<option value="${c.id}" ${filter === c.id ? raw("selected") : ""}>${branchShort(c)}</option>`)}</select></span></label>` : ""}
+            ${owner() && branches().length > 1 ? html`<label class="dsh-nav__filter"><span class="dash-meta">Showing</span>
+              <span class="select"><select class="input" data-branch-filter><option value="">All branches</option>${branches().map((c) => html`<option value="${c.id}" ${filter === c.id ? raw("selected") : ""}>${branchShort(c)}</option>`)}</select></span></label>` : ""}
+            <ul class="dsh-nav__list" role="list">
+              ${SECTIONS.map((x) => html`<li><button type="button" class="dsh-nav__link" id="pd-tab-${x.id}" data-section="${x.id}" ${x.id === section ? raw('aria-current="page"') : ""}>
+                ${railIcon(x.id)}<span>${x.label}</span>${x.id === "live" ? html`<span class="dsh-nav__count num" data-reports-count hidden></span>` : ""}</button></li>`)}
+            </ul>
+            <div class="dsh-nav__foot">
+              <p class="dash-meta">${roleLabel()}${b.featured ? ". Demo data: a sample month, not real sales." : "."}</p>
               ${LCC.sync ? LCC.sync.pill() : ""}
               ${session.fromCounter
-                ? html`<span class="t-micro t-faint">Locks after 5 minutes idle</span><button type="button" class="btn btn--secondary btn--compact" data-signout>Lock</button>`
-                : html`<button type="button" class="btn btn--link" data-signout>Sign out</button>`}
+                ? html`<p class="dash-meta">Locks after 5 minutes idle.</p><button type="button" class="dash-pill" data-signout>${icon("lock", { size: 18 })}Lock</button>`
+                : html`<button type="button" class="dash-pill" data-signout>Sign out</button>`}
             </div>
-          </header>
-          <div class="cv-body pd-body">
-            <nav class="cv-nav" aria-label="Dashboard">
-              <div class="cv-tabs pd-tabs" role="tablist" aria-label="Sections">
-                ${SECTIONS.map((x) => html`<button type="button" role="tab" class="cv-tab" id="pd-tab-${x.id}" data-section="${x.id}" aria-controls="pd-panel"
-                  aria-selected="${x.id === section}" tabindex="${x.id === section ? 0 : -1}">${railIcon(x.id)}<span>${x.label}</span>${x.id === "live" ? html`<span class="cv-tab__count num" data-reports-count hidden></span>` : ""}</button>`)}
-              </div>
-            </nav>
-            <main class="cv-main" id="pd-panel" role="tabpanel" aria-labelledby="pd-tab-${section}" tabindex="-1" data-panel></main>
-          </div>
+          </nav>
+          <div class="dsh-scrim" data-nav-close aria-hidden="true"></div>
+          <main class="dsh-main" id="pd-panel" aria-labelledby="pd-tab-${section}" tabindex="-1" data-panel></main>
         </div>`;
         paint();
+        setNav(navOpen);
       }
 
+      function setNav(open) {
+        navOpen = open;
+        const shell = $(".dsh", el); if (!shell) return;
+        shell.dataset.navOpen = open;
+        $("[data-nav-toggle]", el)?.setAttribute("aria-expanded", open);
+        const nav = $("#pd-nav", el);
+        if (nav && matchMedia("(max-width: 899px)").matches) {
+          if (open) { nav.removeAttribute("inert"); $("[aria-current=page]", nav)?.focus(); }
+          else nav.setAttribute("inert", "");
+        } else nav?.removeAttribute("inert");
+      }
       function showSection(id, { focus = false } = {}) {
         section = id;
-        $$("[data-section]", el).forEach((b) => { const on = b.dataset.section === id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+        $$("[data-section]", el).forEach((b) => { if (b.dataset.section === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
         $("[data-panel]", el).setAttribute("aria-labelledby", `pd-tab-${id}`);
+        const bar = $("[data-bar-section]", el); if (bar) bar.textContent = SECTIONS.find((x) => x.id === id).label;
+        setNav(false);
         paint();
         if (focus) $("[data-panel]", el).focus({ preventScroll: true });
       }
@@ -241,6 +257,7 @@
         const fk = document.activeElement?.closest?.("[data-panel]") ? document.activeElement.dataset.fk : null;
         const make = { live: liveHtml, menu: menuHtml, rules: rulesHtml, money: moneyHtml, insights: insightsHtml, members: () => LCC.partnerMembers.html(session.brandId, { ...membersFilter, branchId: scope() || membersFilter.branchId, lockBranch: !!scope() }), branches: branchesHtml }[section];
         panel.innerHTML = make().s;
+        ui.cellLabels(panel);
         if (fk) $(`[data-fk="${fk}"]`, panel)?.focus({ preventScroll: true });
         paintReportsCount();
       }
@@ -338,18 +355,7 @@
             </div>
             <p class="t-micro t-faint">Demo data: sample gatherings and bookings. Included coffees are paid at your latte’s menu price.</p>
           </div>
-          <div class="pd-grid2">
-            <form class="pd-card" data-offer-form>
-              <h3 class="eyebrow">Your member offer</h3>
-              <p class="t-body"><strong data-offer-text>${o.text}</strong></p>
-              <p class="t-small t-muted">You set this. Members see it in the app; your counters apply it to Three Pours Pass members’ coffee of the day. A small offer keeps them coming back.</p>
-              <div class="pd-offer">
-                <label class="field"><span class="field__label">Off</span><span class="select"><select class="input" name="percent" data-offer ${owner() ? "" : raw("disabled")}>${[10, 15, 20, 25, 30].map((n) => html`<option value="${n}" ${sel(n, o.percent)}>${n}%</option>`)}</select></span></label>
-                <label class="field"><span class="field__label">Drinks</span><span class="select"><select class="input" name="applies" data-offer ${owner() ? "" : raw("disabled")}><option value="all" ${sel("all", appliesKey)}>Every drink</option><option value="espresso" ${sel("espresso", appliesKey)}>Espresso and milk drinks</option></select></span></label>
-                <label class="field"><span class="field__label">Hours</span><span class="select"><select class="input" name="hours" data-offer ${owner() ? "" : raw("disabled")}><option value="all" ${sel("all", offerHoursKey(o.hours))}>All day</option><option value="quiet" ${sel("quiet", offerHoursKey(o.hours))}>Quiet hours, 4–7 pm</option><option value="morning" ${sel("morning", offerHoursKey(o.hours))}>Mornings, 7–11 am</option></select></span></label>
-              </div>
-              <p class="t-micro t-faint">${owner() ? "Demo: changes apply at once on every device in this room." : "Only the owner can change it."}</p>
-            </form>
+          <div class="pd-grid2 pd-grid2--one">
             <form class="pd-card" data-hostreq novalidate>
               <h3 class="eyebrow">Host a gathering here</h3>
               <p class="t-small t-muted">Tell us when you’re quiet. We find a host, sell the tickets and send you the guest list.</p>
@@ -366,26 +372,172 @@
         </div>`;
       }
 
+      /* Overview (8-business.png): "[Month] so far", what we owe (the same
+         figure as Money), member cups by day, the latest member cups, the next
+         gathering and the member offer; then the rate step, the Pass / pack
+         split, gatherings and today, as before. */
+      let chartMode = "all";   // all | member | gather
+      let offerOpen = false;
+      const MONTH = (ts) => new Date(ts).toLocaleDateString("en-GB", { month: "long" });
+      /** Member cups (Pass sales and pack cups, undone left out) and gathering coffees per day this month. */
+      function cupsByDay() {
+        // BACKEND: GET /brands/:id/cups-by-day?month=…&branch=…
+        const now = new Date();
+        const from = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        const ids = new Set(scopeIds());
+        const days = Array.from({ length: now.getDate() }, (_, i) => ({ day: i + 1, pass: 0, pack: 0, gather: 0 }));
+        S.ledger().forEach((e) => {
+          if (e.at < from || e.at > now.getTime() || !ids.has(e.cafeId) || e.undone) return;
+          const d = days[new Date(e.at).getDate() - 1];
+          if (!d) return;
+          if (e.type === "pass-sale") d.pass += 1;
+          else if (e.type === "redeem") d.pack += e.credits || 1;
+          else if (e.type === "event-cup") d.gather += 1;
+        });
+        return days;
+      }
+      function chartHtml(days) {
+        const val = (d) => (chartMode === "member" ? d.pass + d.pack : chartMode === "gather" ? d.gather : d.pass + d.pack + d.gather);
+        const max = Math.max(1, ...days.map(val));
+        const month = MONTH(Date.now());
+        const say = (d) => `${d.day} ${month}: ${pl(d.pass + d.pack, "member cup")} (${d.pass} Pass, ${d.pack} pack), ${pl(d.gather, "gathering coffee")}`;
+        const busiest = days.reduce((a, d) => (val(d) > val(a) ? d : a), days[0]);
+        return html`<div class="dsh-chart__bars" role="group" aria-label="Member cups by day, ${month}">
+            ${days.map((d) => {
+              const m = chartMode === "gather" ? 0 : d.pass + d.pack, g = chartMode === "member" ? 0 : d.gather;
+              return html`<button type="button" class="dsh-bar-col" data-day="${d.day}" data-say="${say(d)}" aria-label="${say(d)}">
+                <span class="dsh-bar-col__stack" style="--h:${((m + g) / max).toFixed(3)}">
+                  ${g ? html`<span class="dsh-bar-col__g" style="flex:${g}"></span>` : ""}${m ? html`<span class="dsh-bar-col__m" style="flex:${m}"></span>` : ""}
+                </span>
+                <span class="dsh-bar-col__day num" aria-hidden="true">${d.day}</span>
+              </button>`;
+            })}
+          </div>
+          <p class="dash-meta dsh-chart__read num" aria-live="polite" data-chart-read>${val(busiest) ? `Busiest so far: ${say(busiest)}.` : "No member cups yet this month."}</p>`;
+      }
+      const cupRow = (e, multi) => {
+        const m = S.member(e.memberId);
+        const today = new Date(e.at).toDateString() === new Date().toDateString();
+        const when = `${today ? "Today" : new Date(e.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${fmt.time(e.at)}`;
+        const list = e.type === "pass-sale" ? e.listPrice : S.entryPrice(e);
+        const paid = e.type === "pass-sale" ? fmt.rs(e.memberPrice) : e.type === "event-cup" ? "Ticket" : e.topUp ? `1 cup + ${fmt.rs(e.topUp)}` : "1 cup";
+        return html`<tr${e.undone ? raw(' class="is-undone"') : ""}>
+          <td data-th="When" class="num">${when}</td>
+          <td data-th="Member" class="num">${m?.memberNo != null ? fmt.lcc(m.memberNo) : "Guest"}</td>
+          <td data-th="Drink"><strong>${e.type === "event-cup" ? "Gathering coffee" : S.entryDrinkName(e)}</strong>${e.undone ? html` <span class="dash-meta">· undone</span>` : ""}${multi ? html` <span class="dash-meta">· ${branchShort(S.branch(e.cafeId))}</span>` : ""}</td>
+          <td data-th="Plan">${e.type === "pass-sale" ? "Pass" : e.type === "event-cup" ? "Gathering" : "Pack"}</td>
+          <td data-th="Menu price" class="num dsh-r">${list ? fmt.rs(list) : "–"}</td>
+          <td data-th="They paid" class="num dsh-r"><strong>${paid}</strong></td>
+          <td data-th="Served by">${S.staffMember(e.staffId)?.name || (e.orderId ? "Pickup" : "–")}</td>
+        </tr>`;
+      };
+      function nextGatheringHtml() {
+        const g = S.gatheringStats(session.brandId, scope());
+        const x = g.upcoming[0];
+        if (!x) return html`<section class="dash-card dsh-side-card" aria-labelledby="pd-next-h">
+          <h2 class="dash-h3" id="pd-next-h">Next gathering</h2>
+          <p class="dash-meta">No gatherings booked here yet. Tell us your quiet hours under Gatherings below and we’ll find a host.</p>
+        </section>`;
+        const when = `${new Date(x.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${fmt.time(x.at)}`;
+        return html`<section class="dash-card dsh-side-card dsh-next" aria-labelledby="pd-next-h">
+          <div class="dsh-next__art">${raw(LCC.drawings.svg(LCC.drawings.kindFor(x)))}</div>
+          <div class="dsh-next__body">
+            <p class="dash-meta">Next gathering</p>
+            <h2 class="dash-h3" id="pd-next-h">${x.title}</h2>
+            <p class="dash-meta num">${scope() || branches().length === 1 ? "Here" : branchShort(x.cafe)}, ${when}</p>
+            <div class="dsh-progress" role="progressbar" aria-label="Seats booked" aria-valuemin="0" aria-valuemax="${x.seats}" aria-valuenow="${x.taken}"><span style="--v:${(x.taken / x.seats).toFixed(3)}"></span></div>
+            <p class="dash-meta num"><strong>${x.taken} of ${x.seats} seats</strong> booked, ${pl(x.taken, "coffee")} to pour</p>
+          </div>
+        </section>`;
+      }
+      function offerCardHtml() {
+        const o = S.memberOffer(session.brandId);
+        const sel = (v, cur) => (v === cur ? raw("selected") : "");
+        const appliesKey = Array.isArray(o.appliesTo) ? "espresso" : "all";
+        return html`<section class="dash-card dsh-side-card" aria-labelledby="pd-offer-h">
+          <h2 class="dash-h3" id="pd-offer-h">Your member offer</h2>
+          <p class="dash-meta"><strong data-offer-text>${o.text}</strong>, one a day per member. You set this, and you can change it any time.</p>
+          ${owner() ? html`<button type="button" class="dash-btn dash-btn--block" data-offer-toggle aria-expanded="${offerOpen}" aria-controls="pd-offer-form">${offerOpen ? "Done" : "Change the offer"}</button>
+            <form class="dsh-offer" id="pd-offer-form" data-offer-form ${offerOpen ? "" : raw("hidden")}>
+              <label class="field"><span class="field__label">Off</span><span class="select"><select class="input" name="percent" data-offer>${[10, 15, 20, 25, 30].map((n) => html`<option value="${n}" ${sel(n, o.percent)}>${n}%</option>`)}</select></span></label>
+              <label class="field"><span class="field__label">Drinks</span><span class="select"><select class="input" name="applies" data-offer><option value="all" ${sel("all", appliesKey)}>Every drink</option><option value="espresso" ${sel("espresso", appliesKey)}>Espresso and milk drinks</option></select></span></label>
+              <label class="field"><span class="field__label">Hours</span><span class="select"><select class="input" name="hours" data-offer><option value="all" ${sel("all", offerHoursKey(o.hours))}>All day</option><option value="quiet" ${sel("quiet", offerHoursKey(o.hours))}>Quiet hours, 4–7 pm</option><option value="morning" ${sel("morning", offerHoursKey(o.hours))}>Mornings, 7–11 am</option></select></span></label>
+              <p class="dash-meta">Saved as you change it. Your counters and the member app use it at once.</p>
+            </form>` : html`<p class="dash-meta">Only the owner can change it.</p>`}
+        </section>`;
+      }
       function liveHtml() {
         const t = S.brandToday(session.brandId, scope());
         const feed = S.liveFeed(session.brandId, scope()).slice(0, 40);
         const multi = !scope() && branches().length > 1;
-        return html`<section class="pd-section">
-          ${head("Live", `${scopeLabel()} · this month, and today as it happens.`)}
-          ${gatheringsHtml()}
+        const target = scope() || session.brandId;
+        const money = S.brandMoney(session.brandId, scope());   // the same figure as Money
+        const split = LCC.ledger.passPackSplit(target);
+        const fresh = LCC.ledger.newCustomers(target);
+        const gs = S.gatheringStats(session.brandId, scope());
+        const days = cupsByDay();
+        const memberCups = split.pass.cups + split.pack.cups;
+        const now = new Date();
+        const latest = LCC.ledger.ledgerFor({ cafeId: scope() || session.brandId, from: new Date(now.getFullYear(), now.getMonth(), 1).getTime(), types: ["redeem", "pass-sale", "event-cup"] }).reverse();
+        const rates = [...new Set(money.rates.map((r) => `${Math.round(r.rate * 100)}%`))].join(" · ");
+        return html`<section class="dsh-page" aria-labelledby="pd-h">
+          <header class="dsh-page__head">
+            <div>
+              <h1 class="dash-h1" id="pd-h">${MONTH(Date.now())} so far</h1>
+              <p class="dash-meta num">1 to ${now.getDate()} ${MONTH(Date.now())} · ${scopeLabel()} · from Three Pours members</p>
+            </div>
+            <button type="button" class="dash-btn dash-btn--ink dsh-head-btn" data-pdf>${icon("download", { size: 18 })}Statement</button>
+          </header>
+          <div class="dsh-top">
+            <div class="dsh-owe theme-dark">
+              <p class="dsh-owe__label">We owe you</p>
+              <p class="dash-money dsh-owe__money num">${ui.money(money.earned)}</p>
+              <p class="dsh-owe__line num">${[split.pack.cups ? `${pl(split.pack.cups, "pack cup")} at ${rates}` : "", money.paidCount ? `${pl(money.paidCount, "paid order")} less the ${money.feePct}% fee` : ""].filter(Boolean).join(" and ") || "Nothing owed yet"} · ${money.paidThisMonth ? `paid on ${fmt.longDate(money.paidThisMonth)}` : `next payout ${fmt.longDate(money.nextAt)}`}</p>
+              ${gs.owed ? html`<p class="dsh-owe__line num">Gathering coffees, ${fmt.rs(gs.owed)} this month, are paid separately.</p>` : ""}
+            </div>
+            <div class="dash-card dsh-stats">
+              <div><p class="dash-label">Member cups</p><p class="dash-money dsh-stat num">${fmt.num(memberCups)}</p><p class="dash-meta num">${fmt.num(split.pass.cups)} Pass, ${fmt.num(split.pack.cups)} pack${gs.served ? ` · ${pl(gs.served, "gathering coffee")}` : ""}</p></div>
+              <div><p class="dash-label">New customers</p><p class="dash-money dsh-stat num">${fmt.num(fresh.count)}</p><p class="dash-meta">First time at your café</p></div>
+              <div><p class="dash-label">Discount you gave</p><p class="dash-money dsh-stat num">${ui.money(split.pass.discount)}</p><p class="dash-meta num">on ${pl(split.pass.cups, "Pass coffee")}</p></div>
+            </div>
+          </div>
+          <div class="dsh-cols">
+            <div class="dsh-col">
+              <section class="dash-card dsh-chart" aria-labelledby="pd-chart-h">
+                <div class="dsh-card-head">
+                  <div><h2 class="dash-h2" id="pd-chart-h">Member cups by day</h2><p class="dash-meta">Point at a bar, tap it or tab to it to read it.</p></div>
+                  <div class="dash-seg" role="group" aria-label="Show">${[["all", "All"], ["member", "Member cups"], ["gather", "Gatherings"]].map(([v, l]) => html`<button type="button" data-chart-mode="${v}" aria-pressed="${chartMode === v}">${l}</button>`)}</div>
+                </div>
+                <div data-chart>${chartHtml(days)}</div>
+                <ul class="dsh-legend" role="list"><li><span class="dsh-key dsh-key--m"></span>Member cups (Pass and pack)</li><li><span class="dsh-key dsh-key--g"></span>Gathering coffees</li></ul>
+              </section>
+              <section class="dash-card dsh-latest" aria-labelledby="pd-latest-h">
+                <div class="dsh-card-head"><h2 class="dash-h2" id="pd-latest-h">Latest member cups</h2><span class="dash-meta num">${pl(latest.length, "cup")} this month</span></div>
+                ${latest.length ? html`<table class="dsh-table"><thead><tr><th>When</th><th>Member</th><th>Drink</th><th>Plan</th><th class="dsh-r">Menu price</th><th class="dsh-r">They paid</th><th>Served by</th></tr></thead>
+                  <tbody>${latest.slice(0, 6).map((e) => cupRow(e, multi))}</tbody></table>` : html`<p class="dash-meta">No member cups yet this month.</p>`}
+              </section>
+            </div>
+            <aside class="dsh-col dsh-col--side" aria-label="Gathering and offer">
+              ${nextGatheringHtml()}
+              ${offerCardHtml()}
+            </aside>
+          </div>
+          <h2 class="dash-h2 dsh-sub">Rate step and payouts</h2>
           ${monthCardHtml()}
-          <h3 class="eyebrow">Today</h3>
+          <h2 class="dash-h2 dsh-sub">Gatherings</h2>
+          ${gatheringsHtml()}
+          <h2 class="dash-h2 dsh-sub">Today</h2>
           <div class="pd-stats">
             ${stat("Cups today", fmt.num(t.cups), `${t.members} ${t.members === 1 ? "member" : "members"}`)}
-            <div class="pd-stat"><p class="t-micro t-faint">Payout today</p><p class="pd-stat__value num">${fmt.rs(t.payout)}</p><p class="t-small t-faint">pack cups at this month’s rate step, plus paid orders</p><p class="t-small t-faint num">This month: ${fmt.rs(S.brandMoney(session.brandId, scope()).earned)}</p></div>
+            <div class="pd-stat"><p class="t-micro t-faint">Payout today</p><p class="pd-stat__value num">${fmt.rs(t.payout)}</p><p class="t-small t-faint">pack cups at this month’s rate step, plus paid orders</p><p class="t-small t-faint num">This month: ${fmt.rs(money.earned)}</p></div>
             ${stat("Pickup orders", fmt.num(t.pickups), t.pickupsOpen ? `${t.pickupsOpen} still open` : "none open")}
             ${stat("Undos", fmt.num(t.undos), "cups given back")}
             ${stat("“Not you” reports", fmt.num(t.reports), t.reports ? "for you to check" : "none today")}
           </div>
           ${multi ? html`<div class="pd-table pd-table--3" role="table" aria-label="Today by branch">
             <div class="pd-table__row pd-table__row--head" role="row"><span role="columnheader">Branch</span><span role="columnheader">Cups</span><span role="columnheader">Pickups</span><span role="columnheader">Payout today</span></div>
-            ${branches().map((c) => { const x = S.brandToday(session.brandId, c.id); return html`<div class="pd-table__row" role="row"><span role="cell">${branchShort(c)}</span><span role="cell" class="num">${fmt.num(x.cups)}</span><span role="cell" class="num">${fmt.num(x.pickups)}</span><span role="cell" class="num">${fmt.rs(x.payout)}</span></div>`; })}
-            <div class="pd-table__row pd-table__row--foot" role="row"><span role="cell">All branches</span><span role="cell" class="num">${fmt.num(t.cups)}</span><span role="cell" class="num">${fmt.num(t.pickups)}</span><span role="cell" class="num"><strong>${fmt.rs(t.payout)}</strong></span></div>
+            ${branches().map((c) => { const x = S.brandToday(session.brandId, c.id); return html`<div class="pd-table__row" role="row"><span role="cell" data-th="Branch">${branchShort(c)}</span><span role="cell" data-th="Cups" class="num">${fmt.num(x.cups)}</span><span role="cell" data-th="Pickups" class="num">${fmt.num(x.pickups)}</span><span role="cell" data-th="Payout today" class="num">${fmt.rs(x.payout)}</span></div>`; })}
+            <div class="pd-table__row pd-table__row--foot" role="row"><span role="cell">All branches</span><span role="cell" data-th="Cups" class="num">${fmt.num(t.cups)}</span><span role="cell" data-th="Pickups" class="num">${fmt.num(t.pickups)}</span><span role="cell" data-th="Payout today" class="num"><strong>${fmt.rs(t.payout)}</strong></span></div>
           </div>` : ""}
           <h3 class="eyebrow">As it happens</h3>
           <ol class="pd-feed" role="list" aria-live="polite" aria-relevant="additions">
@@ -486,7 +638,7 @@
                   <div><p class="t-micro t-faint">Member cups</p>
                     <p class="t-small">${paused ? `Paused until ${fmt.time(c.pausedUntil)}` : "Taking member cups"}</p>
                     ${paused ? html`<button type="button" class="btn btn--secondary btn--compact" data-resume="${c.id}" data-fk="resume-${c.id}">Resume now</button>`
-                      : html`<button type="button" class="btn btn--secondary btn--compact" data-pause="${c.id}" data-fk="pause-${c.id}">Pause for 30 minutes</button>`}</div>
+                      : html`<button type="button" class="btn btn--secondary btn--compact" data-pause="${c.id}" data-fk="pause-${c.id}">Pause ${branchShort(c)} for 30 minutes</button>`}</div>
                   <label class="field"><span class="t-micro t-faint">Busy level</span>
                     <span class="select"><select class="input" data-busy="${c.id}" data-fk="busy-${c.id}">${BUSY.map((x) => html`<option value="${x.id}" ${(c.busyMode === "auto" ? "auto" : c.status) === x.id ? raw("selected") : ""}>${x.id === "auto" ? `Auto (now ${fmt.statusLabel(c.status).toLowerCase()})` : x.label}</option>`)}</select></span></label>
                   <fieldset class="pd-hours"><legend class="t-micro t-faint">Opening hours</legend>
@@ -598,7 +750,7 @@
                   ${s.pin ? (editingPin === s.id
                     ? html`<form class="pd-inline" data-pinform="${c.id}" data-staff="${s.id}"><label class="sr-only" for="pin-${s.id}">New PIN for ${s.name}</label><input class="input num pd-pininput" id="pin-${s.id}" name="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><button type="submit" class="btn btn--secondary btn--compact">Save</button></form>`
                     : html`<span class="t-small t-faint num">PIN ••••</span><button type="button" class="btn btn--link" data-editpin="${s.id}" data-fk="pin-${s.id}">Change PIN</button>`) : ""}
-                  <button type="button" class="btn btn--link" data-rmstaff="${c.id}" data-staff="${s.id}" aria-label="Remove ${s.name}" data-fk="rm-${s.id}">Remove</button>
+                  <button type="button" class="btn btn--link" data-rmstaff="${c.id}" data-staff="${s.id}" data-fk="rm-${s.id}">Remove ${s.name}</button>
                 </li>`)}
               </ul>
               ${addingStaff === c.id ? html`<form class="pd-addstaff" data-addstaff="${c.id}" novalidate>
@@ -626,7 +778,25 @@
       const onClick = (e) => {
         const t = e.target;
         const tab = t.closest("[data-section]");
-        if (tab) return showSection(tab.dataset.section);
+        if (tab) return showSection(tab.dataset.section, { focus: true });
+        if (t.closest("[data-nav-toggle]")) return setNav(!navOpen);
+        if (t.closest("[data-nav-close]")) { setNav(false); return $("[data-nav-toggle]", el)?.focus(); }
+        const cm = t.closest("[data-chart-mode]");
+        if (cm) {
+          chartMode = cm.dataset.chartMode;
+          $$("[data-chart-mode]", el).forEach((b) => b.setAttribute("aria-pressed", b === cm));
+          $("[data-chart]", el).innerHTML = chartHtml(cupsByDay()).s;
+          return;
+        }
+        const day = t.closest("[data-day]");
+        if (day) return readDay(day);
+        if (t.closest("[data-offer-toggle]")) {
+          offerOpen = !offerOpen;
+          const b = t.closest("[data-offer-toggle]"); b.setAttribute("aria-expanded", offerOpen); b.textContent = offerOpen ? "Done" : "Change the offer";
+          const f = $("#pd-offer-form", el); f.hidden = !offerOpen;
+          if (offerOpen) f.elements.percent.focus();
+          return;
+        }
         if (t.closest("[data-signout]")) return lock();
         const pz = t.closest("[data-pause]");
         if (pz) { A.pauseMemberCups(pz.dataset.pause, 30); paint(); return ui.toast(`Member cups paused at ${branchShort(S.branch(pz.dataset.pause))} until ${fmt.time(S.branch(pz.dataset.pause).pausedUntil)}.`); }
@@ -726,7 +896,15 @@
           renderAll(); return ui.toast(`${res.branch.label} added. Its counter setup code is ${res.branch.setupCode}.`, { duration: 4200 });
         }
       };
+      /** Read one bar of the chart (hover, focus or tap). */
+      function readDay(btn) {
+        $$("[data-day].is-on", el).forEach((b) => b.classList.remove("is-on"));
+        btn.classList.add("is-on");
+        const r = $("[data-chart-read]", el); if (r) r.textContent = btn.dataset.say + ".";
+      }
+      const onOver = (e) => { const d = e.target.closest?.("[data-day]"); if (d) readDay(d); };
       const onKeydown = (e) => {
+        if (e.key === "Escape" && navOpen) { setNav(false); return $("[data-nav-toggle]", el)?.focus(); }
         const tab = e.target.closest?.("[data-section]");
         if (!tab) return;
         const ids = SECTIONS.map((x) => x.id);
@@ -741,6 +919,8 @@
       el.addEventListener("change", onChange);
       el.addEventListener("submit", onSubmit);
       el.addEventListener("keydown", onKeydown);
+      el.addEventListener("pointerover", onOver);
+      el.addEventListener("focusin", onOver);
 
       // Live data: repaint the sections that read it
       const mineBranch = (id) => session && scopeIds().includes(id);
@@ -748,7 +928,7 @@
       const offs = [
         store.on("redeem", ({ entry }) => repaintIf(mineBranch(entry.cafeId), ["live", "money", "insights", "members"])),
         store.on("undo", ({ entry }) => repaintIf(mineBranch(entry.cafeId), ["live", "money", "insights", "members"])),
-        store.on("passSale", ({ entry }) => repaintIf(mineBranch(entry.cafeId), ["live", "insights"])),
+        store.on("passSale", ({ entry }) => repaintIf(mineBranch(entry.cafeId), ["live", "money", "insights"])),
         store.on("report", ({ report }) => {
           if (!mineBranch(report.branchId)) return;
           repaintIf(true, ["live"]);
@@ -761,7 +941,7 @@
         store.on("cafe:status", ({ cafeId }) => repaintIf(mineBranch(cafeId), ["rules"])),
         store.on("cafe:pause", ({ cafeId }) => repaintIf(mineBranch(cafeId), ["rules"])),
         store.on("profile", () => repaintIf(!!session, ["members"])),
-        store.on("tick", () => { if (session && section === "live") paint(); }),
+        store.on("tick", () => { if (session && section === "live" && !el.contains(document.activeElement?.closest?.("form, [data-chart]"))) paint(); }),
         store.on("snapshot", () => { if (session) paint(); }),
         // Tickets and check-ins (Community-first pass)
         store.on("ledger", ({ entries }) => { if (session && section === "live" && entries.some((e) => (e.type === "ticket" || e.type === "event-cup") && mineBranch(e.cafeId)) && !el.contains(document.activeElement?.closest?.("form"))) paint(); }),
@@ -781,6 +961,8 @@
         el.removeEventListener("change", onChange);
         el.removeEventListener("submit", onSubmit);
         el.removeEventListener("keydown", onKeydown);
+        el.removeEventListener("pointerover", onOver);
+        el.removeEventListener("focusin", onOver);
       };
     },
   });

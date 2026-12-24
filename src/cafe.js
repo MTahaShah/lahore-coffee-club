@@ -138,34 +138,45 @@
         const sub = paused ? "Member cups are off" : open.label.replace(/^Open /, "").replace(/^Closed, /, "");
         return html`<span class="ct-status" data-state="${paused ? "paused" : open.open ? "open" : "closed"}"><span class="ct-status__dot" aria-hidden="true"></span><strong>${word}</strong><span class="t-faint">· ${sub}</span></span>`;
       }
+      /** The busy control: Quiet, Moderate, Packed and Auto (setBusyMode, synced as cafe:status). */
+      const BUSY = [["quiet", "Quiet"], ["moderate", "Moderate"], ["packed", "Packed"], ["auto", "Auto"]];
+      function busyHtml() {
+        const c = branch();
+        const now = c.busyMode === "auto" ? "auto" : c.status;
+        return html`${BUSY.map(([id, label]) => html`<button type="button" class="ct-busy__opt" data-busy-set="${id}" aria-pressed="${now === id}">${id === "auto"
+          ? html`<span class="ct-busy__auto" aria-hidden="true">${icon("clock", { size: 16 })}</span>${label}${now === "auto" ? html`<span class="sr-only">, now ${fmt.statusLabel(c.status).toLowerCase()}</span>` : ""}`
+          : html`<span class="tp-dot" data-status="${id}" aria-hidden="true"></span>${label}`}</button>`)}`;
+      }
       function headHtml() {
-        const b = brand();
+        const on = staffOn() && !switching ? staffOn() : null;
+        const name = heading();
         return html`<header class="ct-head">
           <div class="ct-head__id">
-            <span class="monogram" aria-hidden="true">${b.monogram}</span>
-            <div>
-              <h1 class="ct-name">${heading()}</h1>
+            ${ui.logo("mark", { cls: "ct-mark" })}
+            <div class="ct-head__words">
+              <h1 class="ct-name${name.split(/\s+/).length > 5 ? " ct-name--long" : ""}">${name}</h1>
               <p class="ct-head__status" data-status aria-live="polite">${statusLine()}</p>
             </div>
           </div>
-          <div class="ct-shift" role="group" aria-label="Counter">
-            ${staffOn() && !switching ? html`<span class="ct-shift__who">At counter: <strong>${staffOn().name}</strong></span>
-              <button type="button" class="btn btn--secondary btn--compact" data-switch-staff>Switch staff</button>` : ""}
-            <button type="button" class="btn btn--link ct-shift__exec" data-exec>Executive</button>
-          </div>
+          <div class="ct-busy" role="group" aria-label="How busy is it?" data-busy-group>${busyHtml()}</div>
+          ${on ? html`<button type="button" class="dash-pill ct-lock" data-switch-staff aria-label="${on.name} is on the counter. Lock and switch staff">${icon("lock", { size: 18 })}<span>${on.name}, lock</span></button>` : ""}
         </header>`;
       }
       function paintHead() {
         const st = $("[data-status]", el);
         if (st) st.innerHTML = statusLine().s;
+        const bg = $("[data-busy-group]", el);
+        if (bg && !bg.contains(document.activeElement)) bg.innerHTML = busyHtml().s;
       }
       function footHtml() {
+        const on = staffOn();
         return html`<footer class="ct-foot">
           ${LCC.sync ? html`<div class="ct-foot__sync">${LCC.sync.pill()}<span class="t-micro t-faint num">Room ${LCC.sync.room}</span></div>` : ""}
           <div class="ct-foot__acts">
-            ${LCC.sync ? html`<button type="button" class="btn btn--secondary btn--compact" data-pair>Pair a phone</button>` : ""}
-            <button type="button" class="btn btn--secondary btn--compact" data-manager>Manager</button>
-            <button type="button" class="btn btn--link" data-end-shift>End ${staffOn()?.name || ""}’s shift</button>
+            ${LCC.sync ? html`<button type="button" class="dash-pill" data-pair>Pair a phone</button>` : ""}
+            <button type="button" class="dash-pill" data-manager>Manager</button>
+            <button type="button" class="dash-pill" data-exec>Executive</button>
+            ${on ? html`<button type="button" class="dash-pill" data-end-shift>End ${on.name}’s shift</button>` : ""}
           </div>
         </footer>`;
       }
@@ -234,29 +245,40 @@
          --------------------------------------------------------------- */
       function counterHtml() {
         return html`<div class="ct-counter" data-view="${view}">
-          <form class="ct-field" data-find novalidate>
-            <div class="ct-field__top">
-              <label class="ct-field__label" for="ct-q" data-q-label>${fieldLabel()}</label>
-              <span class="ct-field__links">
-                ${mode === "code"
-                  ? html`<button type="button" class="btn btn--link" data-mode="number">Back to member number</button>`
-                  : html`<button type="button" class="btn btn--link" data-mode="${mode === "name" ? "number" : "name"}">${mode === "name" ? "Use the keypad" : "Search by name"}</button>
-                         <button type="button" class="btn btn--link" data-mode="code">Enter 6-digit code</button>`}
-              </span>
+          <div class="ct-main">
+            <section class="dash-card ct-find" aria-labelledby="ct-find-h">
+              <div class="ct-find__head">
+                <h2 class="ct-find__title" id="ct-find-h">${canScan ? "Scan the member’s Pass" : "Find the member"}</h2>
+                <p class="dash-meta">${canScan ? "Or type their number if the phone is dead." : "Ask for their number, or the code under their QR."}</p>
+              </div>
+              <form class="ct-field" data-find novalidate>
+                <div class="ct-field__top">
+                  <label class="ct-field__label" for="ct-q" data-q-label>${fieldLabel()}</label>
+                  <span class="ct-field__links">
+                    ${mode === "code"
+                      ? html`<button type="button" class="btn btn--link" data-mode="number">Back to member number</button>`
+                      : html`<button type="button" class="btn btn--link" data-mode="${mode === "name" ? "number" : "name"}">${mode === "name" ? "Use the keypad" : "Search by name"}</button>
+                             <button type="button" class="btn btn--link" data-mode="code">Enter 6-digit code</button>`}
+                  </span>
+                </div>
+                <div class="ct-field__row">
+                  <input class="ct-q num" id="ct-q" data-q value="${query}" autocomplete="off" autocorrect="off" spellcheck="false"
+                    inputmode="${mode === "name" ? "text" : "none"}" ${mode === "code" ? raw('maxlength="6"') : ""}
+                    placeholder="${mode === "code" ? "000 000" : mode === "name" ? "Name or phone" : "42"}" aria-describedby="ct-q-hint">
+                  <button type="button" class="dash-btn ct-scan" data-scan ${canScan ? "" : raw("hidden")}>${icon("qr")}<span>Scan Pass</span></button>
+                </div>
+                <p class="dash-meta" id="ct-q-hint" data-q-hint>${fieldHint()}</p>
+              </form>
+            </section>
+            <section class="ct-panel" aria-live="polite" aria-label="Member" data-panel></section>
+            <div class="ct-pad" role="group" aria-label="Keypad">
+              ${KEYS.map((k) => html`<button type="button" class="ct-key${k.length > 1 ? " ct-key--fn" : ""}" data-key="${k}" aria-label="${k === "del" ? "Delete" : k === "clear" ? "Clear" : k}">${k === "del" ? icon("arrowLeft", { size: 24 }) : k === "clear" ? "Clear" : k}</button>`)}
             </div>
-            <div class="ct-field__row">
-              <input class="ct-q num" id="ct-q" data-q value="${query}" autocomplete="off" autocorrect="off" spellcheck="false"
-                inputmode="${mode === "name" ? "text" : "none"}" ${mode === "code" ? raw('maxlength="6"') : ""}
-                placeholder="${mode === "code" ? "000 000" : mode === "name" ? "Name or phone" : "42"}" aria-describedby="ct-q-hint">
-              <button type="button" class="btn btn--secondary ct-scan" data-scan ${canScan ? "" : raw("hidden")}>${icon("qr")}<span>Scan pass</span></button>
-            </div>
-            <p class="t-small t-faint" id="ct-q-hint" data-q-hint>${fieldHint()}</p>
-          </form>
-          <section class="ct-panel" aria-live="polite" aria-label="Member" data-panel></section>
-          <div class="ct-pad" role="group" aria-label="Keypad">
-            ${KEYS.map((k) => html`<button type="button" class="ct-key${k.length > 1 ? " ct-key--fn" : ""}" data-key="${k}" aria-label="${k === "del" ? "Delete" : k === "clear" ? "Clear" : k}">${k === "del" ? icon("arrowLeft", { size: 24 }) : k === "clear" ? "Clear" : k}</button>`)}
           </div>
-          <section class="ct-recent" aria-labelledby="ct-recent-h" data-recent></section>
+          <aside class="ct-side" aria-label="Charge and today">
+            <section class="dash-card ct-charge" aria-live="polite" data-charge-card></section>
+            <section class="dash-card ct-served" aria-labelledby="ct-recent-h" data-recent></section>
+          </aside>
         </div>`;
       }
       const fieldLabel = () => (mode === "code" ? "6-digit code" : mode === "name" ? "Name or last 4 digits of phone" : "Member number");
@@ -271,20 +293,26 @@
         if (box) box.dataset.view = next;
         paintPanel();
       }
+      function paintChargeCard() {
+        const box = $("[data-charge-card]", el);
+        if (box) box.innerHTML = chargeCardHtml().s;
+      }
 
       function paintPanel({ focus = false } = {}) {
         const panel = $("[data-panel]", el);
         if (!panel) return;
         if (view === "verify" && verify) {
           panel.innerHTML = verifyHtml().s;
+          paintChargeCard();
           if (focus) $("#ct-phone4", panel)?.focus({ preventScroll: false });
           return;
         }
         if (view === "member" && member()) panel.innerHTML = memberHtml().s;
         else if (view === "done" && done) panel.innerHTML = doneHtml().s;
         else panel.innerHTML = resultsHtml().s;
+        paintChargeCard();
         if (focus) {
-          const target = view === "member" ? $("[data-redeem]:not([disabled]), [data-apply-pass]", panel) || $("[data-back]", panel) : view === "done" ? $("[data-friend-cup]", panel) || $("[data-next]", panel) : null;
+          const target = view === "member" ? $("[data-redeem]:not([disabled]), [data-apply-pass]:not([disabled])", el) || $("[data-back]", panel) : view === "done" ? $("[data-friend-cup]", el) || $("[data-next]", el) : null;
           target?.focus({ preventScroll: false });
         }
       }
@@ -319,20 +347,20 @@
       function verifyHtml() {
         const m = S.member(verify.memberId);
         return html`<article class="ct-card enter" aria-labelledby="ct-who">
-          <div class="ct-card__who">
-            ${ui.avatar(m, { size: 72 })}
-            <div>
+          <div class="dash-card ct-who">
+            ${ui.avatar(m, { size: 64 })}
+            <div class="ct-who__main">
               <h2 class="ct-card__name" id="ct-who">${S.fullName(m)}</h2>
-              <p class="ct-card__meta num">${fmt.lcc(m.memberNo)} · ${S.passTier(m).name}</p>
+              <p class="dash-meta num">${fmt.lcc(m.memberNo)} · ${S.passTier(m).name}</p>
             </div>
           </div>
-          <form class="ct-verify" data-verify novalidate>
+          <form class="dash-card ct-verify" data-verify novalidate>
             <label class="ct-field__label" for="ct-phone4">Last 4 digits of their phone</label>
             <input class="ct-q num ct-verify__input" id="ct-phone4" data-phone4 value="${verify.digits}" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"
               aria-describedby="ct-phone4-hint${verify.error ? " ct-phone4-err" : ""}" ${verify.error ? raw('aria-invalid="true"') : ""}>
             <p class="t-small t-faint" id="ct-phone4-hint">They told you their number, so check the phone on their account. The keypad works too.</p>
             ${verify.error ? html`<div class="ct-refuse" role="alert" id="ct-phone4-err">${icon("info", { size: 22 })}<p class="ct-refuse__title">${verify.error}</p></div>` : ""}
-            <button type="submit" class="btn btn--primary btn--block ct-redeem">Check</button>
+            <button type="submit" class="dash-btn dash-btn--ink dash-btn--block">Check</button>
           </form>
           <button type="button" class="btn btn--link" data-back>Not ${m.firstName}? Back to the keypad</button>
         </article>`;
@@ -416,41 +444,68 @@
         const member = S.memberPrice(p.price, branch().id, item.id);
         return { list: p.price, member, extras, charge: member + extras, covered: member < p.price };
       }
-      const pricesText = (q) => `List ${fmt.rs(q.list)} · Member price ${fmt.rs(q.member)}`;
-      const chargeHtml = (q) => html`Charge <strong>${fmt.rs(q.charge)}</strong>${q.extras ? html` <span class="t-small t-muted">(${fmt.rs(q.member)} + extras ${fmt.rs(q.extras)})</span>` : ""}`;
-      function paintCharge() {
-        const q = passQuote();
-        if (!q) return;
-        const pr = $("[data-pass-prices]", el); if (pr) pr.textContent = pricesText(q);
-        const ch = $("[data-charge]", el); if (ch) ch.innerHTML = chargeHtml(q).s;
+      function paintCharge() { paintChargeCard(); }
+      /** Today's state in a few words, beside the member's name. */
+      function todayWord(chk) {
+        if (chk.pass) {
+          const ps = chk.pass;
+          if (ps.ok) return ps.state === "second" ? `Second coffee: ready · ${ps.allowance || ""}`.replace(/ · $/, "") : "Today’s coffee: ready";
+          return ps.state === "used" ? "Today’s coffee: used" : ps.title;
+        }
+        if (chk.ok) return `${fmt.cups(chk.cupsHere)} usable here`;
+        return ""; // the refusal card below says why
+      }
+      /** The right-hand card: what to charge (Pass), the cup (packs), or why not. No money for packs. */
+      function chargeCardHtml() {
+        if (view === "done" && done) return doneSideHtml();
+        if (view !== "member" || !member()) {
+          return html`<p class="dash-label">Charge</p><p class="dash-meta">The amount to charge shows here once you find a Pass member. Cup pack members show the cup instead.</p>`;
+        }
+        const m = member();
+        const chk = S.counterCheck(m.id, branch().id);
+        const pass = passState(chk);
+        const b = brand();
+        const item = drink ? S.menuItem(b.id, drink.drinkId) : null;
+        if (pass && chk.pass) {
+          const ps = chk.pass;
+          if (!ps.ok) return html`<p class="dash-label">Charge</p><p class="ct-charge__big">Full price</p>
+            <p class="dash-meta num">${ps.title}. ${ps.line}</p>`;
+          if (!item) return html`<p class="dash-label">Charge</p><p class="dash-meta">Pick the drink.</p>`;
+          const q = passQuote();
+          const pct = Math.round((1 - q.member / q.list) * 100);
+          return html`<div class="ct-charge__top"><p class="dash-label">Charge</p><p class="ct-charge__big num" data-charge>${fmt.rs(q.charge)}</p></div>
+            <dl class="ct-charge__rows num">
+              <div><dt>${S.drinkLabel(item, drink.temp)}</dt><dd>${fmt.rs(q.list)}</dd></div>
+              <div><dt>Member price${q.covered ? `, ${pct}% off` : ""}</dt><dd>${q.covered ? `− ${fmt.rs(q.list - q.member)}` : "Not in today’s offer"}</dd></div>
+              <div><dt>Extras</dt><dd>${fmt.rs(q.extras)}</dd></div>
+            </dl>
+            ${q.covered ? "" : html`<p class="dash-meta">Not in today’s member offer. Ring this one up at the menu price.</p>`}
+            <button type="button" class="dash-btn dash-btn--ink dash-btn--block" data-apply-pass aria-describedby="ct-who" ${q.covered ? "" : raw("disabled")}>${ps.state === "second" ? "Apply member price · second cup" : "Apply member price"}</button>
+            <p class="dash-meta">Tax is in the price.</p>`;
+        }
+        if (chk.ok && item) {
+          const band = S.planBand(chk.plan.plan);
+          const p = S.drinkPrice(b.id, item, drink.temp, band);
+          return html`<div class="ct-charge__top"><p class="dash-label">Cup</p><p class="ct-charge__big">1 cup</p></div>
+            <dl class="ct-charge__rows">
+              <div><dt>${S.drinkLabel(item, drink.temp)}</dt><dd>${bandName(p)}</dd></div>
+              <div><dt>Plan</dt><dd>${p.included ? "Included" : "Cup + top-up · pay at counter"}</dd></div>
+            </dl>
+            ${p.included ? "" : html`<p class="dash-meta">${coverNote(m, p)}</p>`}
+            <button type="button" class="dash-btn dash-btn--ink dash-btn--block" data-redeem aria-describedby="ct-who">Redeem 1 cup</button>
+            <p class="dash-meta">Nothing to charge for the cup itself.</p>`;
+        }
+        if (!chk.ok && !pass) return html`<p class="dash-label">Not today</p><p class="ct-charge__why">${chk.title}</p><p class="dash-meta">${chk.line}</p>`;
+        return html`<p class="dash-label">Charge</p><p class="dash-meta">Pick the drink.</p>`;
       }
       /** One clear status (passStatus): "Available today" (Plus: "2 today · 1 left"),
           "Used today at [café] · [time]", "Second cup is for the same visit only."
           Ended and suspended passes show in the refusal box (memberHtml). */
       function passCardHtml(m, chk) {
         const ps = chk.pass;
-        const P = ps.tier;
-        const used = !ps.ok;
         const b = brand();
-        const item = drink ? S.menuItem(b.id, drink.drinkId) : null;
-        const q = passQuote();
-        return html`
-          <p class="ct-pass num">${P.name} · ${b.name}’s member offer: ${S.memberOffer(b.id).text} · ${P.dailyLimit} a day, any café</p>
-          ${used
-            ? html`<div class="ct-refuse" role="status">${icon("info", { size: 22 })}<div><p class="ct-refuse__title num">${ps.title}</p><p class="t-small t-muted">${ps.line}</p></div></div>`
-            : item ? html`
-              <div class="ct-passok" role="status">${icon("check", { size: 22 })}<div><p class="ct-refuse__title">${ps.title}${ps.allowance ? html` <span class="num">· ${ps.allowance}</span>` : ""}</p><p class="t-small t-muted">${ps.line}</p></div></div>
-              <div class="ct-drink">
-                <p class="ct-drink__label t-micro t-faint">${drink.source === "usual" ? "Usual" : drink.source === "app" ? "Chosen in the app" : "Drink"}</p>
-                <p class="ct-drink__name"><span data-drink-name>${S.drinkLabel(item, drink.temp)}</span></p>
-                <p class="t-small t-muted num" data-pass-prices>${pricesText(q)}</p>
-                <button type="button" class="btn btn--link" data-picker aria-expanded="${pickerOpen}" aria-controls="ct-picker">${pickerOpen ? "Hide the menu" : "Change drink"}</button>
-              </div>
-              <div class="ct-mods" data-mods>${modsHtml()}</div>
-              <p class="ct-charge num" data-charge aria-live="polite">${chargeHtml(q)}</p>
-              ${q.covered ? "" : html`<p class="t-small t-muted">Not in today’s member offer. Ring this one up at the menu price.</p>`}
-              <button type="button" class="btn btn--primary btn--block ct-redeem" data-apply-pass aria-describedby="ct-who" ${q.covered ? "" : raw("disabled")}>${ps.state === "second" ? "Apply member price · second cup" : "Apply member price"}</button>
-              <div class="ct-picker" id="ct-picker" ${pickerOpen ? "" : raw("hidden")}>${pickerHtml()}</div>` : ""}`;
+        return html`<p class="dash-meta num ct-offer">${ps.tier.name} · ${b.name}’s member offer: ${S.memberOffer(b.id).text} · ${ps.tier.dailyLimit} a day, any café</p>
+          ${ps.ok ? "" : html`<div class="ct-refuse" role="status">${icon("info", { size: 22 })}<div><p class="ct-refuse__title num">${ps.title}</p><p class="dash-meta">${ps.line}</p></div></div>`}`;
       }
       function applyPassNow() {
         if (!picked || !drink) return;
@@ -479,67 +534,68 @@
 
       function memberHtml() {
         const m = member();
-        const b = brand();
         const chk = S.counterCheck(m.id, branch().id);
         const club = S.club(m.id);
-        const clubLine = [club.number, club.founding && "Founding Member", club.level.id !== "member" && club.level.name].filter(Boolean).join(" · ");
+        const clubLine = [club.founding && "Founding Member", club.level.id !== "member" && club.level.name].filter(Boolean).join(" · ");
         const perks = S.perksAt ? S.perksAt(m.id, branch().id) : [];
         const others = chk.plans.filter((p) => !chk.ok || p.key !== chk.plan.key);
-        const item = drink ? S.menuItem(b.id, drink.drinkId) : null;
-        const band = chk.ok ? S.planBand(chk.plan.plan) : undefined;
-        const price = item ? S.drinkPrice(b.id, item, drink.temp, band) : null;
-        const label = item ? S.drinkLabel(item, drink.temp) : "";
         const waiting = waitingFor(m.id);
         const pass = passState(chk);
+        const canPick = (pass && chk.pass?.ok) || chk.ok;
+        const band = chk.ok ? S.planBand(chk.plan.plan) : undefined;
         return html`<article class="ct-card enter" aria-labelledby="ct-who">
-          ${waiting.map((o) => html`<section class="ct-pickup" aria-label="Pickup waiting">
-            <div class="cv-ticket__top"><p class="eyebrow">Pickup waiting</p><span class="badge">${o.items ? `Table · ${o.items.length}` : o.pay === "cup" ? "Cup" : "Paid"}</span></div>
+          ${waiting.map((o) => html`<section class="dash-card ct-pickup" aria-label="Pickup waiting">
+            <div class="cv-ticket__top"><p class="dash-label">Pickup waiting</p><span class="dash-tag">${o.items ? `Table · ${o.items.length}` : o.pay === "cup" ? "Cup" : "Paid"}</span></div>
             <p class="ct-pickup__drink">${o.items ? `${o.memberName}’s table` : S.pickupDrinkName(o)}</p>
-            <p class="t-small t-muted num">${o.asap ? `ASAP · ${fmt.time(o.pickupAt)}` : fmt.time(o.pickupAt)} · Code ${spaced(S.pickupCode(o))}</p>
+            <p class="dash-meta num">${o.asap ? `ASAP · ${fmt.time(o.pickupAt)}` : fmt.time(o.pickupAt)} · Code ${spaced(S.pickupCode(o))}</p>
             ${stepsHtml(o)}
-            <button type="button" class="btn btn--secondary btn--block" data-advance="${o.id}">${NEXT_LABEL[o.status]}</button>
+            <button type="button" class="dash-btn dash-btn--block" data-advance="${o.id}">${NEXT_LABEL[o.status]}</button>
           </section>`)}
-          <div class="ct-card__who">
-            ${ui.avatar(m, { size: 72 })}
-            <div>
+          <section class="dash-card ct-who">
+            ${ui.avatar(m, { size: 64 })}
+            <div class="ct-who__main">
               <h2 class="ct-card__name" id="ct-who">${S.fullName(m)}</h2>
-              <p class="ct-card__meta num">${fmt.lcc(m.memberNo)} · ${chk.ok ? chk.plan.name : chk.plans.map((p) => p.name).join(" · ") || "No plan yet"}</p>
-              <p class="t-micro t-faint num">${clubLine}</p>
+              <p class="dash-meta num">${fmt.lcc(m.memberNo)} · ${chk.pass ? chk.pass.tier.name.replace(/^Three Pours /, "") : chk.ok ? chk.plan.name : chk.plans.map((p) => p.name).join(" · ") || "No plan yet"}${clubLine ? ` · ${clubLine}` : ""}</p>
             </div>
-          </div>
+            <p class="ct-who__today num">${todayWord(chk)}</p>
+          </section>
           ${pass && chk.pass ? passCardHtml(m, chk) : chk.ok
-            ? html`<p class="ct-card__cups"><span class="num">${chk.cupsHere}</span> ${chk.cupsHere === 1 ? "cup" : "cups"} usable here
-                <span class="t-small t-faint">· Covers ${S.coversLabel(band)} ${chk.plan.plan.type === "explorer" ? `· Cup pack: ${chk.plan.left} left, any café` : chk.plan.plan.type === "brand" ? "· any branch" : chk.plan.bonus ? "· complimentary" : "· reserved here"} · ${chk.plan.plan.type === "explorer" ? `${S.packCupsToday(m.id, chk.plan.cycle)} of ${S.planConfig().packDailyLimit}` : `${chk.usedToday} of ${chk.limit}`} today</span></p>`
-            : html`<div class="ct-refuse" role="alert">${icon("info", { size: 22 })}<div><p class="ct-refuse__title">${chk.title}</p><p class="t-small t-muted">${chk.line}</p></div></div>`}
-          ${others.length && chk.ok ? html`<p class="t-small t-faint num">Also: ${others.map((p) => `${p.name}, ${p.left} left`).join(" · ")}</p>` : ""}
-          ${perks.length ? html`<p class="t-small ct-card__perk">Perk to offer: ${perks.map((p) => p.text).join("; ")}</p>` : ""}
-          ${chk.ok && item ? html`
-            <div class="ct-drink">
-              <p class="ct-drink__label t-micro t-faint">${drink.source === "usual" ? "Usual" : drink.source === "app" ? "Chosen in the app" : "Drink"}</p>
-              <p class="ct-drink__name"><span data-drink-name>${label}</span> <span class="ct-drink__price num">${bandName(price)} · ${priceText(price)}</span></p>
-              <p class="t-small t-muted num" data-drink-note ${price.included ? raw("hidden") : ""}>${coverNote(m, price)}</p>
-              <button type="button" class="btn btn--link" data-picker aria-expanded="${pickerOpen}" aria-controls="ct-picker">${pickerOpen ? "Hide the menu" : "Change drink"}</button>
-            </div>
-            <div class="ct-mods" data-mods>${modsHtml()}</div>
-            <button type="button" class="btn btn--primary btn--block ct-redeem" data-redeem aria-describedby="ct-who">Redeem 1 cup</button>
-            <div class="ct-picker" id="ct-picker" ${pickerOpen ? "" : raw("hidden")}>${pickerHtml()}</div>` : ""}
-          <button type="button" class="btn btn--link" data-back>Not ${m.firstName}? Back to the keypad</button>
+            ? html`<p class="dash-meta num ct-offer">Covers ${S.coversLabel(band)} ${chk.plan.plan.type === "explorer" ? `· Cup pack: ${chk.plan.left} left, any café` : chk.plan.plan.type === "brand" ? "· any branch" : chk.plan.bonus ? "· complimentary" : "· reserved here"} · ${chk.plan.plan.type === "explorer" ? `${S.packCupsToday(m.id, chk.plan.cycle)} of ${S.planConfig().packDailyLimit}` : `${chk.usedToday} of ${chk.limit}`} today</p>`
+            : html`<div class="ct-refuse" role="alert">${icon("info", { size: 22 })}<div><p class="ct-refuse__title">${chk.title}</p><p class="dash-meta">${chk.line}</p></div></div>`}
+          ${others.length && chk.ok ? html`<p class="dash-meta num">Also: ${others.map((p) => `${p.name}, ${p.left} left`).join(" · ")}</p>` : ""}
+          ${perks.length ? html`<p class="dash-meta ct-card__perk">Perk to offer: ${perks.map((p) => p.text).join("; ")}</p>` : ""}
+          ${canPick ? html`<section class="ct-sec" aria-labelledby="ct-drinks-h">
+              <div class="ct-sec__head">
+                <h3 class="dash-h3" id="ct-drinks-h">Which drink?</h3>
+                ${ui.segmented({ name: "cttemp", label: "Hot or iced", value: drink?.temp || "hot", options: [{ value: "hot", label: "Hot" }, { value: "iced", label: "Iced" }] })}
+              </div>
+              ${S.counterMenu(branch().id).length > 12 ? html`<label class="sr-only" for="ct-drink-q">Search the menu</label>
+                <input class="input ct-drink-q" id="ct-drink-q" data-drink-q type="search" placeholder="Search the menu" value="${pickerQuery}" autocomplete="off">` : ""}
+              <div class="ct-tiles" id="ct-picker" data-tiles role="group" aria-label="Drinks available today">${pickerHtml()}</div>
+            </section>
+            <div class="ct-mods" data-mods>${modsHtml()}</div>` : ""}
+          <button type="button" class="btn btn--link ct-back" data-back>Not ${m.firstName}? Back to the keypad</button>
         </article>`;
       }
 
-      /** Free mods as simple choices; paid extras are paid at the counter, never through LCC. */
+      /** Free mods as simple choices; paid extras as tiles (a Pass member sees their price, packs pay at the counter). */
       function modsHtml() {
         const b = brand();
         const temp = drink?.temp || "hot";
-        return html`${(b.mods || []).filter((x) => !x.icedOnly || temp === "iced").map((x) => html`<div class="ct-mod">
-            <span class="ct-mod__label t-small">${x.label}</span>
+        const pass = member() && passState(S.counterCheck(member().id, branch().id));
+        const mods = (b.mods || []).filter((x) => !x.icedOnly || temp === "iced");
+        return html`${mods.length ? html`<div class="ct-modrows">${mods.map((x) => html`<div class="ct-mod">
+            <span class="ct-mod__label">${x.label}</span>
             ${ui.segmented({ name: `ctmod-${x.id}`, label: x.label, value: choices.mods[x.id] || x.default, options: x.options.map((o) => ({ value: o, label: o })) })}
-          </div>`)}
-          ${(b.extras || []).length ? html`<div class="ct-mod">
-            <span class="ct-mod__label t-small">Extras <span class="t-faint">· pay at counter</span></span>
-            <div class="ct-extras" role="group" aria-label="Paid extras, pay at counter">${b.extras.map((x) => html`<button type="button" class="chip" data-extra="${x.id}" aria-pressed="${choices.extras.includes(x.id)}">${x.label}</button>`)}</div>
-          </div>` : ""}
-          <p class="t-micro t-faint">Mods are free. Extras are paid at the counter, not charged through Three Pours.</p>`;
+          </div>`)}</div>` : ""}
+          ${(b.extras || []).length ? html`<section class="ct-sec" aria-labelledby="ct-extras-h">
+            <h3 class="dash-h3" id="ct-extras-h">Extras, full price</h3>
+            <div class="ct-tiles" role="group" aria-label="Paid extras">${b.extras.map((x) => html`<button type="button" class="ct-tile" data-extra="${x.id}" aria-pressed="${choices.extras.includes(x.id)}">
+              <span class="ct-tile__name">${x.label}</span>
+              <span class="ct-tile__price num">${pass ? `+ ${fmt.rs(x.price)}` : "Pay at the counter"}</span>
+            </button>`)}</div>
+          </section>` : ""}
+          <p class="dash-meta">Mods are free. Extras are paid at the counter, not through Three Pours.</p>`;
       }
       function paintMods() {
         const box = $("[data-mods]", el);
@@ -557,50 +613,24 @@
           .filter((d) => !pickerQuery || norm(d.item.name).includes(norm(pickerQuery)));
         const usualRow = usual && list.find((d) => d.id === usual.drinkId);
         const rows = usualRow ? [usualRow, ...list.filter((d) => d !== usualRow)] : list;
-        return html`
-          <div class="ct-picker__tools">
-            <label class="sr-only" for="ct-drink-q">Search the menu</label>
-            <input class="input" id="ct-drink-q" data-drink-q type="search" placeholder="Search the menu" value="${pickerQuery}" autocomplete="off">
-            ${ui.segmented({ name: "cttemp", label: "Hot or iced", value: temp, options: [{ value: "hot", label: "Hot" }, { value: "iced", label: "Iced" }] })}
-          </div>
-          <div class="ct-menu" role="radiogroup" aria-label="Drinks available today">
-            ${rows.length ? rows.map((d) => pass
-              ? html`<button type="button" role="radio" class="ct-menu__row" data-drink="${d.id}" aria-checked="${drink && d.id === drink.drinkId}">
-                <span class="ct-menu__name">${d.name}${usualRow && d === usualRow ? html` <span class="badge">Usual</span>` : ""}</span>
-                <span class="ct-menu__price num"><span class="t-faint">${fmt.rs(d.price)}</span> · ${fmt.rs(S.memberPrice(d.price, branch().id, d.id))}</span>
-              </button>`
-              : d.item.inPlan === false
-              ? html`<button type="button" role="radio" class="ct-menu__row is-off" aria-checked="false" aria-disabled="true" disabled>
-                  <span class="ct-menu__name">${d.name}</span>
-                  <span class="ct-menu__price">Not in plan</span>
-                </button>`
-              : html`<button type="button" role="radio" class="ct-menu__row" data-drink="${d.id}" aria-checked="${drink && d.id === drink.drinkId}">
-                <span class="ct-menu__name">${d.name}${usualRow && d === usualRow ? html` <span class="badge">Usual</span>` : ""}</span>
-                <span class="ct-menu__price num"><span class="t-faint">${bandName(d)}</span> · ${d.included ? "Included" : "Cup + top-up"}</span>
-              </button>`) : html`<p class="t-small t-muted">Nothing ${temp} matches${pickerQuery ? ` “${pickerQuery}”` : ""} today.</p>`}
-          </div>`;
+        if (!rows.length) return html`<p class="dash-meta">Nothing ${temp} matches${pickerQuery ? ` “${pickerQuery}”` : ""} today.</p>`;
+        return html`${rows.map((d) => {
+          const tag = usualRow && d === usualRow ? html`<span class="ct-tile__tag">Usual</span>` : "";
+          if (!pass && d.item.inPlan === false) return html`<button type="button" class="ct-tile is-off" aria-disabled="true" disabled>
+              <span class="ct-tile__name">${d.name}</span><span class="ct-tile__price">Not in plan</span></button>`;
+          return html`<button type="button" class="ct-tile" data-drink="${d.id}" aria-pressed="${!!drink && d.id === drink.drinkId}">
+            <span class="ct-tile__name">${d.name}${tag}</span>
+            <span class="ct-tile__price num">${pass ? fmt.rs(d.price) : `${bandName(d)} · ${d.included ? "Included" : "Cup + top-up"}`}</span>
+          </button>`;
+        })}`;
       }
       function paintPicker() {
-        const box = $("#ct-picker", el);
+        const box = $("[data-tiles]", el);
         if (box) box.innerHTML = pickerHtml().s;
       }
       function paintDrinkLine() {
-        if (passState(S.counterCheck(member().id, branch().id))) {
-          const item = S.menuItem(brand().id, drink.drinkId);
-          const n = $("[data-drink-name]", el); if (n) n.textContent = S.drinkLabel(item, drink.temp);
-          const lb = $(".ct-drink__label", el); if (lb) lb.textContent = drink.source === "usual" ? "Usual" : drink.source === "app" ? "Chosen in the app" : "Drink";
-          return paintCharge();
-        }
-        const b = brand();
-        const item = S.menuItem(b.id, drink.drinkId);
-        const p = S.drinkPrice(b.id, item, drink.temp, planBand());
-        const card = $(".ct-drink", el);
-        if (!card) return;
-        $(".ct-drink__label", card).textContent = drink.source === "usual" ? "Usual" : drink.source === "app" ? "Chosen in the app" : "Drink";
-        $("[data-drink-name]", card).textContent = S.drinkLabel(item, drink.temp);
-        $(".ct-drink__price", card).textContent = `${bandName(p)} · ${priceText(p)}`;
-        const note = $("[data-drink-note]", card);
-        if (note) { note.textContent = coverNote(member(), p); note.hidden = p.included; }
+        $$("[data-drink]", el).forEach((b) => b.setAttribute("aria-pressed", String(!!drink && b.dataset.drink === drink.drinkId)));
+        paintChargeCard();
       }
 
       function redeemNow() {
@@ -618,41 +648,41 @@
         resetTimer = setTimeout(() => backToKeypad({ focus: false }), RULES().counterResetSeconds * 1000);
       }
       function doneHtml() {
-        const { entry, member: m, left, plan } = done;
-        const secs = RULES().counterResetSeconds;
-        if (done.pass) {
-          return html`<div class="ct-done" role="status">
-            <svg class="check-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="1"/><path d="M15 24.5l6 6 12-13" pathLength="1"/></svg>
-            <p class="ct-done__title">Done · ${m.firstName}${entry.cupNo === 2 ? "’s second cup" : ""} · ${S.entryDrinkName(entry)}</p>
-            <p class="ct-charge num">Charge <strong>${fmt.rs(done.charge)}</strong>${entry.extrasPaid ? html` <span class="t-small t-muted">(${fmt.rs(entry.memberPrice)} + extras ${fmt.rs(entry.extrasPaid)})</span>` : ""}</p>
-            <p class="ct-done__ref num">Ref ${entry.ref || S.redemptionRef(entry)}</p>
-            ${modLine(entry) ? html`<p class="t-body">${modLine(entry)}</p>` : ""}
-            <p class="cv-till">Ring it up on your till as: <strong>${S.passTier({ type: "pass", tier: entry.tier }).name}, ${Math.round(entry.discount * 100)}% off</strong></p>
-            <p class="t-small t-faint num">${fmt.time(entry.at)} · served by ${S.staffMember(entry.staffId)?.name || "the counter"} · list ${fmt.rs(entry.listPrice)}</p>
-            ${friendCup() ? html`<p class="t-small t-muted num">${done.status.allowance} · same visit, until ${fmt.time(done.status.until)}</p>` : ""}
-            <div class="ct-done__acts">
-              <button type="button" class="btn btn--secondary" data-undo="${entry.id}">Undo</button>
-              ${friendCup() ? html`<button type="button" class="btn btn--primary" data-friend-cup>Add their friend’s cup</button>
-                <button type="button" class="btn btn--secondary" data-next>Next member</button>`
-                : html`<button type="button" class="btn btn--primary" data-next>Next member</button>`}
-            </div>
-            ${friendCup() ? "" : html`<span class="ct-done__timer" style="--secs:${secs}s" aria-hidden="true"></span>`}
-          </div>`;
-        }
-        return html`<div class="ct-done" role="status">
+        const { entry, member: m } = done;
+        return html`<div class="dash-card ct-done" role="status">
           <svg class="check-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="1"/><path d="M15 24.5l6 6 12-13" pathLength="1"/></svg>
-          <p class="ct-done__title">Done · ${m.firstName} · ${S.entryDrinkName(entry)}</p>
-          <p class="ct-done__ref num">Ref ${entry.ref || S.redemptionRef(entry)}</p>
-          ${modLine(entry) ? html`<p class="t-body">${modLine(entry)}</p>` : ""}
-          ${entry.topUp || entry.extras?.length ? html`<p class="ct-collect">Collect at the counter: ${[entry.topUp ? "the top-up" : "", ...(entry.extras || []).map((x) => x.label.toLowerCase())].filter(Boolean).join(", ")}</p>` : ""}
-          <p class="cv-till">Ring it up on your till as: <strong>Three Pours member</strong></p>
-          <p class="t-small t-faint num">${fmt.time(entry.at)} · ${plan.name}, ${fmt.cups(left)} left</p>
-          <div class="ct-done__acts">
-            <button type="button" class="btn btn--secondary" data-undo="${entry.id}">Undo</button>
-            <button type="button" class="btn btn--primary" data-next>Next member</button>
+          <div class="ct-done__main">
+            <p class="ct-done__title">${S.entryDrinkName(entry)} for ${fmt.lcc(m.memberNo)} recorded</p>
+            <p class="dash-meta num">${m.firstName}${entry.cupNo === 2 ? "’s second cup" : ""} · Ref ${entry.ref || S.redemptionRef(entry)} · ${fmt.time(entry.at)} · served by ${S.staffMember(entry.staffId)?.name || "the counter"}</p>
+            ${modLine(entry) ? html`<p class="dash-meta">${modLine(entry)}</p>` : ""}
+            ${!done.pass && (entry.topUp || entry.extras?.length) ? html`<p class="ct-collect">Collect at the counter: ${[entry.topUp ? "the top-up" : "", ...(entry.extras || []).map((x) => x.label.toLowerCase())].filter(Boolean).join(", ")}</p>` : ""}
+            ${!done.pass ? html`<p class="dash-meta num">${done.plan.name}, ${fmt.cups(done.left)} left</p>` : ""}
           </div>
-          <span class="ct-done__timer" style="--secs:${secs}s" aria-hidden="true"></span>
         </div>`;
+      }
+      /** The right-hand card after a cup: how to ring it up, the amount (Pass), Next member, Undo with its countdown. */
+      function doneSideHtml() {
+        const { entry } = done;
+        const secs = RULES().counterResetSeconds;
+        const left = S.undoSecondsLeft(entry);
+        const undoBtn = left ? html`<button type="button" class="dash-btn dash-btn--block" data-undo="${entry.id}" aria-label="Undo, ${fmt.countdown(left)} left">Undo <span class="num" data-undo-left="${entry.id}">${fmt.countdown(left)}</span></button>` : "";
+        if (done.pass) {
+          return html`<div class="ct-charge__top"><p class="dash-label">Ring it up as</p>
+              <p class="ct-ringup">Three Pours, ${Math.round(entry.discount * 100)}% off</p>
+              <p class="ct-charge__big num">${fmt.rs(done.charge)}</p></div>
+            ${entry.extrasPaid ? html`<p class="dash-meta num">${fmt.rs(entry.memberPrice)} + extras ${fmt.rs(entry.extrasPaid)} · menu price ${fmt.rs(entry.listPrice)}</p>` : html`<p class="dash-meta num">Menu price ${fmt.rs(entry.listPrice)}</p>`}
+            ${friendCup() ? html`<p class="dash-meta num">${done.status.allowance} · same visit, until ${fmt.time(done.status.until)}</p>
+              <button type="button" class="dash-btn dash-btn--ink dash-btn--block" data-friend-cup>Add their friend’s cup</button>
+              <button type="button" class="dash-btn dash-btn--block" data-next>Next member</button>`
+              : html`<button type="button" class="dash-btn dash-btn--ink dash-btn--block" data-next>Next member</button>`}
+            ${undoBtn}
+            ${friendCup() ? "" : html`<span class="ct-done__timer" style="--secs:${secs}s" aria-hidden="true"></span>`}`;
+        }
+        return html`<div class="ct-charge__top"><p class="dash-label">Ring it up as</p><p class="ct-ringup">Three Pours member</p></div>
+          <p class="dash-meta">Nothing to charge for the cup itself${entry.topUp || entry.extras?.length ? "; collect the top-up and extras" : ""}.</p>
+          <button type="button" class="dash-btn dash-btn--ink dash-btn--block" data-next>Next member</button>
+          ${undoBtn}
+          <span class="ct-done__timer" style="--secs:${secs}s" aria-hidden="true"></span>`;
       }
       function backToKeypad({ focus = true } = {}) {
         clearTimeout(resetTimer);
@@ -661,18 +691,22 @@
         if (focus) $("[data-q]", el)?.focus();
       }
 
-      /** Recent cups at this branch that can still be undone (2 minutes). */
+      /** Served today at this branch: time, drink, member number (no money); the cashier's own cups
+          keep an Undo with the two-minute countdown. */
       function paintRecent() {
         const box = $("[data-recent]", el);
         if (!box) return;
-        const list = S.undoable(branch().id);
         clearInterval(undoTimer);
-        if (!list.length) { box.innerHTML = ""; return; }
-        box.innerHTML = html`<h2 class="t-micro t-faint" id="ct-recent-h">Just served · undo within ${RULES().undoMinutes} minutes</h2>
-          <ul role="list">${list.slice(0, 3).map((e) => html`<li class="ct-recent__row">
-            <span>${S.member(e.memberId)?.firstName || "Member"} · ${S.entryDrinkName(e)} <span class="t-faint num">· ${e.type === "pass-sale" ? "Pass · " : ""}${fmt.time(e.at)}</span></span>
-            <button type="button" class="btn btn--secondary btn--compact" data-undo="${e.id}">Undo <span class="num" data-undo-left="${e.id}">${fmt.countdown(S.undoSecondsLeft(e))}</span></button>
-          </li>`)}</ul>`.s;
+        const mine = new Set(S.undoable(branch().id).map((e) => e.id));
+        const rows = S.counterToday(branch().id).cups.slice(0, 8);
+        box.innerHTML = html`<div class="ct-served__head"><h2 class="dash-h3" id="ct-recent-h">Served today</h2><span class="dash-meta num">${S.counterToday(branch().id).served}</span></div>
+          ${rows.length ? html`<ul role="list" class="ct-served__list">${rows.map((r) => html`<li class="ct-served__row${r.undone ? " is-undone" : ""}">
+            <span class="dash-meta num">${fmt.time(r.at).replace(/\s?[ap]m$/i, "")}</span>
+            <span class="ct-served__drink">${r.drink}${r.undone ? html` <span class="dash-meta">· undone</span>` : ""}</span>
+            ${mine.has(r.entry.id) ? html`<button type="button" class="dash-pill dash-pill--sm" data-undo="${r.entry.id}" aria-label="Undo ${r.member?.firstName || "member"}’s ${r.drink}">Undo <span class="num" data-undo-left="${r.entry.id}">${fmt.countdown(S.undoSecondsLeft(r.entry))}</span></button>`
+              : html`<span class="dash-meta num">${r.member ? fmt.lcc(r.member.memberNo) : ""}</span>`}
+          </li>`)}</ul>` : html`<p class="dash-meta">No member cups yet today.</p>`}`.s;
+        if (!mine.size && !(view === "done" && done)) return;
         undoTimer = setInterval(() => {
           let expired = false;
           $$("[data-undo-left]", el).forEach((n) => {
@@ -680,7 +714,7 @@
             const left = e ? S.undoSecondsLeft(e) : 0;
             if (!left) expired = true; else n.textContent = fmt.countdown(left);
           });
-          if (expired) paintRecent();
+          if (expired) { paintRecent(); if (view === "done") paintChargeCard(); }
         }, 1000);
       }
       function undo(id) {
@@ -1136,30 +1170,29 @@
         if (t.closest("[data-back]") || t.closest("[data-next]")) return backToKeypad();
         const ud = t.closest("[data-undo]");
         if (ud) return undo(ud.dataset.undo);
-        if (t.closest("[data-picker]")) {
-          pickerOpen = !pickerOpen;
-          const box = $("#ct-picker", el); if (box) box.hidden = !pickerOpen;
-          const btn = t.closest("[data-picker]"); btn.setAttribute("aria-expanded", pickerOpen); btn.textContent = pickerOpen ? "Hide the menu" : "Change drink";
-          if (pickerOpen) $("#ct-drink-q", el)?.focus();
-          return;
+        const bz = t.closest("[data-busy-set]");
+        if (bz) {
+          A.setBusyMode(branch().id, bz.dataset.busySet);
+          const g = $("[data-busy-group]", el); if (g) g.innerHTML = busyHtml().s;
+          $(`[data-busy-set="${bz.dataset.busySet}"]`, el)?.focus();
+          return ui.toast(bz.dataset.busySet === "auto" ? `Busy level: Auto, now ${fmt.statusLabel(branch().status).toLowerCase()}.` : `Busy level: ${fmt.statusLabel(bz.dataset.busySet)}.`);
         }
         const dr = t.closest("[data-drink]");
         if (dr) {
           const item = S.menuItem(brand().id, dr.dataset.drink);
           drink = { drinkId: item.id, temp: S.servedTemp(item, drink?.temp || "hot"), source: S.usualDrink(member().id, brand().id)?.drinkId === item.id ? "usual" : "pick" };
-          $$("[data-drink]", el).forEach((b) => b.setAttribute("aria-checked", String(b === dr)));
-          paintDrinkLine(); paintMods(); paintCharge();
-          return $("[data-redeem], [data-apply-pass]", el)?.focus();
+          paintDrinkLine(); paintMods();
+          return;
         }
         const tseg = t.closest('[data-segmented="cttemp"] .segmented__option');
         if (tseg) {
           ui.selectSegment(tseg.parentElement, tseg.dataset.value);
           const temp = tseg.dataset.value;
           const item = drink ? S.menuItem(brand().id, drink.drinkId) : null;
-          if (item && item[temp] != null) { drink = { ...drink, temp }; paintDrinkLine(); }
+          if (item && item[temp] != null) drink = { ...drink, temp };
           else drink = { ...(drink || {}), temp };
           if (temp !== "iced") delete choices.mods.ice;
-          paintPicker(); paintMods();
+          paintPicker(); paintMods(); paintChargeCard();
           return $(`[data-segmented="cttemp"] [data-value="${temp}"]`, el)?.focus();
         }
         if (t.closest("[data-scan]")) return openScan();

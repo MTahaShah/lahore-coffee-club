@@ -227,7 +227,7 @@
       executivePin: c.executivePin || null, payouts: state.partner[c.id]?.payouts || [],
       ...(c.added ? { price: c.price, tags: c.tags, blurb: c.blurb, distanceKm: c.distanceKm, busyByHour: c.busyByHour, avgDailyCups: c.avgDailyCups, status: c.status, statusUpdatedAt: c.statusUpdatedAt } : {}),
     }));
-    return { brandId, at: b.configAt, rules: b.rules, priceChanges: b.priceChanges, menu: b.menu, executive: b.executive || null, memberOffer: b.memberOffer || null, branches };
+    return { brandId, at: b.configAt, rules: b.rules, priceChanges: b.priceChanges, menu: b.menu, executive: b.executive || null, memberOffer: b.memberOffer || null, listing: b.listing || null, listingAt: b.listingAt || 0, branches };
   }
   function applyBrandConfig(cfg, opts) {
     const b = state.brands[cfg?.brandId];
@@ -235,6 +235,7 @@
     Object.assign(b, { rules: clone(cfg.rules), priceChanges: clone(cfg.priceChanges || {}), menu: clone(cfg.menu || b.menu), configAt: cfg.at });
     if (cfg.executive) b.executive = clone(cfg.executive);
     if (cfg.memberOffer) b.memberOffer = clone(cfg.memberOffer);
+    if (cfg.listing) Object.assign(b, { listing: cfg.listing, listingAt: cfg.listingAt || 0 });
     (cfg.branches || []).forEach((x) => {
       let c = state.cafes[x.id];
       if (!c) {
@@ -937,9 +938,9 @@
        Each café sets its own: brand.memberOffer { percent, appliesTo: "all" |
        [drinkIds], hours: "all day" | { from: "16:00", to: "19:00" } }. A brand
        without one gets planConfig.pass.discount, every drink, all day.     */
-    memberOffer(id) {
+    memberOffer(id, draft = null) {
       const b = state.brands[id] || select.brandFor(id);
-      const own = b?.memberOffer;
+      const own = draft || b?.memberOffer; // draft: Admin's "Members will read" preview, not saved
       const o = own ? clone(own) : { percent: Math.round(state.planConfig.pass.discount * 100), appliesTo: "all", hours: "all day" };
       const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
       const hoursText = o.hours === "all day" || !o.hours ? "all day" : `${fmt.clock(toMin(o.hours.from))} – ${fmt.clock(toMin(o.hours.to))}`;
@@ -947,6 +948,13 @@
       const what = some ? (o.appliesTo.length === 1 ? (b?.menu.find((d) => d.id === o.appliesTo[0])?.name || "one drink") : `${o.appliesTo.length} drinks`) : "coffee";
       return { ...o, brandId: b?.id || null, custom: !!own, hoursText, what, discount: o.percent / 100,
         text: `${o.percent}% off ${what}${hoursText === "all day" ? ", all day" : `, ${hoursText}`}`, short: `${o.percent}% off ${what}` };
+    },
+    /** Whether Three Pours has the café live or paused (Admin, Dashboards pass): "live" | "paused".
+        A paused café takes no member offers or pack cups; members pay the menu price.
+        // BACKEND: brands.listing (admin-only column), with an audit row per change */
+    listing(id) {
+      const b = state.brands[id] || select.brandFor(id);
+      return b?.listing || "live";
     },
     /** The share off this drink at this branch right now (0 when the offer doesn't cover it). */
     offerDiscount(branchId, drinkId = null, at = Date.now()) {
@@ -998,6 +1006,7 @@
       const base = { tier: T, day, count: day.count, limit: T.dailyLimit, left: day.left, allowance, cupNo: day.count + 1 };
       const name = m?.firstName || "They";
       if (m?.suspended) return { ...base, state: "suspended", ok: false, title: "Suspended. Ask them to contact Three Pours.", line: `${name} can pay the full price as usual.` };
+      if (branchId && select.listing(branchId) === "paused") return { ...base, state: "cafe-paused", ok: false, title: "Paused by Three Pours", line: "Member offers are off at this café for now. Ring this one up at the menu price." };
       if (select.passEnded(memberId, at)) return { ...base, state: "ended", ok: false, title: `Pass ended ${fmt.shortDate(m.renewsAt)}. They can renew in the app.`, line: "Ring this one up at the menu price." };
       if (m?.plan?.paused) return { ...base, state: "paused", ok: false, title: "Plan paused", line: `${name} paused their pass. They can resume it in the app.` };
       if (day.used) {
@@ -1549,6 +1558,7 @@
       const usable = options.filter((o) => o.here > 0 && !o.plan.paused);
       const name = m.firstName;
       if (m.suspended) return no("suspended", "Suspended. Ask them to contact Three Pours.", `${name} can pay the full price as usual.`);
+      if (select.listing(branchId) === "paused") return no("cafe-paused", "Paused by Three Pours", `Member offers and pack cups are off at this café for now. ${name} can pay the menu price.`);
       if (select.isPaused(branchId, at)) return no("paused", `Member cups paused until ${fmt.time(cafe.pausedUntil)}`, `${name} can pay as usual, or come back after.`);
       if (!plans.length) return no("no-plan", "No plan yet", `${name} hasn’t bought a plan yet. They can pay as usual.`);
       if (!options.length && plans.every((p) => p.plan.type === "pass")) {
@@ -1907,6 +1917,7 @@
     pickupAvailable(cafeId, at = Date.now()) {
       const c = state.cafes[cafeId];
       const place = select.pickupPlace(cafeId);
+      if (select.listing(cafeId) === "paused") return { ok: false, reason: "cafe-paused", message: `${place} is paused by Three Pours. Ordering ahead is off for now.` };
       if (select.isPaused(cafeId, at)) return { ok: false, reason: "paused", message: `${place} is very busy and isn’t taking orders until ${fmt.time(c.pausedUntil)}.` };
       const t = select.pickupTimes(cafeId, at);
       if (!t.asap && !t.slots.length) return { ok: false, reason: "closed", message: `${place} has closed for today. ${select.openState(c, at).label}.` };
@@ -3009,6 +3020,15 @@
       b.memberOffer = { percent, appliesTo, hours };
       touchBrand(brandId);
       return { ok: true, offer: select.memberOffer(brandId) };
+    },
+    /** Three Pours Admin pauses or restores a café (every branch of the brand). In memory only. */
+    setListing(brandId, listing) {
+      // BACKEND: PATCH /admin/brands/:id { listing } (logged in the audit log)
+      const b = state.brands[brandId];
+      if (!b || !["live", "paused"].includes(listing)) return { ok: false };
+      b.listing = listing; b.listingAt = Date.now();
+      touchBrand(brandId);
+      return { ok: true, listing };
     },
     /** "Host a gathering here" (demo only: kept on this device, nothing is sent). */
     requestGathering(brandId, { branchId, slot, capacity }) {

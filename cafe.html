@@ -4679,6 +4679,350 @@ a.tp-row, button.tp-row { cursor: pointer; }
 /* Ledger filters: a compact row on desktop */
 .ad-filters .pd-filter .input { min-width: 150px; }
 
+/* ---- src/dash.css ---- */
+/* =====================================================================
+   Three Pours — dash.css
+   The dashboards in the Three Pours look (7-counter.png, 8-business.png,
+   9-admin.png): the counter (#/cafe), the owner's dashboard (#/partner)
+   and Three Pours Admin (#/admin). Loaded last. These three are always
+   Cortado: the Matcha flavour is only ever set on #/app (router.js), and
+   nothing here reads a flavour. White cards with a Stone hairline on
+   Paper, radius 16; Juliett for titles only; Montserrat for figures that
+   are worked with (the charge amount) and every label.
+   ===================================================================== */
+
+/* Shared pieces ---------------------------------------------------------- */
+.dash-card { background: var(--raised); border: 1px solid var(--line); border-radius: 16px; padding: 20px; min-width: 0; }
+.dash-label { margin: 0; font-size: 14px; color: var(--ink-2); }
+.dash-meta { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.dash-h1 { margin: 0; font-family: var(--font-display); font-size: 44px; line-height: 1.05; font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; }
+.dash-h2 { margin: 0; font-family: var(--font-display); font-size: 22px; line-height: 1.2; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.dash-h3 { margin: 0; font-family: var(--font-display); font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.dash-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid var(--line-dash); border-radius: 999px; background: transparent; color: var(--ink); font: 600 14px var(--font-sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.dash-btn--ink { border-color: transparent; background: var(--primary); color: var(--on-primary); min-height: 56px; font-size: 16px; }
+.dash-btn--block { display: flex; width: 100%; }
+.dash-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.dash-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-dash); border-radius: 999px; background: transparent; color: var(--ink); font: 500 14px var(--font-sans); cursor: pointer; white-space: nowrap; text-decoration: none; }
+.dash-pill--sm { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.dash-tag { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-dash); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.dash-tag--ink { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+.dash-tag--stone { background: var(--stone); color: #0B0B0B; border-color: transparent; }
+.dash-seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--surface-2); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.dash-seg > button { flex: 1 1 0; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 14px var(--font-sans); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.dash-seg > button[aria-pressed="true"], .dash-seg > button[aria-selected="true"] { background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); }
+.dash-money { display: inline-flex; align-items: baseline; gap: 0.18em; font-family: var(--font-display); line-height: 1; letter-spacing: 0.01em; }
+.dash-money .t-rs { font: 500 max(13px, 0.42em) var(--font-sans); letter-spacing: 0; }
+:is(.ct, .dsh) :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+/* The counter ------------------------------------------------------------ */
+.ct { max-width: 1280px; padding: 20px clamp(16px, 2.2vw, 28px) 32px; gap: 20px; }
+.ct-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 0; border: 0; }
+.ct-head__id { gap: 12px; }
+.ct-mark { width: 36px; height: 36px; flex: none; }
+.ct-mark svg { width: 100%; height: 100%; }
+.ct .ct-name { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: 0.03em; text-transform: uppercase; }
+.ct .ct-name--long { font-family: var(--font-sans); font-size: 18px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.ct-head__status { font-size: 13px; color: var(--ink-2); }
+.ct-busy { display: flex; flex-wrap: wrap; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+.ct-busy__opt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 500 14px var(--font-sans); cursor: pointer; }
+.ct-busy__opt[aria-pressed="true"] { background: var(--raised); box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+.ct-busy__auto { display: inline-flex; color: var(--ink-2); }
+.ct-lock svg { flex: none; }
+.ct-tabs { background: var(--surface-2); }
+.ct-tab[aria-selected="true"] { background: var(--raised); }
+.ct-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ct-foot__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.ct-counter { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; grid-template-areas: none; }
+.ct-main { flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.ct-side { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+@media (min-width: 900px) { .ct-side { position: sticky; top: 16px; } }
+.ct-find { display: flex; flex-direction: column; gap: 20px; padding: 28px; }
+.ct-find__head { display: flex; flex-direction: column; gap: 6px; }
+.ct-find__title { margin: 0; font-family: var(--font-display); font-size: 36px; line-height: 1.05; font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; }
+.ct .ct-field { display: grid; gap: 8px; }
+.ct-field__label { font-size: 14px; font-weight: 600; }
+.ct .ct-q { height: 56px; border: 1px solid var(--line-dash); border-radius: 12px; background: var(--raised); font-size: 22px; }
+/* Find: the find card and keypad. Member: the member's card and tiles only.
+   Done: the record, then the find card and keypad for the next member. */
+.ct .ct-counter .ct-find, .ct .ct-counter .ct-pad { display: none; }
+.ct .ct-counter:is([data-view="find"], [data-view="done"]) .ct-find { display: flex; }
+.ct .ct-counter:is([data-view="find"], [data-view="done"], [data-view="verify"]) .ct-pad { display: grid; }
+.ct .ct-counter[data-view="done"] .ct-panel { order: -1; }
+.ct .ct-key { border: 1px solid var(--line); border-radius: 16px; background: var(--raised); }
+.ct .ct-key--fn { font-size: 16px; }
+
+/* Member card, drink tiles, extras */
+.ct-card { display: flex; flex-direction: column; gap: 20px; }
+.ct-who { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.ct-who__main { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ct .ct-card__name { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 1.05; font-weight: 400; letter-spacing: 0.02em; text-transform: uppercase; }
+.ct-who__today { margin: 0; font-size: 14px; font-weight: 600; }
+.ct-offer { margin-top: -8px; }
+.ct-sec { display: flex; flex-direction: column; gap: 12px; }
+.ct-sec__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ct-drink-q { height: 48px; }
+.ct-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 12px; }
+.ct-tile { min-height: 108px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); color: var(--ink); font-family: var(--font-sans); text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.ct-tile[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+.ct-tile.is-off { opacity: 0.5; cursor: not-allowed; }
+.ct-tile__name { font-size: 16px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ct-tile__price { font-size: 14px; }
+.ct-tile__tag { font-size: 12px; font-weight: 500; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: 0.8; }
+.ct-modrows { display: grid; gap: 12px; }
+.ct .ct-mod { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.ct-mod__label { font-size: 14px; font-weight: 600; }
+.ct-mods { display: flex; flex-direction: column; gap: 20px; }
+.ct-back { align-self: flex-start; }
+.ct .ct-refuse { border-radius: 16px; }
+
+/* Charge panel and Served today */
+.ct-charge { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.ct-charge__top { display: flex; flex-direction: column; gap: 4px; }
+.ct-charge__big { margin: 0; font-size: 40px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.1; }
+.ct-charge__why { margin: 0; font-size: 20px; font-weight: 600; }
+.ct-charge__rows { margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.ct-charge__rows > div { display: flex; justify-content: space-between; gap: 12px; }
+.ct-charge__rows dt { color: var(--ink-2); }
+.ct-charge__rows dd { margin: 0; font-weight: 500; text-align: right; }
+.ct-ringup { margin: 0; font-size: 20px; font-weight: 600; }
+.ct-served { padding: 20px 20px 8px; display: flex; flex-direction: column; gap: 4px; }
+.ct-served__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ct-served__list { list-style: none; margin: 0; padding: 0; }
+.ct-served__row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 44px; padding: 6px 0; font-size: 14px; border-bottom: 1px solid var(--line); }
+.ct-served__row:last-child { border-bottom: 0; }
+.ct-served__drink { font-weight: 500; }
+.ct-served__row.is-undone .ct-served__drink { text-decoration: line-through; color: var(--ink-2); }
+.ct-done { display: flex; align-items: flex-start; gap: 16px; }
+.ct-done .check-draw { width: 40px; height: 40px; flex: none; }
+.ct-done__main { display: flex; flex-direction: column; gap: 6px; }
+.ct-done__title { margin: 0; font-size: 20px; font-weight: 600; }
+.ct-pickup { display: grid; gap: 8px; }
+
+/* The names screen, setup */
+.ct-start__name { border-radius: 999px; }
+.ct .ct-title { font-family: var(--font-display); font-size: 36px; text-transform: uppercase; letter-spacing: 0.02em; }
+.ct .ct-field__label { font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+@media (max-width: 640px) {
+  .ct-busy { width: 100%; flex-wrap: nowrap; }
+  .ct-busy__opt { flex: 1 1 0; justify-content: center; padding: 0 6px; gap: 6px; font-size: 13px; }
+  .ct-lock { width: 100%; justify-content: center; }
+  .ct-find { padding: 20px; }
+  .ct-find__title { font-size: 28px; }
+}
+
+/* Dashboard shell: the owner's dashboard and admin (8-business.png, 9-admin.png) */
+.dsh.pd, .dsh { max-width: none; margin: 0; padding: 12px; min-height: calc(100dvh - var(--proto-h)); background: var(--stone); display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px; align-items: start; color: var(--ink); }
+[data-theme="dark"] .dsh, .theme-dark .dsh { background: #161615; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh { background: #161615; } }
+.dsh-bar { display: none; }
+.dsh-nav { position: sticky; top: calc(var(--proto-h) + 12px); display: flex; flex-direction: column; gap: 20px; min-height: calc(100dvh - var(--proto-h) - 24px); padding: 12px 4px; }
+.dsh-nav__id { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.dsh-nav__mark { width: 32px; height: 32px; flex: none; }
+.dsh-nav__mark svg { width: 100%; height: 100%; }
+.dsh-nav__name { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.15; }
+.dsh-nav__filter { display: grid; gap: 4px; padding: 0 8px; }
+.dsh-nav__filter .input { height: 44px; font-size: 14px; background: var(--raised); }
+.dsh-nav__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.dsh-nav__link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: 500 14px var(--font-sans); text-align: left; cursor: pointer; text-decoration: none; }
+.dsh-nav__link svg { width: 20px; height: 20px; flex: none; }
+.dsh-nav__link:hover { background: color-mix(in srgb, var(--raised) 55%, transparent); }
+.dsh-nav__link[aria-current="page"] { background: var(--bg); font-weight: 600; }
+.dsh-nav__count { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-size: 12px; display: inline-grid; place-items: center; }
+.dsh-nav__count[hidden] { display: none; }
+.dsh-nav__foot { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 0 8px; }
+.dsh-scrim { display: none; }
+.dsh-main { min-width: 0; min-height: calc(100dvh - var(--proto-h) - 24px); padding: 28px 32px 40px; border-radius: 20px; background: var(--bg); }
+.dsh-main:focus { outline: none; }
+.dsh-main > .pd-section, .dsh-page { display: flex; flex-direction: column; gap: 20px; }
+.dsh-main .pd-title { font-size: 36px; font-weight: 400; letter-spacing: 0.02em; }
+.dsh-main .pd-card { border: 1px solid var(--line); border-radius: 16px; background: var(--raised); padding: 20px; }
+.dsh-main .pd-stats { border: 1px solid var(--line); border-radius: 16px; background: var(--raised); overflow: hidden; }
+.dsh-main .pd-stat { border: 0; border-right: 1px solid var(--line); }
+.dsh-main .pd-stat:last-child { border-right: 0; }
+.dsh-main .pd-grid2--one { grid-template-columns: minmax(0, 1fr); }
+.dsh-page__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.dsh-page__head > div { display: flex; flex-direction: column; gap: 6px; }
+.dsh-head-btn { min-height: 44px; font-size: 14px; }
+.dsh-top { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 12px; }
+.dsh-owe { display: flex; flex-direction: column; gap: 6px; padding: 20px 20px 18px; border-radius: 16px; background: #0B0B0B; color: #FAF8F4; border: 1px solid transparent; }
+[data-theme="dark"] .dsh-owe { border-color: #353533; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dsh-owe { border-color: #353533; } }
+.dsh-owe__label { margin: 0; font-size: 14px; }
+.dsh-owe__money { margin: 8px 0 4px; font-size: clamp(44px, 5vw, 64px); }
+.dsh-owe__line { margin: 0; font-size: 13px; color: #C9C6C0; }
+.dsh-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px; }
+.dsh-stats > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dsh-stat { margin: 6px 0 2px; font-size: 42px; }
+.dsh-cols { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; align-items: start; }
+.dsh-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.dsh-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.dsh-card-head > div:not(.dash-seg) { display: flex; flex-direction: column; gap: 4px; }
+.dsh-chart__bars { display: flex; align-items: stretch; gap: 3px; height: 236px; }
+.dsh-bar-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 6px; padding: 0; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; border-radius: 6px; }
+.dsh-bar-col__stack { display: flex; flex-direction: column; height: calc(var(--h) * 200px); min-height: 2px; margin-inline: 12%; border-radius: 4px 4px 0 0; overflow: hidden; background: var(--line); }
+.dsh-bar-col__m { background: var(--primary); }
+.dsh-bar-col__g { background: #979693; }
+.dsh-bar-col__day { font-size: 11px; text-align: center; height: 16px; }
+.dsh-bar-col:hover .dsh-bar-col__stack, .dsh-bar-col.is-on .dsh-bar-col__stack { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.dsh-chart__read { margin-top: 12px; min-height: 1.45em; }
+.dsh-legend { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--ink-2); }
+.dsh-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.dsh-key { width: 10px; height: 10px; border-radius: 2px; }
+.dsh-key--m { background: var(--primary); }
+.dsh-key--g { background: #979693; }
+.dsh-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dsh-table th { padding: 10px 8px 10px 0; font-size: 13px; font-weight: 500; color: var(--ink-2); text-align: left; white-space: nowrap; }
+.dsh-table td { padding: 14px 8px 14px 0; border-top: 1px solid var(--line); vertical-align: middle; }
+.dsh-table td strong { font-weight: 600; }
+.dsh-table .dsh-r { text-align: right; }
+.dsh-table tr.is-undone td { color: var(--ink-2); }
+.dsh-table tr.is-undone td strong { text-decoration: line-through; }
+.dsh-side-card { display: flex; flex-direction: column; gap: 10px; }
+.dsh-next { padding: 0; overflow: hidden; }
+.dsh-next__art { aspect-ratio: 390 / 180; overflow: hidden; background: var(--stone); }
+.dsh-next__art svg { display: block; width: 100%; height: 100%; }
+.dsh-next__body { display: flex; flex-direction: column; gap: 8px; padding: 16px 20px 20px; }
+.dsh-progress { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.dsh-progress > span { display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--primary); }
+.dsh-offer { display: grid; gap: 12px; }
+.dsh-offer[hidden] { display: none; }
+.dsh-offer .input { height: 44px; }
+.dsh-sub { margin-top: 20px; }
+
+@media (max-width: 1180px) {
+  .dsh-top, .dsh-cols { grid-template-columns: minmax(0, 1fr); }
+  .dsh-col--side { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+/* Under 900px: the sidebar becomes a menu, tables become cards. */
+@media (max-width: 899px) {
+  .dsh.pd, .dsh { display: block; padding: 0; background: var(--bg); }
+  .dsh-bar { position: sticky; top: var(--proto-h); z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .dsh-bar__title { font-size: 14px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dsh-nav { position: fixed; z-index: 60; top: var(--proto-h); bottom: 0; left: 0; width: min(300px, 86vw); min-height: 0; padding: 20px 12px; background: var(--stone); overflow-y: auto; transform: translateX(-102%); transition: transform 250ms var(--ease-ios, ease); }
+  .dsh[data-nav-open="true"] .dsh-nav { transform: none; }
+  .dsh[data-nav-open="true"] .dsh-scrim { display: block; position: fixed; inset: var(--proto-h) 0 0 0; z-index: 55; background: rgb(11 11 11 / 0.35); }
+  .dsh-main { padding: 20px 16px 32px; border-radius: 0; min-height: 0; }
+  .dash-h1 { font-size: 34px; }
+  .dsh-main .pd-title { font-size: 30px; }
+  .dsh-stats { grid-template-columns: minmax(0, 1fr); }
+  .dsh-stat { font-size: 34px; }
+  .dsh-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dsh-table, .dsh-table tbody, .dsh-table tr, .dsh-table td { display: block; width: 100%; }
+  .dsh-table tr { padding: 12px 0; border-top: 1px solid var(--line); }
+  .dsh-table td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; text-align: right; }
+  .dsh-table td::before { content: attr(data-th); color: var(--ink-2); font-size: 13px; text-align: left; }
+  .dsh-table .dsh-r { text-align: right; }
+  .dsh-main .pd-table { overflow: visible; }
+  .dsh-main .pd-table__row { display: block; min-width: 0; padding: 10px 0; }
+  .dsh-main .pd-table__row--head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dsh-main .pd-table__row > * { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; text-align: right; }
+  .dsh-main .pd-table__row > :first-child { font-weight: 600; text-align: left; }
+  .dsh-main .pd-table__row > [data-th]::before { content: attr(data-th); color: var(--ink-2); font-weight: 400; }
+  .dsh-main .pd-stat { border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (prefers-reduced-motion: reduce) { .dsh-nav { transition: none; } }
+.dash-seg { flex: none; flex-wrap: nowrap; }
+.dash-seg > button { flex: none; }
+.dsh-card-head .dash-seg { max-width: 100%; }
+
+/* Admin: Cafés (9-admin.png) */
+.ad-find-btn { color: var(--ink-2); min-width: 200px; }
+.ad-strip { list-style: none; margin: 0; padding: 16px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 28px; }
+.ad-strip li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ad-strip__title { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.ad-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; align-items: start; }
+.ad-list { display: flex; flex-direction: column; gap: 16px; padding: 12px; }
+.ad-list > .dash-meta { padding: 0 8px 4px; }
+.ad-seg { align-self: flex-start; }
+.ad-cafes td, .ad-cafes th { padding-left: 8px; }
+.ad-cafes tr.is-picked td { background: var(--surface-2); }
+.ad-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 4px 0; min-height: 44px; justify-content: center; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ad-pick strong { font-weight: 600; }
+.ad-pick::after { content: ""; position: absolute; inset: 0; }
+.ad-cafes tbody tr { position: relative; cursor: pointer; }
+.ad-cafes tbody tr:hover td { background: var(--surface-2); }
+.ad-cafes .dash-tag svg { width: 14px; height: 14px; }
+.ad-side { position: sticky; top: calc(var(--proto-h) + 24px); display: flex; flex-direction: column; gap: 12px; }
+.ad-side__name { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.1; }
+.ad-side__close { display: none; align-self: flex-end; }
+.ad-offer { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.ad-offer__row { display: flex; justify-content: space-between; align-items: baseline; }
+.ad-offer__label { margin: 4px 0 0; font-size: 14px; font-weight: 600; }
+.ad-offer__pct { font-weight: 600; }
+.ad-range { width: 100%; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; }
+.ad-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary) calc(var(--v) * 100%), var(--line) 0); }
+.ad-range::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--primary) calc(var(--v) * 100%), var(--line) 0); }
+.ad-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--primary); border: 3px solid var(--raised); box-shadow: 0 0 0 1px var(--line); }
+.ad-range::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--primary); border: 3px solid var(--raised); }
+.ad-seg2 { display: flex; width: 100%; }
+.ad-seg2 > button { flex: 1 1 0; }
+.ad-read { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); }
+.ad-read__line { margin: 0; font-size: 16px; font-weight: 600; }
+.ad-tools { margin-top: 8px; }
+.ad-find-hit { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ad-find-hit:hover, .ad-find-hit:focus-visible { background: var(--surface-2); }
+
+/* Dialogs (Find a café, the pause confirm) */
+.dash-dialog { width: min(440px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--raised); color: var(--ink); }
+.dash-dialog::backdrop { background: rgb(11 11 11 / 0.4); }
+.dash-dialog__body { display: flex; flex-direction: column; gap: 14px; padding: 24px; }
+.dash-dialog__body .input { height: 48px; }
+.dash-dialog__list { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow-y: auto; }
+.dash-dialog__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dash-dialog__acts .dash-btn--ink { min-height: 48px; font-size: 14px; }
+
+/* Members, Ledger, Payouts in the new shell */
+.dsh-main .ad-scroll { border: 1px solid var(--line); border-radius: 16px; background: var(--raised); padding: 4px 12px; }
+.dsh-main .ad-table th { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+.dsh-main .pd-filters .input { background: var(--raised); }
+.dsh-main .ad-member, .dsh-main .ad-results { background: transparent; }
+
+@media (max-width: 1180px) { .ad-cols { grid-template-columns: minmax(0, 1fr) 280px; } }
+@media (max-width: 899px) {
+  .ad-find-btn { min-width: 0; }
+  .ad-cols { grid-template-columns: minmax(0, 1fr); }
+  .ad-side { position: fixed; z-index: 70; left: 0; right: 0; bottom: 0; top: auto; max-height: 85dvh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); transform: translateY(105%); visibility: hidden; transition: transform 250ms var(--ease-ios, ease), visibility 0s 250ms; }
+  .ad-side[data-sheet-open="true"] { transform: none; visibility: visible; transition: transform 250ms var(--ease-ios, ease); }
+  .ad-side__close { display: inline-flex; }
+  .ad-cafes td:first-child { display: block; }
+  .ad-cafes tr.is-picked td, .ad-cafes tbody tr:hover td { background: transparent; }
+  .dsh-main .ad-scroll { border: 0; background: transparent; padding: 0; }
+  .dsh-main .ad-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dsh-main .ad-table, .dsh-main .ad-table tbody, .dsh-main .ad-table tfoot, .dsh-main .ad-table tr, .dsh-main .ad-table td, .dsh-main .ad-table th { display: block; width: 100%; }
+  .dsh-main .ad-table tr { padding: 12px 16px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--raised); }
+  .dsh-main .ad-table td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; text-align: right; }
+  .dsh-main .ad-table td:first-child { text-align: left; font-weight: 600; }
+  .dsh-main .ad-table td[data-th]::before { content: attr(data-th); color: var(--ink-2); font-weight: 400; text-align: left; }
+  .dsh-main .ad-table td:empty { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ad-side { transition: none !important; } }
+.dash-dialog { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100dvh - 32px); }
+.dash-card.ad-strip { padding: 16px 20px; }
+.dash-btn--ink[disabled] { background: var(--surface-2); color: var(--ink-2); opacity: 1; }
+@media (max-width: 899px) {
+  .dsh-main .pd-stats { grid-template-columns: minmax(0, 1fr); }
+  .dsh-main .pd-stat__value { font-size: 24px; overflow-wrap: anywhere; }
+  .dsh-main .ad-table tr.ad-brandrow { padding: 16px 0 4px; margin: 0; border: 0; background: transparent; }
+  .dsh-main .ad-table tr.ad-brandrow th { padding: 0; background: transparent; border: 0; font-family: var(--font-display); font-weight: 700; font-size: 19px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink); }
+}
+.dsh-main .pd-branchrules, .dsh-main .pd-branchrule, .dsh-main .pd-branchrule__grid { min-width: 0; }
+.dsh-main .pd-branchrule__grid > div { min-width: 0; }
+@media (max-width: 899px) { .dsh-main .pd-branchrule__grid { grid-template-columns: minmax(0, 1fr); } .dsh-main .pd-branchrule .btn { white-space: normal; } }
+.dsh-main .pd-stat__value { font-size: clamp(20px, 2.1vw, 28px); overflow-wrap: anywhere; }
+/* Phones: one column in working order: find, member and drinks, charge, keypad, served today. */
+@media (max-width: 899px) {
+  .ct-counter { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+  .ct-main, .ct-side { display: contents; }
+  .ct .ct-counter .ct-find { order: 0; }
+  .ct .ct-counter .ct-panel { order: 1; }
+  .ct .ct-counter .ct-charge { order: 2; }
+  .ct .ct-counter .ct-pad { order: 3; }
+  .ct .ct-counter .ct-served { order: 4; }
+  .ct .ct-counter[data-view="find"] .ct-charge { display: none; }
+  .ct .ct-counter[data-view="done"] .ct-panel, .ct .ct-counter[data-view="done"] .ct-charge { order: -1; }
+}
+
 </style>
 </head>
 <body>
@@ -7295,7 +7639,7 @@ export function createContactShadow(THREE, groundY) {
       executivePin: c.executivePin || null, payouts: state.partner[c.id]?.payouts || [],
       ...(c.added ? { price: c.price, tags: c.tags, blurb: c.blurb, distanceKm: c.distanceKm, busyByHour: c.busyByHour, avgDailyCups: c.avgDailyCups, status: c.status, statusUpdatedAt: c.statusUpdatedAt } : {}),
     }));
-    return { brandId, at: b.configAt, rules: b.rules, priceChanges: b.priceChanges, menu: b.menu, executive: b.executive || null, memberOffer: b.memberOffer || null, branches };
+    return { brandId, at: b.configAt, rules: b.rules, priceChanges: b.priceChanges, menu: b.menu, executive: b.executive || null, memberOffer: b.memberOffer || null, listing: b.listing || null, listingAt: b.listingAt || 0, branches };
   }
   function applyBrandConfig(cfg, opts) {
     const b = state.brands[cfg?.brandId];
@@ -7303,6 +7647,7 @@ export function createContactShadow(THREE, groundY) {
     Object.assign(b, { rules: clone(cfg.rules), priceChanges: clone(cfg.priceChanges || {}), menu: clone(cfg.menu || b.menu), configAt: cfg.at });
     if (cfg.executive) b.executive = clone(cfg.executive);
     if (cfg.memberOffer) b.memberOffer = clone(cfg.memberOffer);
+    if (cfg.listing) Object.assign(b, { listing: cfg.listing, listingAt: cfg.listingAt || 0 });
     (cfg.branches || []).forEach((x) => {
       let c = state.cafes[x.id];
       if (!c) {
@@ -8005,9 +8350,9 @@ export function createContactShadow(THREE, groundY) {
        Each café sets its own: brand.memberOffer { percent, appliesTo: "all" |
        [drinkIds], hours: "all day" | { from: "16:00", to: "19:00" } }. A brand
        without one gets planConfig.pass.discount, every drink, all day.     */
-    memberOffer(id) {
+    memberOffer(id, draft = null) {
       const b = state.brands[id] || select.brandFor(id);
-      const own = b?.memberOffer;
+      const own = draft || b?.memberOffer; // draft: Admin's "Members will read" preview, not saved
       const o = own ? clone(own) : { percent: Math.round(state.planConfig.pass.discount * 100), appliesTo: "all", hours: "all day" };
       const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
       const hoursText = o.hours === "all day" || !o.hours ? "all day" : `${fmt.clock(toMin(o.hours.from))} – ${fmt.clock(toMin(o.hours.to))}`;
@@ -8015,6 +8360,13 @@ export function createContactShadow(THREE, groundY) {
       const what = some ? (o.appliesTo.length === 1 ? (b?.menu.find((d) => d.id === o.appliesTo[0])?.name || "one drink") : `${o.appliesTo.length} drinks`) : "coffee";
       return { ...o, brandId: b?.id || null, custom: !!own, hoursText, what, discount: o.percent / 100,
         text: `${o.percent}% off ${what}${hoursText === "all day" ? ", all day" : `, ${hoursText}`}`, short: `${o.percent}% off ${what}` };
+    },
+    /** Whether Three Pours has the café live or paused (Admin, Dashboards pass): "live" | "paused".
+        A paused café takes no member offers or pack cups; members pay the menu price.
+        // BACKEND: brands.listing (admin-only column), with an audit row per change */
+    listing(id) {
+      const b = state.brands[id] || select.brandFor(id);
+      return b?.listing || "live";
     },
     /** The share off this drink at this branch right now (0 when the offer doesn't cover it). */
     offerDiscount(branchId, drinkId = null, at = Date.now()) {
@@ -8066,6 +8418,7 @@ export function createContactShadow(THREE, groundY) {
       const base = { tier: T, day, count: day.count, limit: T.dailyLimit, left: day.left, allowance, cupNo: day.count + 1 };
       const name = m?.firstName || "They";
       if (m?.suspended) return { ...base, state: "suspended", ok: false, title: "Suspended. Ask them to contact Three Pours.", line: `${name} can pay the full price as usual.` };
+      if (branchId && select.listing(branchId) === "paused") return { ...base, state: "cafe-paused", ok: false, title: "Paused by Three Pours", line: "Member offers are off at this café for now. Ring this one up at the menu price." };
       if (select.passEnded(memberId, at)) return { ...base, state: "ended", ok: false, title: `Pass ended ${fmt.shortDate(m.renewsAt)}. They can renew in the app.`, line: "Ring this one up at the menu price." };
       if (m?.plan?.paused) return { ...base, state: "paused", ok: false, title: "Plan paused", line: `${name} paused their pass. They can resume it in the app.` };
       if (day.used) {
@@ -8617,6 +8970,7 @@ export function createContactShadow(THREE, groundY) {
       const usable = options.filter((o) => o.here > 0 && !o.plan.paused);
       const name = m.firstName;
       if (m.suspended) return no("suspended", "Suspended. Ask them to contact Three Pours.", `${name} can pay the full price as usual.`);
+      if (select.listing(branchId) === "paused") return no("cafe-paused", "Paused by Three Pours", `Member offers and pack cups are off at this café for now. ${name} can pay the menu price.`);
       if (select.isPaused(branchId, at)) return no("paused", `Member cups paused until ${fmt.time(cafe.pausedUntil)}`, `${name} can pay as usual, or come back after.`);
       if (!plans.length) return no("no-plan", "No plan yet", `${name} hasn’t bought a plan yet. They can pay as usual.`);
       if (!options.length && plans.every((p) => p.plan.type === "pass")) {
@@ -8975,6 +9329,7 @@ export function createContactShadow(THREE, groundY) {
     pickupAvailable(cafeId, at = Date.now()) {
       const c = state.cafes[cafeId];
       const place = select.pickupPlace(cafeId);
+      if (select.listing(cafeId) === "paused") return { ok: false, reason: "cafe-paused", message: `${place} is paused by Three Pours. Ordering ahead is off for now.` };
       if (select.isPaused(cafeId, at)) return { ok: false, reason: "paused", message: `${place} is very busy and isn’t taking orders until ${fmt.time(c.pausedUntil)}.` };
       const t = select.pickupTimes(cafeId, at);
       if (!t.asap && !t.slots.length) return { ok: false, reason: "closed", message: `${place} has closed for today. ${select.openState(c, at).label}.` };
@@ -10078,6 +10433,15 @@ export function createContactShadow(THREE, groundY) {
       touchBrand(brandId);
       return { ok: true, offer: select.memberOffer(brandId) };
     },
+    /** Three Pours Admin pauses or restores a café (every branch of the brand). In memory only. */
+    setListing(brandId, listing) {
+      // BACKEND: PATCH /admin/brands/:id { listing } (logged in the audit log)
+      const b = state.brands[brandId];
+      if (!b || !["live", "paused"].includes(listing)) return { ok: false };
+      b.listing = listing; b.listingAt = Date.now();
+      touchBrand(brandId);
+      return { ok: true, listing };
+    },
     /** "Host a gathering here" (demo only: kept on this device, nothing is sent). */
     requestGathering(brandId, { branchId, slot, capacity }) {
       // BACKEND: POST /gathering-requests (the Three Pours team replies)
@@ -10850,6 +11214,13 @@ export function createContactShadow(THREE, groundY) {
     copy: '<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="1.5"/><path d="M15.5 8.5V5.5A1.5 1.5 0 0 0 14 4H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3"/>',
     share: '<path d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/>',
     users: '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.5 14.8c1.8.7 3 2.3 3.5 4.7"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+    download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    tag: '<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.5"/>',
+    chart: '<path d="M5 19V11M10 19V6M15 19v-5M20 19V9"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    pause: '<path d="M9 5v14M15 5v14"/>',
     user: '<circle cx="12" cy="8.5" r="3.75"/><path d="M4.75 20c.9-3.75 3.75-5.75 7.25-5.75s6.35 2 7.25 5.75"/>',
     sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     sun: '<circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M6 18l1.4-1.4M16.6 7.4L18 6"/>',
@@ -11275,6 +11646,24 @@ export function createContactShadow(THREE, groundY) {
 
   /** A Juliett figure with "Rs" first, in Montserrat (DESIGN.md): "Rs 48,250".
       Sits inside a .t-title or any Juliett text; the size comes from there. */
+  /** Dashboards: copy each table's column names onto its cells (data-th), so that
+      under 900px a row can read as a card ("Cups 164"). Works on <table> and on
+      role="table" grids. */
+  function cellLabels(root) {
+    root.querySelectorAll("table").forEach((t) => {
+      const names = [...t.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+      t.querySelectorAll("tbody tr, tfoot tr").forEach((tr) => {
+        if (tr.querySelector("th[colspan]")) return;
+        [...tr.children].forEach((td, i) => { if (!td.dataset.th && names[i] && i > 0) td.dataset.th = names[i]; });
+      });
+    });
+    root.querySelectorAll('[role="table"]').forEach((t) => {
+      const names = [...t.querySelectorAll('[role="columnheader"]')].map((h) => h.textContent.trim());
+      t.querySelectorAll('[role="row"]').forEach((row) => {
+        [...row.querySelectorAll(':scope > [role="cell"]')].forEach((c, i) => { if (!c.dataset.th && names[i] && i > 0) c.dataset.th = names[i]; });
+      });
+    });
+  }
   function money(n, { cls = "" } = {}) {
     return raw(`<span class="t-money num ${cls}"><span class="t-rs">Rs</span>${esc(fmt.num(Math.round(n)))}</span>`);
   }
@@ -11353,7 +11742,7 @@ export function createContactShadow(THREE, groundY) {
     html, raw, esc, $, $$, icon, logo,
     pourTimer, setPourTimer, pourLoader, seatRing, cupMonth, avatar,
     cupIcon, statusPill, refreshStatusPills, refreshRelativeTimes,
-    animateNumber, toast, openSheet, closeSheet, qrSvg, money,
+    animateNumber, toast, openSheet, closeSheet, qrSvg, money, cellLabels,
     stepper, setStepper, segmented, selectSegment,
     sheetHead, sheetPanel, menuRow, disclosure, dayGroups, activityRow,
     reducedMotion,
@@ -12523,34 +12912,45 @@ export function createContactShadow(THREE, groundY) {
         const sub = paused ? "Member cups are off" : open.label.replace(/^Open /, "").replace(/^Closed, /, "");
         return html`<span class="ct-status" data-state="${paused ? "paused" : open.open ? "open" : "closed"}"><span class="ct-status__dot" aria-hidden="true"></span><strong>${word}</strong><span class="t-faint">· ${sub}</span></span>`;
       }
+      /** The busy control: Quiet, Moderate, Packed and Auto (setBusyMode, synced as cafe:status). */
+      const BUSY = [["quiet", "Quiet"], ["moderate", "Moderate"], ["packed", "Packed"], ["auto", "Auto"]];
+      function busyHtml() {
+        const c = branch();
+        const now = c.busyMode === "auto" ? "auto" : c.status;
+        return html`${BUSY.map(([id, label]) => html`<button type="button" class="ct-busy__opt" data-busy-set="${id}" aria-pressed="${now === id}">${id === "auto"
+          ? html`<span class="ct-busy__auto" aria-hidden="true">${icon("clock", { size: 16 })}</span>${label}${now === "auto" ? html`<span class="sr-only">, now ${fmt.statusLabel(c.status).toLowerCase()}</span>` : ""}`
+          : html`<span class="tp-dot" data-status="${id}" aria-hidden="true"></span>${label}`}</button>`)}`;
+      }
       function headHtml() {
-        const b = brand();
+        const on = staffOn() && !switching ? staffOn() : null;
+        const name = heading();
         return html`<header class="ct-head">
           <div class="ct-head__id">
-            <span class="monogram" aria-hidden="true">${b.monogram}</span>
-            <div>
-              <h1 class="ct-name">${heading()}</h1>
+            ${ui.logo("mark", { cls: "ct-mark" })}
+            <div class="ct-head__words">
+              <h1 class="ct-name${name.split(/\s+/).length > 5 ? " ct-name--long" : ""}">${name}</h1>
               <p class="ct-head__status" data-status aria-live="polite">${statusLine()}</p>
             </div>
           </div>
-          <div class="ct-shift" role="group" aria-label="Counter">
-            ${staffOn() && !switching ? html`<span class="ct-shift__who">At counter: <strong>${staffOn().name}</strong></span>
-              <button type="button" class="btn btn--secondary btn--compact" data-switch-staff>Switch staff</button>` : ""}
-            <button type="button" class="btn btn--link ct-shift__exec" data-exec>Executive</button>
-          </div>
+          <div class="ct-busy" role="group" aria-label="How busy is it?" data-busy-group>${busyHtml()}</div>
+          ${on ? html`<button type="button" class="dash-pill ct-lock" data-switch-staff aria-label="${on.name} is on the counter. Lock and switch staff">${icon("lock", { size: 18 })}<span>${on.name}, lock</span></button>` : ""}
         </header>`;
       }
       function paintHead() {
         const st = $("[data-status]", el);
         if (st) st.innerHTML = statusLine().s;
+        const bg = $("[data-busy-group]", el);
+        if (bg && !bg.contains(document.activeElement)) bg.innerHTML = busyHtml().s;
       }
       function footHtml() {
+        const on = staffOn();
         return html`<footer class="ct-foot">
           ${LCC.sync ? html`<div class="ct-foot__sync">${LCC.sync.pill()}<span class="t-micro t-faint num">Room ${LCC.sync.room}</span></div>` : ""}
           <div class="ct-foot__acts">
-            ${LCC.sync ? html`<button type="button" class="btn btn--secondary btn--compact" data-pair>Pair a phone</button>` : ""}
-            <button type="button" class="btn btn--secondary btn--compact" data-manager>Manager</button>
-            <button type="button" class="btn btn--link" data-end-shift>End ${staffOn()?.name || ""}’s shift</button>
+            ${LCC.sync ? html`<button type="button" class="dash-pill" data-pair>Pair a phone</button>` : ""}
+            <button type="button" class="dash-pill" data-manager>Manager</button>
+            <button type="button" class="dash-pill" data-exec>Executive</button>
+            ${on ? html`<button type="button" class="dash-pill" data-end-shift>End ${on.name}’s shift</button>` : ""}
           </div>
         </footer>`;
       }
@@ -12619,29 +13019,40 @@ export function createContactShadow(THREE, groundY) {
          --------------------------------------------------------------- */
       function counterHtml() {
         return html`<div class="ct-counter" data-view="${view}">
-          <form class="ct-field" data-find novalidate>
-            <div class="ct-field__top">
-              <label class="ct-field__label" for="ct-q" data-q-label>${fieldLabel()}</label>
-              <span class="ct-field__links">
-                ${mode === "code"
-                  ? html`<button type="button" class="btn btn--link" data-mode="number">Back to member number</button>`
-                  : html`<button type="button" class="btn btn--link" data-mode="${mode === "name" ? "number" : "name"}">${mode === "name" ? "Use the keypad" : "Search by name"}</button>
-                         <button type="button" class="btn btn--link" data-mode="code">Enter 6-digit code</button>`}
-              </span>
+          <div class="ct-main">
+            <section class="dash-card ct-find" aria-labelledby="ct-find-h">
+              <div class="ct-find__head">
+                <h2 class="ct-find__title" id="ct-find-h">${canScan ? "Scan the member’s Pass" : "Find the member"}</h2>
+                <p class="dash-meta">${canScan ? "Or type their number if the phone is dead." : "Ask for their number, or the code under their QR."}</p>
+              </div>
+              <form class="ct-field" data-find novalidate>
+                <div class="ct-field__top">
+                  <label class="ct-field__label" for="ct-q" data-q-label>${fieldLabel()}</label>
+                  <span class="ct-field__links">
+                    ${mode === "code"
+                      ? html`<button type="button" class="btn btn--link" data-mode="number">Back to member number</button>`
+                      : html`<button type="button" class="btn btn--link" data-mode="${mode === "name" ? "number" : "name"}">${mode === "name" ? "Use the keypad" : "Search by name"}</button>
+                             <button type="button" class="btn btn--link" data-mode="code">Enter 6-digit code</button>`}
+                  </span>
+                </div>
+                <div class="ct-field__row">
+                  <input class="ct-q num" id="ct-q" data-q value="${query}" autocomplete="off" autocorrect="off" spellcheck="false"
+                    inputmode="${mode === "name" ? "text" : "none"}" ${mode === "code" ? raw('maxlength="6"') : ""}
+                    placeholder="${mode === "code" ? "000 000" : mode === "name" ? "Name or phone" : "42"}" aria-describedby="ct-q-hint">
+                  <button type="button" class="dash-btn ct-scan" data-scan ${canScan ? "" : raw("hidden")}>${icon("qr")}<span>Scan Pass</span></button>
+                </div>
+                <p class="dash-meta" id="ct-q-hint" data-q-hint>${fieldHint()}</p>
+              </form>
+            </section>
+            <section class="ct-panel" aria-live="polite" aria-label="Member" data-panel></section>
+            <div class="ct-pad" role="group" aria-label="Keypad">
+              ${KEYS.map((k) => html`<button type="button" class="ct-key${k.length > 1 ? " ct-key--fn" : ""}" data-key="${k}" aria-label="${k === "del" ? "Delete" : k === "clear" ? "Clear" : k}">${k === "del" ? icon("arrowLeft", { size: 24 }) : k === "clear" ? "Clear" : k}</button>`)}
             </div>
-            <div class="ct-field__row">
-              <input class="ct-q num" id="ct-q" data-q value="${query}" autocomplete="off" autocorrect="off" spellcheck="false"
-                inputmode="${mode === "name" ? "text" : "none"}" ${mode === "code" ? raw('maxlength="6"') : ""}
-                placeholder="${mode === "code" ? "000 000" : mode === "name" ? "Name or phone" : "42"}" aria-describedby="ct-q-hint">
-              <button type="button" class="btn btn--secondary ct-scan" data-scan ${canScan ? "" : raw("hidden")}>${icon("qr")}<span>Scan pass</span></button>
-            </div>
-            <p class="t-small t-faint" id="ct-q-hint" data-q-hint>${fieldHint()}</p>
-          </form>
-          <section class="ct-panel" aria-live="polite" aria-label="Member" data-panel></section>
-          <div class="ct-pad" role="group" aria-label="Keypad">
-            ${KEYS.map((k) => html`<button type="button" class="ct-key${k.length > 1 ? " ct-key--fn" : ""}" data-key="${k}" aria-label="${k === "del" ? "Delete" : k === "clear" ? "Clear" : k}">${k === "del" ? icon("arrowLeft", { size: 24 }) : k === "clear" ? "Clear" : k}</button>`)}
           </div>
-          <section class="ct-recent" aria-labelledby="ct-recent-h" data-recent></section>
+          <aside class="ct-side" aria-label="Charge and today">
+            <section class="dash-card ct-charge" aria-live="polite" data-charge-card></section>
+            <section class="dash-card ct-served" aria-labelledby="ct-recent-h" data-recent></section>
+          </aside>
         </div>`;
       }
       const fieldLabel = () => (mode === "code" ? "6-digit code" : mode === "name" ? "Name or last 4 digits of phone" : "Member number");
@@ -12656,20 +13067,26 @@ export function createContactShadow(THREE, groundY) {
         if (box) box.dataset.view = next;
         paintPanel();
       }
+      function paintChargeCard() {
+        const box = $("[data-charge-card]", el);
+        if (box) box.innerHTML = chargeCardHtml().s;
+      }
 
       function paintPanel({ focus = false } = {}) {
         const panel = $("[data-panel]", el);
         if (!panel) return;
         if (view === "verify" && verify) {
           panel.innerHTML = verifyHtml().s;
+          paintChargeCard();
           if (focus) $("#ct-phone4", panel)?.focus({ preventScroll: false });
           return;
         }
         if (view === "member" && member()) panel.innerHTML = memberHtml().s;
         else if (view === "done" && done) panel.innerHTML = doneHtml().s;
         else panel.innerHTML = resultsHtml().s;
+        paintChargeCard();
         if (focus) {
-          const target = view === "member" ? $("[data-redeem]:not([disabled]), [data-apply-pass]", panel) || $("[data-back]", panel) : view === "done" ? $("[data-friend-cup]", panel) || $("[data-next]", panel) : null;
+          const target = view === "member" ? $("[data-redeem]:not([disabled]), [data-apply-pass]:not([disabled])", el) || $("[data-back]", panel) : view === "done" ? $("[data-friend-cup]", el) || $("[data-next]", el) : null;
           target?.focus({ preventScroll: false });
         }
       }
@@ -12704,20 +13121,20 @@ export function createContactShadow(THREE, groundY) {
       function verifyHtml() {
         const m = S.member(verify.memberId);
         return html`<article class="ct-card enter" aria-labelledby="ct-who">
-          <div class="ct-card__who">
-            ${ui.avatar(m, { size: 72 })}
-            <div>
+          <div class="dash-card ct-who">
+            ${ui.avatar(m, { size: 64 })}
+            <div class="ct-who__main">
               <h2 class="ct-card__name" id="ct-who">${S.fullName(m)}</h2>
-              <p class="ct-card__meta num">${fmt.lcc(m.memberNo)} · ${S.passTier(m).name}</p>
+              <p class="dash-meta num">${fmt.lcc(m.memberNo)} · ${S.passTier(m).name}</p>
             </div>
           </div>
-          <form class="ct-verify" data-verify novalidate>
+          <form class="dash-card ct-verify" data-verify novalidate>
             <label class="ct-field__label" for="ct-phone4">Last 4 digits of their phone</label>
             <input class="ct-q num ct-verify__input" id="ct-phone4" data-phone4 value="${verify.digits}" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"
               aria-describedby="ct-phone4-hint${verify.error ? " ct-phone4-err" : ""}" ${verify.error ? raw('aria-invalid="true"') : ""}>
             <p class="t-small t-faint" id="ct-phone4-hint">They told you their number, so check the phone on their account. The keypad works too.</p>
             ${verify.error ? html`<div class="ct-refuse" role="alert" id="ct-phone4-err">${icon("info", { size: 22 })}<p class="ct-refuse__title">${verify.error}</p></div>` : ""}
-            <button type="submit" class="btn btn--primary btn--block ct-redeem">Check</button>
+            <button type="submit" class="dash-btn dash-btn--ink dash-btn--block">Check</button>
           </form>
           <button type="button" class="btn btn--link" data-back>Not ${m.firstName}? Back to the keypad</button>
         </article>`;
@@ -12801,41 +13218,68 @@ export function createContactShadow(THREE, groundY) {
         const member = S.memberPrice(p.price, branch().id, item.id);
         return { list: p.price, member, extras, charge: member + extras, covered: member < p.price };
       }
-      const pricesText = (q) => `List ${fmt.rs(q.list)} · Member price ${fmt.rs(q.member)}`;
-      const chargeHtml = (q) => html`Charge <strong>${fmt.rs(q.charge)}</strong>${q.extras ? html` <span class="t-small t-muted">(${fmt.rs(q.member)} + extras ${fmt.rs(q.extras)})</span>` : ""}`;
-      function paintCharge() {
-        const q = passQuote();
-        if (!q) return;
-        const pr = $("[data-pass-prices]", el); if (pr) pr.textContent = pricesText(q);
-        const ch = $("[data-charge]", el); if (ch) ch.innerHTML = chargeHtml(q).s;
+      function paintCharge() { paintChargeCard(); }
+      /** Today's state in a few words, beside the member's name. */
+      function todayWord(chk) {
+        if (chk.pass) {
+          const ps = chk.pass;
+          if (ps.ok) return ps.state === "second" ? `Second coffee: ready · ${ps.allowance || ""}`.replace(/ · $/, "") : "Today’s coffee: ready";
+          return ps.state === "used" ? "Today’s coffee: used" : ps.title;
+        }
+        if (chk.ok) return `${fmt.cups(chk.cupsHere)} usable here`;
+        return ""; // the refusal card below says why
+      }
+      /** The right-hand card: what to charge (Pass), the cup (packs), or why not. No money for packs. */
+      function chargeCardHtml() {
+        if (view === "done" && done) return doneSideHtml();
+        if (view !== "member" || !member()) {
+          return html`<p class="dash-label">Charge</p><p class="dash-meta">The amount to charge shows here once you find a Pass member. Cup pack members show the cup instead.</p>`;
+        }
+        const m = member();
+        const chk = S.counterCheck(m.id, branch().id);
+        const pass = passState(chk);
+        const b = brand();
+        const item = drink ? S.menuItem(b.id, drink.drinkId) : null;
+        if (pass && chk.pass) {
+          const ps = chk.pass;
+          if (!ps.ok) return html`<p class="dash-label">Charge</p><p class="ct-charge__big">Full price</p>
+            <p class="dash-meta num">${ps.title}. ${ps.line}</p>`;
+          if (!item) return html`<p class="dash-label">Charge</p><p class="dash-meta">Pick the drink.</p>`;
+          const q = passQuote();
+          const pct = Math.round((1 - q.member / q.list) * 100);
+          return html`<div class="ct-charge__top"><p class="dash-label">Charge</p><p class="ct-charge__big num" data-charge>${fmt.rs(q.charge)}</p></div>
+            <dl class="ct-charge__rows num">
+              <div><dt>${S.drinkLabel(item, drink.temp)}</dt><dd>${fmt.rs(q.list)}</dd></div>
+              <div><dt>Member price${q.covered ? `, ${pct}% off` : ""}</dt><dd>${q.covered ? `− ${fmt.rs(q.list - q.member)}` : "Not in today’s offer"}</dd></div>
+              <div><dt>Extras</dt><dd>${fmt.rs(q.extras)}</dd></div>
+            </dl>
+            ${q.covered ? "" : html`<p class="dash-meta">Not in today’s member offer. Ring this one up at the menu price.</p>`}
+            <button type="button" class="dash-btn dash-btn--ink dash-btn--block" data-apply-pass aria-describedby="ct-who" ${q.covered ? "" : raw("disabled")}>${ps.state === "second" ? "Apply member price · second cup" : "Apply member price"}</button>
+            <p class="dash-meta">Tax is in the price.</p>`;
+        }
+        if (chk.ok && item) {
+          const band = S.planBand(chk.plan.plan);
+          const p = S.drinkPrice(b.id, item, drink.temp, band);
+          return html`<div class="ct-charge__top"><p class="dash-label">Cup</p><p class="ct-charge__big">1 cup</p></div>
+            <dl class="ct-charge__rows">
+              <div><dt>${S.drinkLabel(item, drink.temp)}</dt><dd>${bandName(p)}</dd></div>
+              <div><dt>Plan</dt><dd>${p.included ? "Included" : "Cup + top-up · pay at counter"}</dd></div>
+            </dl>
+            ${p.included ? "" : html`<p class="dash-meta">${coverNote(m, p)}</p>`}
+            <button type="button" class="dash-btn dash-btn--ink dash-btn--block" data-redeem aria-describedby="ct-who">Redeem 1 cup</button>
+            <p class="dash-meta">Nothing to charge for the cup itself.</p>`;
+        }
+        if (!chk.ok && !pass) return html`<p class="dash-label">Not today</p><p class="ct-charge__why">${chk.title}</p><p class="dash-meta">${chk.line}</p>`;
+        return html`<p class="dash-label">Charge</p><p class="dash-meta">Pick the drink.</p>`;
       }
       /** One clear status (passStatus): "Available today" (Plus: "2 today · 1 left"),
           "Used today at [café] · [time]", "Second cup is for the same visit only."
           Ended and suspended passes show in the refusal box (memberHtml). */
       function passCardHtml(m, chk) {
         const ps = chk.pass;
-        const P = ps.tier;
-        const used = !ps.ok;
         const b = brand();
-        const item = drink ? S.menuItem(b.id, drink.drinkId) : null;
-        const q = passQuote();
-        return html`
-          <p class="ct-pass num">${P.name} · ${b.name}’s member offer: ${S.memberOffer(b.id).text} · ${P.dailyLimit} a day, any café</p>
-          ${used
-            ? html`<div class="ct-refuse" role="status">${icon("info", { size: 22 })}<div><p class="ct-refuse__title num">${ps.title}</p><p class="t-small t-muted">${ps.line}</p></div></div>`
-            : item ? html`
-              <div class="ct-passok" role="status">${icon("check", { size: 22 })}<div><p class="ct-refuse__title">${ps.title}${ps.allowance ? html` <span class="num">· ${ps.allowance}</span>` : ""}</p><p class="t-small t-muted">${ps.line}</p></div></div>
-              <div class="ct-drink">
-                <p class="ct-drink__label t-micro t-faint">${drink.source === "usual" ? "Usual" : drink.source === "app" ? "Chosen in the app" : "Drink"}</p>
-                <p class="ct-drink__name"><span data-drink-name>${S.drinkLabel(item, drink.temp)}</span></p>
-                <p class="t-small t-muted num" data-pass-prices>${pricesText(q)}</p>
-                <button type="button" class="btn btn--link" data-picker aria-expanded="${pickerOpen}" aria-controls="ct-picker">${pickerOpen ? "Hide the menu" : "Change drink"}</button>
-              </div>
-              <div class="ct-mods" data-mods>${modsHtml()}</div>
-              <p class="ct-charge num" data-charge aria-live="polite">${chargeHtml(q)}</p>
-              ${q.covered ? "" : html`<p class="t-small t-muted">Not in today’s member offer. Ring this one up at the menu price.</p>`}
-              <button type="button" class="btn btn--primary btn--block ct-redeem" data-apply-pass aria-describedby="ct-who" ${q.covered ? "" : raw("disabled")}>${ps.state === "second" ? "Apply member price · second cup" : "Apply member price"}</button>
-              <div class="ct-picker" id="ct-picker" ${pickerOpen ? "" : raw("hidden")}>${pickerHtml()}</div>` : ""}`;
+        return html`<p class="dash-meta num ct-offer">${ps.tier.name} · ${b.name}’s member offer: ${S.memberOffer(b.id).text} · ${ps.tier.dailyLimit} a day, any café</p>
+          ${ps.ok ? "" : html`<div class="ct-refuse" role="status">${icon("info", { size: 22 })}<div><p class="ct-refuse__title num">${ps.title}</p><p class="dash-meta">${ps.line}</p></div></div>`}`;
       }
       function applyPassNow() {
         if (!picked || !drink) return;
@@ -12864,67 +13308,68 @@ export function createContactShadow(THREE, groundY) {
 
       function memberHtml() {
         const m = member();
-        const b = brand();
         const chk = S.counterCheck(m.id, branch().id);
         const club = S.club(m.id);
-        const clubLine = [club.number, club.founding && "Founding Member", club.level.id !== "member" && club.level.name].filter(Boolean).join(" · ");
+        const clubLine = [club.founding && "Founding Member", club.level.id !== "member" && club.level.name].filter(Boolean).join(" · ");
         const perks = S.perksAt ? S.perksAt(m.id, branch().id) : [];
         const others = chk.plans.filter((p) => !chk.ok || p.key !== chk.plan.key);
-        const item = drink ? S.menuItem(b.id, drink.drinkId) : null;
-        const band = chk.ok ? S.planBand(chk.plan.plan) : undefined;
-        const price = item ? S.drinkPrice(b.id, item, drink.temp, band) : null;
-        const label = item ? S.drinkLabel(item, drink.temp) : "";
         const waiting = waitingFor(m.id);
         const pass = passState(chk);
+        const canPick = (pass && chk.pass?.ok) || chk.ok;
+        const band = chk.ok ? S.planBand(chk.plan.plan) : undefined;
         return html`<article class="ct-card enter" aria-labelledby="ct-who">
-          ${waiting.map((o) => html`<section class="ct-pickup" aria-label="Pickup waiting">
-            <div class="cv-ticket__top"><p class="eyebrow">Pickup waiting</p><span class="badge">${o.items ? `Table · ${o.items.length}` : o.pay === "cup" ? "Cup" : "Paid"}</span></div>
+          ${waiting.map((o) => html`<section class="dash-card ct-pickup" aria-label="Pickup waiting">
+            <div class="cv-ticket__top"><p class="dash-label">Pickup waiting</p><span class="dash-tag">${o.items ? `Table · ${o.items.length}` : o.pay === "cup" ? "Cup" : "Paid"}</span></div>
             <p class="ct-pickup__drink">${o.items ? `${o.memberName}’s table` : S.pickupDrinkName(o)}</p>
-            <p class="t-small t-muted num">${o.asap ? `ASAP · ${fmt.time(o.pickupAt)}` : fmt.time(o.pickupAt)} · Code ${spaced(S.pickupCode(o))}</p>
+            <p class="dash-meta num">${o.asap ? `ASAP · ${fmt.time(o.pickupAt)}` : fmt.time(o.pickupAt)} · Code ${spaced(S.pickupCode(o))}</p>
             ${stepsHtml(o)}
-            <button type="button" class="btn btn--secondary btn--block" data-advance="${o.id}">${NEXT_LABEL[o.status]}</button>
+            <button type="button" class="dash-btn dash-btn--block" data-advance="${o.id}">${NEXT_LABEL[o.status]}</button>
           </section>`)}
-          <div class="ct-card__who">
-            ${ui.avatar(m, { size: 72 })}
-            <div>
+          <section class="dash-card ct-who">
+            ${ui.avatar(m, { size: 64 })}
+            <div class="ct-who__main">
               <h2 class="ct-card__name" id="ct-who">${S.fullName(m)}</h2>
-              <p class="ct-card__meta num">${fmt.lcc(m.memberNo)} · ${chk.ok ? chk.plan.name : chk.plans.map((p) => p.name).join(" · ") || "No plan yet"}</p>
-              <p class="t-micro t-faint num">${clubLine}</p>
+              <p class="dash-meta num">${fmt.lcc(m.memberNo)} · ${chk.pass ? chk.pass.tier.name.replace(/^Three Pours /, "") : chk.ok ? chk.plan.name : chk.plans.map((p) => p.name).join(" · ") || "No plan yet"}${clubLine ? ` · ${clubLine}` : ""}</p>
             </div>
-          </div>
+            <p class="ct-who__today num">${todayWord(chk)}</p>
+          </section>
           ${pass && chk.pass ? passCardHtml(m, chk) : chk.ok
-            ? html`<p class="ct-card__cups"><span class="num">${chk.cupsHere}</span> ${chk.cupsHere === 1 ? "cup" : "cups"} usable here
-                <span class="t-small t-faint">· Covers ${S.coversLabel(band)} ${chk.plan.plan.type === "explorer" ? `· Cup pack: ${chk.plan.left} left, any café` : chk.plan.plan.type === "brand" ? "· any branch" : chk.plan.bonus ? "· complimentary" : "· reserved here"} · ${chk.plan.plan.type === "explorer" ? `${S.packCupsToday(m.id, chk.plan.cycle)} of ${S.planConfig().packDailyLimit}` : `${chk.usedToday} of ${chk.limit}`} today</span></p>`
-            : html`<div class="ct-refuse" role="alert">${icon("info", { size: 22 })}<div><p class="ct-refuse__title">${chk.title}</p><p class="t-small t-muted">${chk.line}</p></div></div>`}
-          ${others.length && chk.ok ? html`<p class="t-small t-faint num">Also: ${others.map((p) => `${p.name}, ${p.left} left`).join(" · ")}</p>` : ""}
-          ${perks.length ? html`<p class="t-small ct-card__perk">Perk to offer: ${perks.map((p) => p.text).join("; ")}</p>` : ""}
-          ${chk.ok && item ? html`
-            <div class="ct-drink">
-              <p class="ct-drink__label t-micro t-faint">${drink.source === "usual" ? "Usual" : drink.source === "app" ? "Chosen in the app" : "Drink"}</p>
-              <p class="ct-drink__name"><span data-drink-name>${label}</span> <span class="ct-drink__price num">${bandName(price)} · ${priceText(price)}</span></p>
-              <p class="t-small t-muted num" data-drink-note ${price.included ? raw("hidden") : ""}>${coverNote(m, price)}</p>
-              <button type="button" class="btn btn--link" data-picker aria-expanded="${pickerOpen}" aria-controls="ct-picker">${pickerOpen ? "Hide the menu" : "Change drink"}</button>
-            </div>
-            <div class="ct-mods" data-mods>${modsHtml()}</div>
-            <button type="button" class="btn btn--primary btn--block ct-redeem" data-redeem aria-describedby="ct-who">Redeem 1 cup</button>
-            <div class="ct-picker" id="ct-picker" ${pickerOpen ? "" : raw("hidden")}>${pickerHtml()}</div>` : ""}
-          <button type="button" class="btn btn--link" data-back>Not ${m.firstName}? Back to the keypad</button>
+            ? html`<p class="dash-meta num ct-offer">Covers ${S.coversLabel(band)} ${chk.plan.plan.type === "explorer" ? `· Cup pack: ${chk.plan.left} left, any café` : chk.plan.plan.type === "brand" ? "· any branch" : chk.plan.bonus ? "· complimentary" : "· reserved here"} · ${chk.plan.plan.type === "explorer" ? `${S.packCupsToday(m.id, chk.plan.cycle)} of ${S.planConfig().packDailyLimit}` : `${chk.usedToday} of ${chk.limit}`} today</p>`
+            : html`<div class="ct-refuse" role="alert">${icon("info", { size: 22 })}<div><p class="ct-refuse__title">${chk.title}</p><p class="dash-meta">${chk.line}</p></div></div>`}
+          ${others.length && chk.ok ? html`<p class="dash-meta num">Also: ${others.map((p) => `${p.name}, ${p.left} left`).join(" · ")}</p>` : ""}
+          ${perks.length ? html`<p class="dash-meta ct-card__perk">Perk to offer: ${perks.map((p) => p.text).join("; ")}</p>` : ""}
+          ${canPick ? html`<section class="ct-sec" aria-labelledby="ct-drinks-h">
+              <div class="ct-sec__head">
+                <h3 class="dash-h3" id="ct-drinks-h">Which drink?</h3>
+                ${ui.segmented({ name: "cttemp", label: "Hot or iced", value: drink?.temp || "hot", options: [{ value: "hot", label: "Hot" }, { value: "iced", label: "Iced" }] })}
+              </div>
+              ${S.counterMenu(branch().id).length > 12 ? html`<label class="sr-only" for="ct-drink-q">Search the menu</label>
+                <input class="input ct-drink-q" id="ct-drink-q" data-drink-q type="search" placeholder="Search the menu" value="${pickerQuery}" autocomplete="off">` : ""}
+              <div class="ct-tiles" id="ct-picker" data-tiles role="group" aria-label="Drinks available today">${pickerHtml()}</div>
+            </section>
+            <div class="ct-mods" data-mods>${modsHtml()}</div>` : ""}
+          <button type="button" class="btn btn--link ct-back" data-back>Not ${m.firstName}? Back to the keypad</button>
         </article>`;
       }
 
-      /** Free mods as simple choices; paid extras are paid at the counter, never through LCC. */
+      /** Free mods as simple choices; paid extras as tiles (a Pass member sees their price, packs pay at the counter). */
       function modsHtml() {
         const b = brand();
         const temp = drink?.temp || "hot";
-        return html`${(b.mods || []).filter((x) => !x.icedOnly || temp === "iced").map((x) => html`<div class="ct-mod">
-            <span class="ct-mod__label t-small">${x.label}</span>
+        const pass = member() && passState(S.counterCheck(member().id, branch().id));
+        const mods = (b.mods || []).filter((x) => !x.icedOnly || temp === "iced");
+        return html`${mods.length ? html`<div class="ct-modrows">${mods.map((x) => html`<div class="ct-mod">
+            <span class="ct-mod__label">${x.label}</span>
             ${ui.segmented({ name: `ctmod-${x.id}`, label: x.label, value: choices.mods[x.id] || x.default, options: x.options.map((o) => ({ value: o, label: o })) })}
-          </div>`)}
-          ${(b.extras || []).length ? html`<div class="ct-mod">
-            <span class="ct-mod__label t-small">Extras <span class="t-faint">· pay at counter</span></span>
-            <div class="ct-extras" role="group" aria-label="Paid extras, pay at counter">${b.extras.map((x) => html`<button type="button" class="chip" data-extra="${x.id}" aria-pressed="${choices.extras.includes(x.id)}">${x.label}</button>`)}</div>
-          </div>` : ""}
-          <p class="t-micro t-faint">Mods are free. Extras are paid at the counter, not charged through Three Pours.</p>`;
+          </div>`)}</div>` : ""}
+          ${(b.extras || []).length ? html`<section class="ct-sec" aria-labelledby="ct-extras-h">
+            <h3 class="dash-h3" id="ct-extras-h">Extras, full price</h3>
+            <div class="ct-tiles" role="group" aria-label="Paid extras">${b.extras.map((x) => html`<button type="button" class="ct-tile" data-extra="${x.id}" aria-pressed="${choices.extras.includes(x.id)}">
+              <span class="ct-tile__name">${x.label}</span>
+              <span class="ct-tile__price num">${pass ? `+ ${fmt.rs(x.price)}` : "Pay at the counter"}</span>
+            </button>`)}</div>
+          </section>` : ""}
+          <p class="dash-meta">Mods are free. Extras are paid at the counter, not through Three Pours.</p>`;
       }
       function paintMods() {
         const box = $("[data-mods]", el);
@@ -12942,50 +13387,24 @@ export function createContactShadow(THREE, groundY) {
           .filter((d) => !pickerQuery || norm(d.item.name).includes(norm(pickerQuery)));
         const usualRow = usual && list.find((d) => d.id === usual.drinkId);
         const rows = usualRow ? [usualRow, ...list.filter((d) => d !== usualRow)] : list;
-        return html`
-          <div class="ct-picker__tools">
-            <label class="sr-only" for="ct-drink-q">Search the menu</label>
-            <input class="input" id="ct-drink-q" data-drink-q type="search" placeholder="Search the menu" value="${pickerQuery}" autocomplete="off">
-            ${ui.segmented({ name: "cttemp", label: "Hot or iced", value: temp, options: [{ value: "hot", label: "Hot" }, { value: "iced", label: "Iced" }] })}
-          </div>
-          <div class="ct-menu" role="radiogroup" aria-label="Drinks available today">
-            ${rows.length ? rows.map((d) => pass
-              ? html`<button type="button" role="radio" class="ct-menu__row" data-drink="${d.id}" aria-checked="${drink && d.id === drink.drinkId}">
-                <span class="ct-menu__name">${d.name}${usualRow && d === usualRow ? html` <span class="badge">Usual</span>` : ""}</span>
-                <span class="ct-menu__price num"><span class="t-faint">${fmt.rs(d.price)}</span> · ${fmt.rs(S.memberPrice(d.price, branch().id, d.id))}</span>
-              </button>`
-              : d.item.inPlan === false
-              ? html`<button type="button" role="radio" class="ct-menu__row is-off" aria-checked="false" aria-disabled="true" disabled>
-                  <span class="ct-menu__name">${d.name}</span>
-                  <span class="ct-menu__price">Not in plan</span>
-                </button>`
-              : html`<button type="button" role="radio" class="ct-menu__row" data-drink="${d.id}" aria-checked="${drink && d.id === drink.drinkId}">
-                <span class="ct-menu__name">${d.name}${usualRow && d === usualRow ? html` <span class="badge">Usual</span>` : ""}</span>
-                <span class="ct-menu__price num"><span class="t-faint">${bandName(d)}</span> · ${d.included ? "Included" : "Cup + top-up"}</span>
-              </button>`) : html`<p class="t-small t-muted">Nothing ${temp} matches${pickerQuery ? ` “${pickerQuery}”` : ""} today.</p>`}
-          </div>`;
+        if (!rows.length) return html`<p class="dash-meta">Nothing ${temp} matches${pickerQuery ? ` “${pickerQuery}”` : ""} today.</p>`;
+        return html`${rows.map((d) => {
+          const tag = usualRow && d === usualRow ? html`<span class="ct-tile__tag">Usual</span>` : "";
+          if (!pass && d.item.inPlan === false) return html`<button type="button" class="ct-tile is-off" aria-disabled="true" disabled>
+              <span class="ct-tile__name">${d.name}</span><span class="ct-tile__price">Not in plan</span></button>`;
+          return html`<button type="button" class="ct-tile" data-drink="${d.id}" aria-pressed="${!!drink && d.id === drink.drinkId}">
+            <span class="ct-tile__name">${d.name}${tag}</span>
+            <span class="ct-tile__price num">${pass ? fmt.rs(d.price) : `${bandName(d)} · ${d.included ? "Included" : "Cup + top-up"}`}</span>
+          </button>`;
+        })}`;
       }
       function paintPicker() {
-        const box = $("#ct-picker", el);
+        const box = $("[data-tiles]", el);
         if (box) box.innerHTML = pickerHtml().s;
       }
       function paintDrinkLine() {
-        if (passState(S.counterCheck(member().id, branch().id))) {
-          const item = S.menuItem(brand().id, drink.drinkId);
-          const n = $("[data-drink-name]", el); if (n) n.textContent = S.drinkLabel(item, drink.temp);
-          const lb = $(".ct-drink__label", el); if (lb) lb.textContent = drink.source === "usual" ? "Usual" : drink.source === "app" ? "Chosen in the app" : "Drink";
-          return paintCharge();
-        }
-        const b = brand();
-        const item = S.menuItem(b.id, drink.drinkId);
-        const p = S.drinkPrice(b.id, item, drink.temp, planBand());
-        const card = $(".ct-drink", el);
-        if (!card) return;
-        $(".ct-drink__label", card).textContent = drink.source === "usual" ? "Usual" : drink.source === "app" ? "Chosen in the app" : "Drink";
-        $("[data-drink-name]", card).textContent = S.drinkLabel(item, drink.temp);
-        $(".ct-drink__price", card).textContent = `${bandName(p)} · ${priceText(p)}`;
-        const note = $("[data-drink-note]", card);
-        if (note) { note.textContent = coverNote(member(), p); note.hidden = p.included; }
+        $$("[data-drink]", el).forEach((b) => b.setAttribute("aria-pressed", String(!!drink && b.dataset.drink === drink.drinkId)));
+        paintChargeCard();
       }
 
       function redeemNow() {
@@ -13003,41 +13422,41 @@ export function createContactShadow(THREE, groundY) {
         resetTimer = setTimeout(() => backToKeypad({ focus: false }), RULES().counterResetSeconds * 1000);
       }
       function doneHtml() {
-        const { entry, member: m, left, plan } = done;
-        const secs = RULES().counterResetSeconds;
-        if (done.pass) {
-          return html`<div class="ct-done" role="status">
-            <svg class="check-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="1"/><path d="M15 24.5l6 6 12-13" pathLength="1"/></svg>
-            <p class="ct-done__title">Done · ${m.firstName}${entry.cupNo === 2 ? "’s second cup" : ""} · ${S.entryDrinkName(entry)}</p>
-            <p class="ct-charge num">Charge <strong>${fmt.rs(done.charge)}</strong>${entry.extrasPaid ? html` <span class="t-small t-muted">(${fmt.rs(entry.memberPrice)} + extras ${fmt.rs(entry.extrasPaid)})</span>` : ""}</p>
-            <p class="ct-done__ref num">Ref ${entry.ref || S.redemptionRef(entry)}</p>
-            ${modLine(entry) ? html`<p class="t-body">${modLine(entry)}</p>` : ""}
-            <p class="cv-till">Ring it up on your till as: <strong>${S.passTier({ type: "pass", tier: entry.tier }).name}, ${Math.round(entry.discount * 100)}% off</strong></p>
-            <p class="t-small t-faint num">${fmt.time(entry.at)} · served by ${S.staffMember(entry.staffId)?.name || "the counter"} · list ${fmt.rs(entry.listPrice)}</p>
-            ${friendCup() ? html`<p class="t-small t-muted num">${done.status.allowance} · same visit, until ${fmt.time(done.status.until)}</p>` : ""}
-            <div class="ct-done__acts">
-              <button type="button" class="btn btn--secondary" data-undo="${entry.id}">Undo</button>
-              ${friendCup() ? html`<button type="button" class="btn btn--primary" data-friend-cup>Add their friend’s cup</button>
-                <button type="button" class="btn btn--secondary" data-next>Next member</button>`
-                : html`<button type="button" class="btn btn--primary" data-next>Next member</button>`}
-            </div>
-            ${friendCup() ? "" : html`<span class="ct-done__timer" style="--secs:${secs}s" aria-hidden="true"></span>`}
-          </div>`;
-        }
-        return html`<div class="ct-done" role="status">
+        const { entry, member: m } = done;
+        return html`<div class="dash-card ct-done" role="status">
           <svg class="check-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="1"/><path d="M15 24.5l6 6 12-13" pathLength="1"/></svg>
-          <p class="ct-done__title">Done · ${m.firstName} · ${S.entryDrinkName(entry)}</p>
-          <p class="ct-done__ref num">Ref ${entry.ref || S.redemptionRef(entry)}</p>
-          ${modLine(entry) ? html`<p class="t-body">${modLine(entry)}</p>` : ""}
-          ${entry.topUp || entry.extras?.length ? html`<p class="ct-collect">Collect at the counter: ${[entry.topUp ? "the top-up" : "", ...(entry.extras || []).map((x) => x.label.toLowerCase())].filter(Boolean).join(", ")}</p>` : ""}
-          <p class="cv-till">Ring it up on your till as: <strong>Three Pours member</strong></p>
-          <p class="t-small t-faint num">${fmt.time(entry.at)} · ${plan.name}, ${fmt.cups(left)} left</p>
-          <div class="ct-done__acts">
-            <button type="button" class="btn btn--secondary" data-undo="${entry.id}">Undo</button>
-            <button type="button" class="btn btn--primary" data-next>Next member</button>
+          <div class="ct-done__main">
+            <p class="ct-done__title">${S.entryDrinkName(entry)} for ${fmt.lcc(m.memberNo)} recorded</p>
+            <p class="dash-meta num">${m.firstName}${entry.cupNo === 2 ? "’s second cup" : ""} · Ref ${entry.ref || S.redemptionRef(entry)} · ${fmt.time(entry.at)} · served by ${S.staffMember(entry.staffId)?.name || "the counter"}</p>
+            ${modLine(entry) ? html`<p class="dash-meta">${modLine(entry)}</p>` : ""}
+            ${!done.pass && (entry.topUp || entry.extras?.length) ? html`<p class="ct-collect">Collect at the counter: ${[entry.topUp ? "the top-up" : "", ...(entry.extras || []).map((x) => x.label.toLowerCase())].filter(Boolean).join(", ")}</p>` : ""}
+            ${!done.pass ? html`<p class="dash-meta num">${done.plan.name}, ${fmt.cups(done.left)} left</p>` : ""}
           </div>
-          <span class="ct-done__timer" style="--secs:${secs}s" aria-hidden="true"></span>
         </div>`;
+      }
+      /** The right-hand card after a cup: how to ring it up, the amount (Pass), Next member, Undo with its countdown. */
+      function doneSideHtml() {
+        const { entry } = done;
+        const secs = RULES().counterResetSeconds;
+        const left = S.undoSecondsLeft(entry);
+        const undoBtn = left ? html`<button type="button" class="dash-btn dash-btn--block" data-undo="${entry.id}" aria-label="Undo, ${fmt.countdown(left)} left">Undo <span class="num" data-undo-left="${entry.id}">${fmt.countdown(left)}</span></button>` : "";
+        if (done.pass) {
+          return html`<div class="ct-charge__top"><p class="dash-label">Ring it up as</p>
+              <p class="ct-ringup">Three Pours, ${Math.round(entry.discount * 100)}% off</p>
+              <p class="ct-charge__big num">${fmt.rs(done.charge)}</p></div>
+            ${entry.extrasPaid ? html`<p class="dash-meta num">${fmt.rs(entry.memberPrice)} + extras ${fmt.rs(entry.extrasPaid)} · menu price ${fmt.rs(entry.listPrice)}</p>` : html`<p class="dash-meta num">Menu price ${fmt.rs(entry.listPrice)}</p>`}
+            ${friendCup() ? html`<p class="dash-meta num">${done.status.allowance} · same visit, until ${fmt.time(done.status.until)}</p>
+              <button type="button" class="dash-btn dash-btn--ink dash-btn--block" data-friend-cup>Add their friend’s cup</button>
+              <button type="button" class="dash-btn dash-btn--block" data-next>Next member</button>`
+              : html`<button type="button" class="dash-btn dash-btn--ink dash-btn--block" data-next>Next member</button>`}
+            ${undoBtn}
+            ${friendCup() ? "" : html`<span class="ct-done__timer" style="--secs:${secs}s" aria-hidden="true"></span>`}`;
+        }
+        return html`<div class="ct-charge__top"><p class="dash-label">Ring it up as</p><p class="ct-ringup">Three Pours member</p></div>
+          <p class="dash-meta">Nothing to charge for the cup itself${entry.topUp || entry.extras?.length ? "; collect the top-up and extras" : ""}.</p>
+          <button type="button" class="dash-btn dash-btn--ink dash-btn--block" data-next>Next member</button>
+          ${undoBtn}
+          <span class="ct-done__timer" style="--secs:${secs}s" aria-hidden="true"></span>`;
       }
       function backToKeypad({ focus = true } = {}) {
         clearTimeout(resetTimer);
@@ -13046,18 +13465,22 @@ export function createContactShadow(THREE, groundY) {
         if (focus) $("[data-q]", el)?.focus();
       }
 
-      /** Recent cups at this branch that can still be undone (2 minutes). */
+      /** Served today at this branch: time, drink, member number (no money); the cashier's own cups
+          keep an Undo with the two-minute countdown. */
       function paintRecent() {
         const box = $("[data-recent]", el);
         if (!box) return;
-        const list = S.undoable(branch().id);
         clearInterval(undoTimer);
-        if (!list.length) { box.innerHTML = ""; return; }
-        box.innerHTML = html`<h2 class="t-micro t-faint" id="ct-recent-h">Just served · undo within ${RULES().undoMinutes} minutes</h2>
-          <ul role="list">${list.slice(0, 3).map((e) => html`<li class="ct-recent__row">
-            <span>${S.member(e.memberId)?.firstName || "Member"} · ${S.entryDrinkName(e)} <span class="t-faint num">· ${e.type === "pass-sale" ? "Pass · " : ""}${fmt.time(e.at)}</span></span>
-            <button type="button" class="btn btn--secondary btn--compact" data-undo="${e.id}">Undo <span class="num" data-undo-left="${e.id}">${fmt.countdown(S.undoSecondsLeft(e))}</span></button>
-          </li>`)}</ul>`.s;
+        const mine = new Set(S.undoable(branch().id).map((e) => e.id));
+        const rows = S.counterToday(branch().id).cups.slice(0, 8);
+        box.innerHTML = html`<div class="ct-served__head"><h2 class="dash-h3" id="ct-recent-h">Served today</h2><span class="dash-meta num">${S.counterToday(branch().id).served}</span></div>
+          ${rows.length ? html`<ul role="list" class="ct-served__list">${rows.map((r) => html`<li class="ct-served__row${r.undone ? " is-undone" : ""}">
+            <span class="dash-meta num">${fmt.time(r.at).replace(/\s?[ap]m$/i, "")}</span>
+            <span class="ct-served__drink">${r.drink}${r.undone ? html` <span class="dash-meta">· undone</span>` : ""}</span>
+            ${mine.has(r.entry.id) ? html`<button type="button" class="dash-pill dash-pill--sm" data-undo="${r.entry.id}" aria-label="Undo ${r.member?.firstName || "member"}’s ${r.drink}">Undo <span class="num" data-undo-left="${r.entry.id}">${fmt.countdown(S.undoSecondsLeft(r.entry))}</span></button>`
+              : html`<span class="dash-meta num">${r.member ? fmt.lcc(r.member.memberNo) : ""}</span>`}
+          </li>`)}</ul>` : html`<p class="dash-meta">No member cups yet today.</p>`}`.s;
+        if (!mine.size && !(view === "done" && done)) return;
         undoTimer = setInterval(() => {
           let expired = false;
           $$("[data-undo-left]", el).forEach((n) => {
@@ -13065,7 +13488,7 @@ export function createContactShadow(THREE, groundY) {
             const left = e ? S.undoSecondsLeft(e) : 0;
             if (!left) expired = true; else n.textContent = fmt.countdown(left);
           });
-          if (expired) paintRecent();
+          if (expired) { paintRecent(); if (view === "done") paintChargeCard(); }
         }, 1000);
       }
       function undo(id) {
@@ -13521,30 +13944,29 @@ export function createContactShadow(THREE, groundY) {
         if (t.closest("[data-back]") || t.closest("[data-next]")) return backToKeypad();
         const ud = t.closest("[data-undo]");
         if (ud) return undo(ud.dataset.undo);
-        if (t.closest("[data-picker]")) {
-          pickerOpen = !pickerOpen;
-          const box = $("#ct-picker", el); if (box) box.hidden = !pickerOpen;
-          const btn = t.closest("[data-picker]"); btn.setAttribute("aria-expanded", pickerOpen); btn.textContent = pickerOpen ? "Hide the menu" : "Change drink";
-          if (pickerOpen) $("#ct-drink-q", el)?.focus();
-          return;
+        const bz = t.closest("[data-busy-set]");
+        if (bz) {
+          A.setBusyMode(branch().id, bz.dataset.busySet);
+          const g = $("[data-busy-group]", el); if (g) g.innerHTML = busyHtml().s;
+          $(`[data-busy-set="${bz.dataset.busySet}"]`, el)?.focus();
+          return ui.toast(bz.dataset.busySet === "auto" ? `Busy level: Auto, now ${fmt.statusLabel(branch().status).toLowerCase()}.` : `Busy level: ${fmt.statusLabel(bz.dataset.busySet)}.`);
         }
         const dr = t.closest("[data-drink]");
         if (dr) {
           const item = S.menuItem(brand().id, dr.dataset.drink);
           drink = { drinkId: item.id, temp: S.servedTemp(item, drink?.temp || "hot"), source: S.usualDrink(member().id, brand().id)?.drinkId === item.id ? "usual" : "pick" };
-          $$("[data-drink]", el).forEach((b) => b.setAttribute("aria-checked", String(b === dr)));
-          paintDrinkLine(); paintMods(); paintCharge();
-          return $("[data-redeem], [data-apply-pass]", el)?.focus();
+          paintDrinkLine(); paintMods();
+          return;
         }
         const tseg = t.closest('[data-segmented="cttemp"] .segmented__option');
         if (tseg) {
           ui.selectSegment(tseg.parentElement, tseg.dataset.value);
           const temp = tseg.dataset.value;
           const item = drink ? S.menuItem(brand().id, drink.drinkId) : null;
-          if (item && item[temp] != null) { drink = { ...drink, temp }; paintDrinkLine(); }
+          if (item && item[temp] != null) drink = { ...drink, temp };
           else drink = { ...(drink || {}), temp };
           if (temp !== "iced") delete choices.mods.ice;
-          paintPicker(); paintMods();
+          paintPicker(); paintMods(); paintChargeCard();
           return $(`[data-segmented="cttemp"] [data-value="${temp}"]`, el)?.focus();
         }
         if (t.closest("[data-scan]")) return openScan();
@@ -13769,7 +14191,7 @@ export function createContactShadow(THREE, groundY) {
   const A = store.actions;
 
   const SECTIONS = [
-    { id: "live", label: "Live" },
+    { id: "live", label: "Overview" },
     { id: "menu", label: "Menu" },
     { id: "rules", label: "Rules" },
     { id: "money", label: "Money" },
@@ -13778,7 +14200,7 @@ export function createContactShadow(THREE, groundY) {
     { id: "branches", label: "Branches" },
   ];
   const RAIL = {
-    live: '<circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.4 10.4 0 0 0 0 14.8M19.4 4.6a10.4 10.4 0 0 1 0 14.8"/>',
+    live: '<path d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/>',
     menu: '<path d="M6 4.5h12M6 9.5h12M6 14.5h8M6 19.5h5"/>',
     rules: '<path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
     money: '<rect x="3.5" y="6" width="17" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9.5v5M17 9.5v5"/>',
@@ -13918,45 +14340,61 @@ export function createContactShadow(THREE, groundY) {
         $("#pd-pin", el).focus();
       }
 
-      /* Shell ------------------------------------------------------------- */
+      /* Shell: a Stone page, the sidebar, and a rounded Paper panel (8-business.png).
+         Under 900px the sidebar is a menu (the Menu button opens it). */
+      let navOpen = false;
       function renderAll() {
         if (!session || !S.brand(session.brandId)) return renderSignIn();
         const b = brand();
-        el.innerHTML = html`<div class="surface pd">
-          <header class="pd-head">
-            <div class="ct-head__id">
-              <span class="monogram" aria-hidden="true">${b.monogram}</span>
-              <div>
-                <h1 class="ct-name t-title">${b.name}</h1>
-                <p class="t-small t-muted">${roleLabel()} · ${fmt.date(Date.now())}${b.featured ? " · Demo data: sample month, not real sales" : ""}</p>
-              </div>
+        const cur = SECTIONS.find((x) => x.id === section);
+        el.innerHTML = html`<div class="surface dsh pd" data-nav-open="${navOpen}">
+          <div class="dsh-bar">
+            <button type="button" class="dash-pill" data-nav-toggle aria-expanded="${navOpen}" aria-controls="pd-nav">${icon("menu", { size: 20 })}<span>Menu</span></button>
+            <span class="dsh-bar__title">${b.name} · <span data-bar-section>${cur.label}</span></span>
+          </div>
+          <nav class="dsh-nav" id="pd-nav" aria-label="Dashboard">
+            <div class="dsh-nav__id">
+              ${ui.logo("mark", { cls: "dsh-nav__mark" })}
+              <div><p class="dsh-nav__name">${b.name}</p><p class="dash-meta">${scope() ? branchShort(S.branch(scope())) : branches().length > 1 ? `${branches().length} branches` : S.branch(branches()[0].id).area}</p></div>
             </div>
-            <div class="pd-head__aside">
-              ${owner() && branches().length > 1 ? html`<label class="pd-filter"><span class="t-micro t-faint">Showing</span>
-                <span class="select"><select class="input" data-branch-filter><option value="">All branches</option>${branches().map((c) => html`<option value="${c.id}" ${filter === c.id ? raw("selected") : ""}>${branchShort(c)}</option>`)}</select></span></label>` : ""}
+            ${owner() && branches().length > 1 ? html`<label class="dsh-nav__filter"><span class="dash-meta">Showing</span>
+              <span class="select"><select class="input" data-branch-filter><option value="">All branches</option>${branches().map((c) => html`<option value="${c.id}" ${filter === c.id ? raw("selected") : ""}>${branchShort(c)}</option>`)}</select></span></label>` : ""}
+            <ul class="dsh-nav__list" role="list">
+              ${SECTIONS.map((x) => html`<li><button type="button" class="dsh-nav__link" id="pd-tab-${x.id}" data-section="${x.id}" ${x.id === section ? raw('aria-current="page"') : ""}>
+                ${railIcon(x.id)}<span>${x.label}</span>${x.id === "live" ? html`<span class="dsh-nav__count num" data-reports-count hidden></span>` : ""}</button></li>`)}
+            </ul>
+            <div class="dsh-nav__foot">
+              <p class="dash-meta">${roleLabel()}${b.featured ? ". Demo data: a sample month, not real sales." : "."}</p>
               ${LCC.sync ? LCC.sync.pill() : ""}
               ${session.fromCounter
-                ? html`<span class="t-micro t-faint">Locks after 5 minutes idle</span><button type="button" class="btn btn--secondary btn--compact" data-signout>Lock</button>`
-                : html`<button type="button" class="btn btn--link" data-signout>Sign out</button>`}
+                ? html`<p class="dash-meta">Locks after 5 minutes idle.</p><button type="button" class="dash-pill" data-signout>${icon("lock", { size: 18 })}Lock</button>`
+                : html`<button type="button" class="dash-pill" data-signout>Sign out</button>`}
             </div>
-          </header>
-          <div class="cv-body pd-body">
-            <nav class="cv-nav" aria-label="Dashboard">
-              <div class="cv-tabs pd-tabs" role="tablist" aria-label="Sections">
-                ${SECTIONS.map((x) => html`<button type="button" role="tab" class="cv-tab" id="pd-tab-${x.id}" data-section="${x.id}" aria-controls="pd-panel"
-                  aria-selected="${x.id === section}" tabindex="${x.id === section ? 0 : -1}">${railIcon(x.id)}<span>${x.label}</span>${x.id === "live" ? html`<span class="cv-tab__count num" data-reports-count hidden></span>` : ""}</button>`)}
-              </div>
-            </nav>
-            <main class="cv-main" id="pd-panel" role="tabpanel" aria-labelledby="pd-tab-${section}" tabindex="-1" data-panel></main>
-          </div>
+          </nav>
+          <div class="dsh-scrim" data-nav-close aria-hidden="true"></div>
+          <main class="dsh-main" id="pd-panel" aria-labelledby="pd-tab-${section}" tabindex="-1" data-panel></main>
         </div>`;
         paint();
+        setNav(navOpen);
       }
 
+      function setNav(open) {
+        navOpen = open;
+        const shell = $(".dsh", el); if (!shell) return;
+        shell.dataset.navOpen = open;
+        $("[data-nav-toggle]", el)?.setAttribute("aria-expanded", open);
+        const nav = $("#pd-nav", el);
+        if (nav && matchMedia("(max-width: 899px)").matches) {
+          if (open) { nav.removeAttribute("inert"); $("[aria-current=page]", nav)?.focus(); }
+          else nav.setAttribute("inert", "");
+        } else nav?.removeAttribute("inert");
+      }
       function showSection(id, { focus = false } = {}) {
         section = id;
-        $$("[data-section]", el).forEach((b) => { const on = b.dataset.section === id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+        $$("[data-section]", el).forEach((b) => { if (b.dataset.section === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
         $("[data-panel]", el).setAttribute("aria-labelledby", `pd-tab-${id}`);
+        const bar = $("[data-bar-section]", el); if (bar) bar.textContent = SECTIONS.find((x) => x.id === id).label;
+        setNav(false);
         paint();
         if (focus) $("[data-panel]", el).focus({ preventScroll: true });
       }
@@ -13968,6 +14406,7 @@ export function createContactShadow(THREE, groundY) {
         const fk = document.activeElement?.closest?.("[data-panel]") ? document.activeElement.dataset.fk : null;
         const make = { live: liveHtml, menu: menuHtml, rules: rulesHtml, money: moneyHtml, insights: insightsHtml, members: () => LCC.partnerMembers.html(session.brandId, { ...membersFilter, branchId: scope() || membersFilter.branchId, lockBranch: !!scope() }), branches: branchesHtml }[section];
         panel.innerHTML = make().s;
+        ui.cellLabels(panel);
         if (fk) $(`[data-fk="${fk}"]`, panel)?.focus({ preventScroll: true });
         paintReportsCount();
       }
@@ -14065,18 +14504,7 @@ export function createContactShadow(THREE, groundY) {
             </div>
             <p class="t-micro t-faint">Demo data: sample gatherings and bookings. Included coffees are paid at your latte’s menu price.</p>
           </div>
-          <div class="pd-grid2">
-            <form class="pd-card" data-offer-form>
-              <h3 class="eyebrow">Your member offer</h3>
-              <p class="t-body"><strong data-offer-text>${o.text}</strong></p>
-              <p class="t-small t-muted">You set this. Members see it in the app; your counters apply it to Three Pours Pass members’ coffee of the day. A small offer keeps them coming back.</p>
-              <div class="pd-offer">
-                <label class="field"><span class="field__label">Off</span><span class="select"><select class="input" name="percent" data-offer ${owner() ? "" : raw("disabled")}>${[10, 15, 20, 25, 30].map((n) => html`<option value="${n}" ${sel(n, o.percent)}>${n}%</option>`)}</select></span></label>
-                <label class="field"><span class="field__label">Drinks</span><span class="select"><select class="input" name="applies" data-offer ${owner() ? "" : raw("disabled")}><option value="all" ${sel("all", appliesKey)}>Every drink</option><option value="espresso" ${sel("espresso", appliesKey)}>Espresso and milk drinks</option></select></span></label>
-                <label class="field"><span class="field__label">Hours</span><span class="select"><select class="input" name="hours" data-offer ${owner() ? "" : raw("disabled")}><option value="all" ${sel("all", offerHoursKey(o.hours))}>All day</option><option value="quiet" ${sel("quiet", offerHoursKey(o.hours))}>Quiet hours, 4–7 pm</option><option value="morning" ${sel("morning", offerHoursKey(o.hours))}>Mornings, 7–11 am</option></select></span></label>
-              </div>
-              <p class="t-micro t-faint">${owner() ? "Demo: changes apply at once on every device in this room." : "Only the owner can change it."}</p>
-            </form>
+          <div class="pd-grid2 pd-grid2--one">
             <form class="pd-card" data-hostreq novalidate>
               <h3 class="eyebrow">Host a gathering here</h3>
               <p class="t-small t-muted">Tell us when you’re quiet. We find a host, sell the tickets and send you the guest list.</p>
@@ -14093,26 +14521,172 @@ export function createContactShadow(THREE, groundY) {
         </div>`;
       }
 
+      /* Overview (8-business.png): "[Month] so far", what we owe (the same
+         figure as Money), member cups by day, the latest member cups, the next
+         gathering and the member offer; then the rate step, the Pass / pack
+         split, gatherings and today, as before. */
+      let chartMode = "all";   // all | member | gather
+      let offerOpen = false;
+      const MONTH = (ts) => new Date(ts).toLocaleDateString("en-GB", { month: "long" });
+      /** Member cups (Pass sales and pack cups, undone left out) and gathering coffees per day this month. */
+      function cupsByDay() {
+        // BACKEND: GET /brands/:id/cups-by-day?month=…&branch=…
+        const now = new Date();
+        const from = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        const ids = new Set(scopeIds());
+        const days = Array.from({ length: now.getDate() }, (_, i) => ({ day: i + 1, pass: 0, pack: 0, gather: 0 }));
+        S.ledger().forEach((e) => {
+          if (e.at < from || e.at > now.getTime() || !ids.has(e.cafeId) || e.undone) return;
+          const d = days[new Date(e.at).getDate() - 1];
+          if (!d) return;
+          if (e.type === "pass-sale") d.pass += 1;
+          else if (e.type === "redeem") d.pack += e.credits || 1;
+          else if (e.type === "event-cup") d.gather += 1;
+        });
+        return days;
+      }
+      function chartHtml(days) {
+        const val = (d) => (chartMode === "member" ? d.pass + d.pack : chartMode === "gather" ? d.gather : d.pass + d.pack + d.gather);
+        const max = Math.max(1, ...days.map(val));
+        const month = MONTH(Date.now());
+        const say = (d) => `${d.day} ${month}: ${pl(d.pass + d.pack, "member cup")} (${d.pass} Pass, ${d.pack} pack), ${pl(d.gather, "gathering coffee")}`;
+        const busiest = days.reduce((a, d) => (val(d) > val(a) ? d : a), days[0]);
+        return html`<div class="dsh-chart__bars" role="group" aria-label="Member cups by day, ${month}">
+            ${days.map((d) => {
+              const m = chartMode === "gather" ? 0 : d.pass + d.pack, g = chartMode === "member" ? 0 : d.gather;
+              return html`<button type="button" class="dsh-bar-col" data-day="${d.day}" data-say="${say(d)}" aria-label="${say(d)}">
+                <span class="dsh-bar-col__stack" style="--h:${((m + g) / max).toFixed(3)}">
+                  ${g ? html`<span class="dsh-bar-col__g" style="flex:${g}"></span>` : ""}${m ? html`<span class="dsh-bar-col__m" style="flex:${m}"></span>` : ""}
+                </span>
+                <span class="dsh-bar-col__day num" aria-hidden="true">${d.day}</span>
+              </button>`;
+            })}
+          </div>
+          <p class="dash-meta dsh-chart__read num" aria-live="polite" data-chart-read>${val(busiest) ? `Busiest so far: ${say(busiest)}.` : "No member cups yet this month."}</p>`;
+      }
+      const cupRow = (e, multi) => {
+        const m = S.member(e.memberId);
+        const today = new Date(e.at).toDateString() === new Date().toDateString();
+        const when = `${today ? "Today" : new Date(e.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${fmt.time(e.at)}`;
+        const list = e.type === "pass-sale" ? e.listPrice : S.entryPrice(e);
+        const paid = e.type === "pass-sale" ? fmt.rs(e.memberPrice) : e.type === "event-cup" ? "Ticket" : e.topUp ? `1 cup + ${fmt.rs(e.topUp)}` : "1 cup";
+        return html`<tr${e.undone ? raw(' class="is-undone"') : ""}>
+          <td data-th="When" class="num">${when}</td>
+          <td data-th="Member" class="num">${m?.memberNo != null ? fmt.lcc(m.memberNo) : "Guest"}</td>
+          <td data-th="Drink"><strong>${e.type === "event-cup" ? "Gathering coffee" : S.entryDrinkName(e)}</strong>${e.undone ? html` <span class="dash-meta">· undone</span>` : ""}${multi ? html` <span class="dash-meta">· ${branchShort(S.branch(e.cafeId))}</span>` : ""}</td>
+          <td data-th="Plan">${e.type === "pass-sale" ? "Pass" : e.type === "event-cup" ? "Gathering" : "Pack"}</td>
+          <td data-th="Menu price" class="num dsh-r">${list ? fmt.rs(list) : "–"}</td>
+          <td data-th="They paid" class="num dsh-r"><strong>${paid}</strong></td>
+          <td data-th="Served by">${S.staffMember(e.staffId)?.name || (e.orderId ? "Pickup" : "–")}</td>
+        </tr>`;
+      };
+      function nextGatheringHtml() {
+        const g = S.gatheringStats(session.brandId, scope());
+        const x = g.upcoming[0];
+        if (!x) return html`<section class="dash-card dsh-side-card" aria-labelledby="pd-next-h">
+          <h2 class="dash-h3" id="pd-next-h">Next gathering</h2>
+          <p class="dash-meta">No gatherings booked here yet. Tell us your quiet hours under Gatherings below and we’ll find a host.</p>
+        </section>`;
+        const when = `${new Date(x.at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${fmt.time(x.at)}`;
+        return html`<section class="dash-card dsh-side-card dsh-next" aria-labelledby="pd-next-h">
+          <div class="dsh-next__art">${raw(LCC.drawings.svg(LCC.drawings.kindFor(x)))}</div>
+          <div class="dsh-next__body">
+            <p class="dash-meta">Next gathering</p>
+            <h2 class="dash-h3" id="pd-next-h">${x.title}</h2>
+            <p class="dash-meta num">${scope() || branches().length === 1 ? "Here" : branchShort(x.cafe)}, ${when}</p>
+            <div class="dsh-progress" role="progressbar" aria-label="Seats booked" aria-valuemin="0" aria-valuemax="${x.seats}" aria-valuenow="${x.taken}"><span style="--v:${(x.taken / x.seats).toFixed(3)}"></span></div>
+            <p class="dash-meta num"><strong>${x.taken} of ${x.seats} seats</strong> booked, ${pl(x.taken, "coffee")} to pour</p>
+          </div>
+        </section>`;
+      }
+      function offerCardHtml() {
+        const o = S.memberOffer(session.brandId);
+        const sel = (v, cur) => (v === cur ? raw("selected") : "");
+        const appliesKey = Array.isArray(o.appliesTo) ? "espresso" : "all";
+        return html`<section class="dash-card dsh-side-card" aria-labelledby="pd-offer-h">
+          <h2 class="dash-h3" id="pd-offer-h">Your member offer</h2>
+          <p class="dash-meta"><strong data-offer-text>${o.text}</strong>, one a day per member. You set this, and you can change it any time.</p>
+          ${owner() ? html`<button type="button" class="dash-btn dash-btn--block" data-offer-toggle aria-expanded="${offerOpen}" aria-controls="pd-offer-form">${offerOpen ? "Done" : "Change the offer"}</button>
+            <form class="dsh-offer" id="pd-offer-form" data-offer-form ${offerOpen ? "" : raw("hidden")}>
+              <label class="field"><span class="field__label">Off</span><span class="select"><select class="input" name="percent" data-offer>${[10, 15, 20, 25, 30].map((n) => html`<option value="${n}" ${sel(n, o.percent)}>${n}%</option>`)}</select></span></label>
+              <label class="field"><span class="field__label">Drinks</span><span class="select"><select class="input" name="applies" data-offer><option value="all" ${sel("all", appliesKey)}>Every drink</option><option value="espresso" ${sel("espresso", appliesKey)}>Espresso and milk drinks</option></select></span></label>
+              <label class="field"><span class="field__label">Hours</span><span class="select"><select class="input" name="hours" data-offer><option value="all" ${sel("all", offerHoursKey(o.hours))}>All day</option><option value="quiet" ${sel("quiet", offerHoursKey(o.hours))}>Quiet hours, 4–7 pm</option><option value="morning" ${sel("morning", offerHoursKey(o.hours))}>Mornings, 7–11 am</option></select></span></label>
+              <p class="dash-meta">Saved as you change it. Your counters and the member app use it at once.</p>
+            </form>` : html`<p class="dash-meta">Only the owner can change it.</p>`}
+        </section>`;
+      }
       function liveHtml() {
         const t = S.brandToday(session.brandId, scope());
         const feed = S.liveFeed(session.brandId, scope()).slice(0, 40);
         const multi = !scope() && branches().length > 1;
-        return html`<section class="pd-section">
-          ${head("Live", `${scopeLabel()} · this month, and today as it happens.`)}
-          ${gatheringsHtml()}
+        const target = scope() || session.brandId;
+        const money = S.brandMoney(session.brandId, scope());   // the same figure as Money
+        const split = LCC.ledger.passPackSplit(target);
+        const fresh = LCC.ledger.newCustomers(target);
+        const gs = S.gatheringStats(session.brandId, scope());
+        const days = cupsByDay();
+        const memberCups = split.pass.cups + split.pack.cups;
+        const now = new Date();
+        const latest = LCC.ledger.ledgerFor({ cafeId: scope() || session.brandId, from: new Date(now.getFullYear(), now.getMonth(), 1).getTime(), types: ["redeem", "pass-sale", "event-cup"] }).reverse();
+        const rates = [...new Set(money.rates.map((r) => `${Math.round(r.rate * 100)}%`))].join(" · ");
+        return html`<section class="dsh-page" aria-labelledby="pd-h">
+          <header class="dsh-page__head">
+            <div>
+              <h1 class="dash-h1" id="pd-h">${MONTH(Date.now())} so far</h1>
+              <p class="dash-meta num">1 to ${now.getDate()} ${MONTH(Date.now())} · ${scopeLabel()} · from Three Pours members</p>
+            </div>
+            <button type="button" class="dash-btn dash-btn--ink dsh-head-btn" data-pdf>${icon("download", { size: 18 })}Statement</button>
+          </header>
+          <div class="dsh-top">
+            <div class="dsh-owe theme-dark">
+              <p class="dsh-owe__label">We owe you</p>
+              <p class="dash-money dsh-owe__money num">${ui.money(money.earned)}</p>
+              <p class="dsh-owe__line num">${[split.pack.cups ? `${pl(split.pack.cups, "pack cup")} at ${rates}` : "", money.paidCount ? `${pl(money.paidCount, "paid order")} less the ${money.feePct}% fee` : ""].filter(Boolean).join(" and ") || "Nothing owed yet"} · ${money.paidThisMonth ? `paid on ${fmt.longDate(money.paidThisMonth)}` : `next payout ${fmt.longDate(money.nextAt)}`}</p>
+              ${gs.owed ? html`<p class="dsh-owe__line num">Gathering coffees, ${fmt.rs(gs.owed)} this month, are paid separately.</p>` : ""}
+            </div>
+            <div class="dash-card dsh-stats">
+              <div><p class="dash-label">Member cups</p><p class="dash-money dsh-stat num">${fmt.num(memberCups)}</p><p class="dash-meta num">${fmt.num(split.pass.cups)} Pass, ${fmt.num(split.pack.cups)} pack${gs.served ? ` · ${pl(gs.served, "gathering coffee")}` : ""}</p></div>
+              <div><p class="dash-label">New customers</p><p class="dash-money dsh-stat num">${fmt.num(fresh.count)}</p><p class="dash-meta">First time at your café</p></div>
+              <div><p class="dash-label">Discount you gave</p><p class="dash-money dsh-stat num">${ui.money(split.pass.discount)}</p><p class="dash-meta num">on ${pl(split.pass.cups, "Pass coffee")}</p></div>
+            </div>
+          </div>
+          <div class="dsh-cols">
+            <div class="dsh-col">
+              <section class="dash-card dsh-chart" aria-labelledby="pd-chart-h">
+                <div class="dsh-card-head">
+                  <div><h2 class="dash-h2" id="pd-chart-h">Member cups by day</h2><p class="dash-meta">Point at a bar, tap it or tab to it to read it.</p></div>
+                  <div class="dash-seg" role="group" aria-label="Show">${[["all", "All"], ["member", "Member cups"], ["gather", "Gatherings"]].map(([v, l]) => html`<button type="button" data-chart-mode="${v}" aria-pressed="${chartMode === v}">${l}</button>`)}</div>
+                </div>
+                <div data-chart>${chartHtml(days)}</div>
+                <ul class="dsh-legend" role="list"><li><span class="dsh-key dsh-key--m"></span>Member cups (Pass and pack)</li><li><span class="dsh-key dsh-key--g"></span>Gathering coffees</li></ul>
+              </section>
+              <section class="dash-card dsh-latest" aria-labelledby="pd-latest-h">
+                <div class="dsh-card-head"><h2 class="dash-h2" id="pd-latest-h">Latest member cups</h2><span class="dash-meta num">${pl(latest.length, "cup")} this month</span></div>
+                ${latest.length ? html`<table class="dsh-table"><thead><tr><th>When</th><th>Member</th><th>Drink</th><th>Plan</th><th class="dsh-r">Menu price</th><th class="dsh-r">They paid</th><th>Served by</th></tr></thead>
+                  <tbody>${latest.slice(0, 6).map((e) => cupRow(e, multi))}</tbody></table>` : html`<p class="dash-meta">No member cups yet this month.</p>`}
+              </section>
+            </div>
+            <aside class="dsh-col dsh-col--side" aria-label="Gathering and offer">
+              ${nextGatheringHtml()}
+              ${offerCardHtml()}
+            </aside>
+          </div>
+          <h2 class="dash-h2 dsh-sub">Rate step and payouts</h2>
           ${monthCardHtml()}
-          <h3 class="eyebrow">Today</h3>
+          <h2 class="dash-h2 dsh-sub">Gatherings</h2>
+          ${gatheringsHtml()}
+          <h2 class="dash-h2 dsh-sub">Today</h2>
           <div class="pd-stats">
             ${stat("Cups today", fmt.num(t.cups), `${t.members} ${t.members === 1 ? "member" : "members"}`)}
-            <div class="pd-stat"><p class="t-micro t-faint">Payout today</p><p class="pd-stat__value num">${fmt.rs(t.payout)}</p><p class="t-small t-faint">pack cups at this month’s rate step, plus paid orders</p><p class="t-small t-faint num">This month: ${fmt.rs(S.brandMoney(session.brandId, scope()).earned)}</p></div>
+            <div class="pd-stat"><p class="t-micro t-faint">Payout today</p><p class="pd-stat__value num">${fmt.rs(t.payout)}</p><p class="t-small t-faint">pack cups at this month’s rate step, plus paid orders</p><p class="t-small t-faint num">This month: ${fmt.rs(money.earned)}</p></div>
             ${stat("Pickup orders", fmt.num(t.pickups), t.pickupsOpen ? `${t.pickupsOpen} still open` : "none open")}
             ${stat("Undos", fmt.num(t.undos), "cups given back")}
             ${stat("“Not you” reports", fmt.num(t.reports), t.reports ? "for you to check" : "none today")}
           </div>
           ${multi ? html`<div class="pd-table pd-table--3" role="table" aria-label="Today by branch">
             <div class="pd-table__row pd-table__row--head" role="row"><span role="columnheader">Branch</span><span role="columnheader">Cups</span><span role="columnheader">Pickups</span><span role="columnheader">Payout today</span></div>
-            ${branches().map((c) => { const x = S.brandToday(session.brandId, c.id); return html`<div class="pd-table__row" role="row"><span role="cell">${branchShort(c)}</span><span role="cell" class="num">${fmt.num(x.cups)}</span><span role="cell" class="num">${fmt.num(x.pickups)}</span><span role="cell" class="num">${fmt.rs(x.payout)}</span></div>`; })}
-            <div class="pd-table__row pd-table__row--foot" role="row"><span role="cell">All branches</span><span role="cell" class="num">${fmt.num(t.cups)}</span><span role="cell" class="num">${fmt.num(t.pickups)}</span><span role="cell" class="num"><strong>${fmt.rs(t.payout)}</strong></span></div>
+            ${branches().map((c) => { const x = S.brandToday(session.brandId, c.id); return html`<div class="pd-table__row" role="row"><span role="cell" data-th="Branch">${branchShort(c)}</span><span role="cell" data-th="Cups" class="num">${fmt.num(x.cups)}</span><span role="cell" data-th="Pickups" class="num">${fmt.num(x.pickups)}</span><span role="cell" data-th="Payout today" class="num">${fmt.rs(x.payout)}</span></div>`; })}
+            <div class="pd-table__row pd-table__row--foot" role="row"><span role="cell">All branches</span><span role="cell" data-th="Cups" class="num">${fmt.num(t.cups)}</span><span role="cell" data-th="Pickups" class="num">${fmt.num(t.pickups)}</span><span role="cell" data-th="Payout today" class="num"><strong>${fmt.rs(t.payout)}</strong></span></div>
           </div>` : ""}
           <h3 class="eyebrow">As it happens</h3>
           <ol class="pd-feed" role="list" aria-live="polite" aria-relevant="additions">
@@ -14213,7 +14787,7 @@ export function createContactShadow(THREE, groundY) {
                   <div><p class="t-micro t-faint">Member cups</p>
                     <p class="t-small">${paused ? `Paused until ${fmt.time(c.pausedUntil)}` : "Taking member cups"}</p>
                     ${paused ? html`<button type="button" class="btn btn--secondary btn--compact" data-resume="${c.id}" data-fk="resume-${c.id}">Resume now</button>`
-                      : html`<button type="button" class="btn btn--secondary btn--compact" data-pause="${c.id}" data-fk="pause-${c.id}">Pause for 30 minutes</button>`}</div>
+                      : html`<button type="button" class="btn btn--secondary btn--compact" data-pause="${c.id}" data-fk="pause-${c.id}">Pause ${branchShort(c)} for 30 minutes</button>`}</div>
                   <label class="field"><span class="t-micro t-faint">Busy level</span>
                     <span class="select"><select class="input" data-busy="${c.id}" data-fk="busy-${c.id}">${BUSY.map((x) => html`<option value="${x.id}" ${(c.busyMode === "auto" ? "auto" : c.status) === x.id ? raw("selected") : ""}>${x.id === "auto" ? `Auto (now ${fmt.statusLabel(c.status).toLowerCase()})` : x.label}</option>`)}</select></span></label>
                   <fieldset class="pd-hours"><legend class="t-micro t-faint">Opening hours</legend>
@@ -14325,7 +14899,7 @@ export function createContactShadow(THREE, groundY) {
                   ${s.pin ? (editingPin === s.id
                     ? html`<form class="pd-inline" data-pinform="${c.id}" data-staff="${s.id}"><label class="sr-only" for="pin-${s.id}">New PIN for ${s.name}</label><input class="input num pd-pininput" id="pin-${s.id}" name="pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000"><button type="submit" class="btn btn--secondary btn--compact">Save</button></form>`
                     : html`<span class="t-small t-faint num">PIN ••••</span><button type="button" class="btn btn--link" data-editpin="${s.id}" data-fk="pin-${s.id}">Change PIN</button>`) : ""}
-                  <button type="button" class="btn btn--link" data-rmstaff="${c.id}" data-staff="${s.id}" aria-label="Remove ${s.name}" data-fk="rm-${s.id}">Remove</button>
+                  <button type="button" class="btn btn--link" data-rmstaff="${c.id}" data-staff="${s.id}" data-fk="rm-${s.id}">Remove ${s.name}</button>
                 </li>`)}
               </ul>
               ${addingStaff === c.id ? html`<form class="pd-addstaff" data-addstaff="${c.id}" novalidate>
@@ -14353,7 +14927,25 @@ export function createContactShadow(THREE, groundY) {
       const onClick = (e) => {
         const t = e.target;
         const tab = t.closest("[data-section]");
-        if (tab) return showSection(tab.dataset.section);
+        if (tab) return showSection(tab.dataset.section, { focus: true });
+        if (t.closest("[data-nav-toggle]")) return setNav(!navOpen);
+        if (t.closest("[data-nav-close]")) { setNav(false); return $("[data-nav-toggle]", el)?.focus(); }
+        const cm = t.closest("[data-chart-mode]");
+        if (cm) {
+          chartMode = cm.dataset.chartMode;
+          $$("[data-chart-mode]", el).forEach((b) => b.setAttribute("aria-pressed", b === cm));
+          $("[data-chart]", el).innerHTML = chartHtml(cupsByDay()).s;
+          return;
+        }
+        const day = t.closest("[data-day]");
+        if (day) return readDay(day);
+        if (t.closest("[data-offer-toggle]")) {
+          offerOpen = !offerOpen;
+          const b = t.closest("[data-offer-toggle]"); b.setAttribute("aria-expanded", offerOpen); b.textContent = offerOpen ? "Done" : "Change the offer";
+          const f = $("#pd-offer-form", el); f.hidden = !offerOpen;
+          if (offerOpen) f.elements.percent.focus();
+          return;
+        }
         if (t.closest("[data-signout]")) return lock();
         const pz = t.closest("[data-pause]");
         if (pz) { A.pauseMemberCups(pz.dataset.pause, 30); paint(); return ui.toast(`Member cups paused at ${branchShort(S.branch(pz.dataset.pause))} until ${fmt.time(S.branch(pz.dataset.pause).pausedUntil)}.`); }
@@ -14453,7 +15045,15 @@ export function createContactShadow(THREE, groundY) {
           renderAll(); return ui.toast(`${res.branch.label} added. Its counter setup code is ${res.branch.setupCode}.`, { duration: 4200 });
         }
       };
+      /** Read one bar of the chart (hover, focus or tap). */
+      function readDay(btn) {
+        $$("[data-day].is-on", el).forEach((b) => b.classList.remove("is-on"));
+        btn.classList.add("is-on");
+        const r = $("[data-chart-read]", el); if (r) r.textContent = btn.dataset.say + ".";
+      }
+      const onOver = (e) => { const d = e.target.closest?.("[data-day]"); if (d) readDay(d); };
       const onKeydown = (e) => {
+        if (e.key === "Escape" && navOpen) { setNav(false); return $("[data-nav-toggle]", el)?.focus(); }
         const tab = e.target.closest?.("[data-section]");
         if (!tab) return;
         const ids = SECTIONS.map((x) => x.id);
@@ -14468,6 +15068,8 @@ export function createContactShadow(THREE, groundY) {
       el.addEventListener("change", onChange);
       el.addEventListener("submit", onSubmit);
       el.addEventListener("keydown", onKeydown);
+      el.addEventListener("pointerover", onOver);
+      el.addEventListener("focusin", onOver);
 
       // Live data: repaint the sections that read it
       const mineBranch = (id) => session && scopeIds().includes(id);
@@ -14475,7 +15077,7 @@ export function createContactShadow(THREE, groundY) {
       const offs = [
         store.on("redeem", ({ entry }) => repaintIf(mineBranch(entry.cafeId), ["live", "money", "insights", "members"])),
         store.on("undo", ({ entry }) => repaintIf(mineBranch(entry.cafeId), ["live", "money", "insights", "members"])),
-        store.on("passSale", ({ entry }) => repaintIf(mineBranch(entry.cafeId), ["live", "insights"])),
+        store.on("passSale", ({ entry }) => repaintIf(mineBranch(entry.cafeId), ["live", "money", "insights"])),
         store.on("report", ({ report }) => {
           if (!mineBranch(report.branchId)) return;
           repaintIf(true, ["live"]);
@@ -14488,7 +15090,7 @@ export function createContactShadow(THREE, groundY) {
         store.on("cafe:status", ({ cafeId }) => repaintIf(mineBranch(cafeId), ["rules"])),
         store.on("cafe:pause", ({ cafeId }) => repaintIf(mineBranch(cafeId), ["rules"])),
         store.on("profile", () => repaintIf(!!session, ["members"])),
-        store.on("tick", () => { if (session && section === "live") paint(); }),
+        store.on("tick", () => { if (session && section === "live" && !el.contains(document.activeElement?.closest?.("form, [data-chart]"))) paint(); }),
         store.on("snapshot", () => { if (session) paint(); }),
         // Tickets and check-ins (Community-first pass)
         store.on("ledger", ({ entries }) => { if (session && section === "live" && entries.some((e) => (e.type === "ticket" || e.type === "event-cup") && mineBranch(e.cafeId)) && !el.contains(document.activeElement?.closest?.("form"))) paint(); }),
@@ -14508,6 +15110,8 @@ export function createContactShadow(THREE, groundY) {
         el.removeEventListener("change", onChange);
         el.removeEventListener("submit", onSubmit);
         el.removeEventListener("keydown", onKeydown);
+        el.removeEventListener("pointerover", onOver);
+        el.removeEventListener("focusin", onOver);
       };
     },
   });
@@ -14546,7 +15150,7 @@ export function createContactShadow(THREE, groundY) {
   "use strict";
   const LCC = window.LCC;
   const { store, fmt, ui } = LCC;
-  const { html, raw, $, $$ } = ui;
+  const { html, raw, $, $$, icon } = ui;
   const S = store.select;
 
   /** "1 cup", "2 cups": a count with the right word. */
@@ -14554,11 +15158,24 @@ export function createContactShadow(THREE, groundY) {
   const A = store.actions;
 
   const SECTIONS = [
-    { id: "cafes", label: "Cafés" },
-    { id: "members", label: "Members" },
-    { id: "ledger", label: "Ledger" },
-    { id: "payouts", label: "Payouts" },
+    { id: "cafes", label: "Cafés", icon: "store" },
+    { id: "members", label: "Members", icon: "people" },
+    { id: "ledger", label: "Ledger", icon: "list" },
+    { id: "payouts", label: "Payouts", icon: "money" },
   ];
+  const NAV_ICON = {
+    store: '<path d="M4 9.5L5.5 4h13L20 9.5M4 9.5h16M5.5 12.5V20h13v-7.5M10 20v-4.5h4V20"/>',
+    people: '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.5 14.8c1.8.7 3 2.3 3.5 4.7"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+    money: '<rect x="3.5" y="6" width="17" height="12" rx="1.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9.5v5M17 9.5v5"/>',
+  };
+  const navIcon = (id) => raw(`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${NAV_ICON[id]}</svg>`);
+  /* The offer choices Admin offers: the same as the owner's dashboard. */
+  const QUIET = { from: "16:00", to: "19:00" };
+  const chosenIds = (b) => b.menu.filter((d) => d.section === "Espresso").map((d) => d.id);
+  /** What a Pass member reads on the café page (app-cafes.js offerLine, the same words). */
+  const memberLine = (o) => `${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText},`} for one a day with your Pass.`;
+  const SOON = () => (LCC.data && LCC.data.comingSoon) || [];
   const TYPE_LABEL = {
     purchase: "Purchase", redeem: "Redeem", hold: "Hold (pickup)", release: "Release", cancel: "Cancel", undo: "Undo",
     adjust: "Adjust", reward: "Complimentary", gift: "Gift", expire: "Expire", beans: "Beans",
@@ -14633,40 +15250,79 @@ export function createContactShadow(THREE, groundY) {
         $("#ad-pin", el).focus();
       }
 
-      /* Shell ------------------------------------------------------------ */
+      /* Shell: the dashboards' sidebar on Stone and the Paper panel (9-admin.png) */
+      let navOpen = false;
+      let pick = null;            // the café chosen in the Cafés table (a brand id or a coming-soon id)
+      let listFilter = "all";     // all | live | review | paused
+      let draft = null;           // the offer being edited: { brandId, percent, chosen, quiet }
+      let toolsOpen = false;      // today's branch, staff, menu and PIN tools
+      let sheetOpen = false;      // under 900px the café panel is a sheet
       function renderAll() {
         if (!session) return renderSignIn();
-        el.innerHTML = html`<div class="surface pd ad">
-          <header class="pd-head">
-            <div class="ct-head__id">
-              <span class="ad-mark">${ui.logo("mark")}</span>
-              <div>
-                <h1 class="ct-name t-title">Admin</h1>
-                <p class="t-small t-muted">${S.partnerBrands().length} partners · ${S.cafes().length} branches · ${members().length} members · ${fmt.date(Date.now())}</p>
-              </div>
-            </div>
-            <div class="pd-head__aside">
-              ${LCC.sync ? LCC.sync.pill() : ""}
-              <button type="button" class="btn btn--link" data-ad-signout>Sign out</button>
-            </div>
-          </header>
-          <div class="cv-body pd-body">
-            <nav class="cv-nav" aria-label="Admin">
-              <div class="cv-tabs pd-tabs" role="tablist" aria-label="Sections">
-                ${SECTIONS.map((x) => html`<button type="button" role="tab" class="cv-tab" id="ad-tab-${x.id}" data-ad-section="${x.id}" aria-controls="ad-panel"
-                  aria-selected="${x.id === section}" tabindex="${x.id === section ? 0 : -1}"><span>${x.label}</span></button>`)}
-              </div>
-            </nav>
-            <main class="cv-main" id="ad-panel" role="tabpanel" aria-labelledby="ad-tab-${section}" tabindex="-1" data-ad-panel></main>
+        const cur = SECTIONS.find((x) => x.id === section);
+        el.innerHTML = html`<div class="surface dsh ad" data-nav-open="${navOpen}">
+          <div class="dsh-bar">
+            <button type="button" class="dash-pill" data-nav-toggle aria-expanded="${navOpen}" aria-controls="ad-nav">${icon("menu", { size: 20 })}<span>Menu</span></button>
+            <span class="dsh-bar__title">Three Pours Admin · <span data-bar-section>${cur.label}</span></span>
           </div>
+          <nav class="dsh-nav" id="ad-nav" aria-label="Admin">
+            <div class="dsh-nav__id">
+              ${ui.logo("mark", { cls: "dsh-nav__mark" })}
+              <div><p class="dsh-nav__name">Three Pours</p><p class="dash-meta">Admin</p></div>
+            </div>
+            <ul class="dsh-nav__list" role="list">
+              ${SECTIONS.map((x) => html`<li><button type="button" class="dsh-nav__link" id="ad-tab-${x.id}" data-ad-section="${x.id}" ${x.id === section ? raw('aria-current="page"') : ""}>
+                ${navIcon(x.icon)}<span>${x.label}</span>${x.id === "cafes" ? html`<span class="dsh-nav__count num">${S.partnerBrands().length + SOON().length}</span>` : ""}</button></li>`)}
+            </ul>
+            <div class="dsh-nav__foot">
+              <p class="dash-meta num">${S.partnerBrands().length} partners · ${S.cafes().length} branches · ${members().length} members. Demo data.</p>
+              ${LCC.sync ? LCC.sync.pill() : ""}
+              <button type="button" class="dash-pill" data-ad-signout>Sign out</button>
+            </div>
+          </nav>
+          <div class="dsh-scrim" data-nav-close aria-hidden="true"></div>
+          <main class="dsh-main" id="ad-panel" aria-labelledby="ad-tab-${section}" tabindex="-1" data-ad-panel></main>
+          <dialog class="dash-dialog" data-ad-find aria-labelledby="ad-find-h">
+            <form method="dialog" class="dash-dialog__body" data-ad-find-form>
+              <h2 class="dash-h3" id="ad-find-h">Find a café</h2>
+              <label class="sr-only" for="ad-find-q">Café name or area</label>
+              <input class="input" id="ad-find-q" type="search" data-ad-find-q placeholder="Café name or area" autocomplete="off">
+              <ul class="dash-dialog__list" role="list" data-ad-find-list></ul>
+              <button type="submit" class="dash-btn" value="cancel">Close</button>
+            </form>
+          </dialog>
+          <dialog class="dash-dialog" role="alertdialog" data-ad-confirm aria-labelledby="ad-confirm-h" aria-describedby="ad-confirm-p">
+            <form method="dialog" class="dash-dialog__body">
+              <h2 class="dash-h3" id="ad-confirm-h"></h2>
+              <p class="dash-meta" id="ad-confirm-p"></p>
+              <div class="dash-dialog__acts">
+                <button type="submit" class="dash-btn" value="cancel" data-ad-confirm-no autofocus>Keep it live</button>
+                <button type="submit" class="dash-btn dash-btn--ink" value="ok" data-ad-confirm-yes></button>
+              </div>
+            </form>
+          </dialog>
         </div>`;
         paint();
+        setNav(navOpen);
+      }
+      function setNav(open) {
+        navOpen = open;
+        const shell = $(".dsh", el); if (!shell) return;
+        shell.dataset.navOpen = open;
+        $("[data-nav-toggle]", el)?.setAttribute("aria-expanded", open);
+        const nav = $("#ad-nav", el);
+        if (nav && matchMedia("(max-width: 899px)").matches) {
+          if (open) { nav.removeAttribute("inert"); $("[aria-current=page]", nav)?.focus(); } else nav.setAttribute("inert", "");
+        } else nav?.removeAttribute("inert");
       }
       function showSection(id) {
         section = id;
-        $$("[data-ad-section]", el).forEach((b) => { const on = b.dataset.adSection === id; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+        $$("[data-ad-section]", el).forEach((b) => { if (b.dataset.adSection === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
         $("[data-ad-panel]", el).setAttribute("aria-labelledby", `ad-tab-${id}`);
+        const bar = $("[data-bar-section]", el); if (bar) bar.textContent = SECTIONS.find((x) => x.id === id).label;
+        setNav(false);
         paint();
+        $("[data-ad-panel]", el).focus({ preventScroll: true });
       }
       function paint() {
         const panel = $("[data-ad-panel]", el);
@@ -14674,33 +15330,141 @@ export function createContactShadow(THREE, groundY) {
         const fk = document.activeElement?.closest?.("[data-ad-panel]") ? document.activeElement.dataset.fk : null;
         const pos = fk && document.activeElement.selectionStart;
         panel.innerHTML = ({ cafes: cafesHtml, members: membersHtml, ledger: ledgerHtml, payouts: payoutsHtml }[section])().s;
+        ui.cellLabels(panel);
         if (fk) { const n = $(`[data-fk="${fk}"]`, panel); n?.focus({ preventScroll: true }); if (n && pos != null && n.setSelectionRange) try { n.setSelectionRange(pos, pos); } catch (_) {} }
       }
-      const head = (title, line) => html`<div class="pd-section__head"><h2 class="pd-title">${title}</h2><p class="t-small t-muted">${line}</p></div>`;
+      const head = (title, line) => html`<header class="dsh-page__head"><div><h1 class="dash-h1">${title}</h1><p class="dash-meta">${line}</p></div></header>`;
 
       /* Cafés ------------------------------------------------------------ */
-      function pinCell(key, label, resetAttrs) {
+      function pinCell(key, label, resetAttrs, who) {
         const fresh = shownPin && shownPin.key === key;
         return html`<div class="ad-pin">
           <span class="t-micro t-faint">${label}</span>
           <span class="num ad-pin__value">${fresh ? shownPin.pin : "••••••"}</span>
-          <button type="button" class="btn btn--link" ${raw(resetAttrs)}>Reset</button>
+          <button type="button" class="btn btn--link" ${raw(resetAttrs)}>Reset ${who}’s PIN</button>
           ${fresh ? html`<span class="t-small t-faint">New PIN, shown once. Send it to the owner.</span>` : ""}
         </div>`;
       }
+      /** One row per partner (the offer is per brand), plus the cafés listed "Menu coming soon". */
+      function cafeRows() {
+        const month = new Date().toLocaleDateString("en-GB", { month: "short" });
+        const rows = S.partnerBrands().map((b) => {
+          const list = S.branches(b.id);
+          const listing = S.listing(b.id);
+          return {
+            id: b.id, brand: b, name: b.name, status: listing === "paused" ? "paused" : "live",
+            where: list.length > 1 ? `${list.length} branches` : S.area(list[0].area)?.name || "",
+            offer: S.memberOffer(b.id),
+            cups: list.reduce((n, c) => n + S.rateStepAt(c.id).cups, 0),
+            owe: S.brandMoney(b.id).earned, // the same figure as the partner's Money and Overview
+          };
+        });
+        SOON().forEach((c) => rows.push({ id: c.id, soon: c, name: c.name, status: "review", where: c.areaLine || S.area(c.area)?.name || "", offer: null, cups: null, owe: null }));
+        return { rows, month };
+      }
+      const STATUS = { live: "Live", review: "To review", paused: "Paused" };
+      const statusTag = (st) => html`<span class="dash-tag ${st === "live" ? "dash-tag--ink" : st === "paused" ? "dash-tag--stone" : ""}">${st === "paused" ? html`${icon("pause", { size: 14 })} ` : ""}${STATUS[st]}</span>`;
+      function draftFor(b) {
+        if (draft?.brandId === b.id) return draft;
+        const o = S.memberOffer(b.id);
+        draft = { brandId: b.id, percent: o.percent, chosen: Array.isArray(o.appliesTo), quiet: o.hours !== "all day" && !!o.hours };
+        return draft;
+      }
+      const draftOffer = (b, d) => ({ percent: d.percent, appliesTo: d.chosen ? chosenIds(b) : "all", hours: d.quiet ? QUIET : "all day" });
       function cafesHtml() {
-        const b = S.brand(brandId);
+        const { rows, month } = cafeRows();
+        if (!pick || !rows.some((r) => r.id === pick)) pick = rows[0]?.id;
+        const counts = { all: rows.length, live: rows.filter((r) => r.status === "live").length, review: rows.filter((r) => r.status === "review").length, paused: rows.filter((r) => r.status === "paused").length };
+        const shown = rows.filter((r) => listFilter === "all" || r.status === listFilter);
+        const sel = rows.find((r) => r.id === pick);
+        if (sel?.brand) brandId = sel.brand.id; // the tools below and the in-plan switch follow the chosen café
+        const last = monthStart(1);
+        const unpaid = S.cafes().filter((c) => !S.payoutRecord(c.id, last) && S.monthPayout(c.id, last).earned > 0);
+        const flags = (store.getState().flags || []).length;
+        const reports = Object.keys(store.getState().reports || {}).length;
+        const strip = [
+          counts.review ? { title: `${pl(counts.review, "café")} to review`, line: rows.filter((r) => r.status === "review").map((r) => r.name).join(" and "), act: "Review", attrs: 'data-ad-filter-go="review"' } : null,
+          unpaid.length ? { title: `${monthLabel(last).split(" ")[0]} payouts to mark paid`, line: `${pl(unpaid.length, "branch", "branches")} not marked paid yet`, act: "Open", attrs: `data-ad-go-payouts="${last}"` } : null,
+          reports || flags ? { title: `${pl(reports + flags, "“Not you” report")}`, line: "From members, about a cup or a Pass use", act: "See ledger", attrs: 'data-ad-section="ledger"' } : null,
+        ].filter(Boolean);
+        return html`<section class="dsh-page" aria-labelledby="ad-cafes-h">
+          <header class="dsh-page__head">
+            <h1 class="dash-h1" id="ad-cafes-h">Cafés</h1>
+            <button type="button" class="dash-pill ad-find-btn" data-ad-find-open>${icon("search", { size: 18 })}<span>Find a café</span></button>
+          </header>
+          ${strip.length ? html`<ul class="dash-card ad-strip" role="list" aria-label="Waiting for you">${strip.map((x) => html`<li>
+            <div><p class="ad-strip__title">${x.title}</p><p class="dash-meta">${x.line}</p></div>
+            <button type="button" class="dash-pill" ${raw(x.attrs)}>${x.act}</button></li>`)}</ul>` : ""}
+          <div class="ad-cols">
+            <section class="dash-card ad-list" aria-label="Partner cafés">
+              <div class="dash-seg ad-seg" role="group" aria-label="Show">${[["all", "All"], ["live", "Live"], ["review", "To review"], ["paused", "Paused"]].map(([v, l]) => html`<button type="button" data-ad-filter="${v}" aria-pressed="${listFilter === v}">${l} <span class="num">${counts[v]}</span></button>`)}</div>
+              ${shown.length ? html`<table class="dsh-table ad-cafes">
+                <thead><tr><th>Café</th><th>Member offer</th><th>Status</th><th class="dsh-r">Cups in ${month}</th><th class="dsh-r">We owe</th></tr></thead>
+                <tbody>${shown.map((r) => html`<tr class="${r.id === pick ? "is-picked" : ""}">
+                  <td><button type="button" class="ad-pick" data-ad-pick="${r.id}" aria-pressed="${r.id === pick}" aria-controls="ad-side"><strong>${r.name}</strong><span class="dash-meta">${r.where}</span></button></td>
+                  <td data-th="Member offer">${r.offer ? r.offer.text : html`<span class="dash-meta">Menu coming soon</span>`}</td>
+                  <td data-th="Status">${statusTag(r.status)}</td>
+                  <td data-th="Cups in ${month}" class="dsh-r num">${r.cups == null ? "–" : fmt.num(r.cups)}</td>
+                  <td data-th="We owe" class="dsh-r num"><strong>${r.owe ? fmt.rs(r.owe) : "–"}</strong></td>
+                </tr>`)}</tbody></table>` : html`<p class="dash-meta">No cafés here. ${listFilter === "paused" ? "Every partner is live." : ""}</p>`}
+              <p class="dash-meta">Cups: member cups this month (Pass and pack). We owe: what each partner’s Money shows, pack cups at the rate step plus paid orders less the fee.</p>
+            </section>
+            <aside class="dash-card ad-side" id="ad-side" aria-label="${sel ? sel.name : "Café"}" data-sheet-open="${sheetOpen}">
+              ${sel ? sideHtml(sel) : ""}
+            </aside>
+          </div>
+          ${sel?.brand && toolsOpen ? toolsHtml(sel.brand.id) : ""}
+        </section>`;
+      }
+      function sideHtml(r) {
+        const close = html`<button type="button" class="dash-pill dash-pill--sm ad-side__close" data-ad-sheet-close>Close</button>`;
+        if (r.soon) return html`${close}<h2 class="ad-side__name">${r.name}</h2><p class="dash-meta">${r.where} · To review</p>
+          <p class="dash-meta">Listed in the member app as “Menu coming soon”. Not at counters, in the ledger or in payouts until their menu and offer are in.</p>`;
+        const b = r.brand;
+        const d = draftFor(b);
+        const preview = S.memberOffer(b.id, draftOffer(b, d));
+        const saved = S.memberOffer(b.id);
+        const changed = preview.text !== saved.text;
+        const paused = r.status === "paused";
+        return html`${close}
+          <h2 class="ad-side__name">${b.name}</h2>
+          <p class="dash-meta">${r.where} · ${STATUS[r.status]}</p>
+          <form class="ad-offer" data-ad-offer novalidate>
+            <div class="ad-offer__row"><label for="ad-pct" class="ad-offer__label">Member discount</label><output class="num ad-offer__pct" for="ad-pct" data-ad-pct-out>${d.percent}%</output></div>
+            <input type="range" id="ad-pct" class="ad-range" min="5" max="30" step="5" value="${d.percent}" data-ad-pct data-fk="pct" aria-valuetext="${d.percent}% off" style="--v:${((d.percent - 5) / 25).toFixed(3)}">
+            <p class="ad-offer__label" id="ad-which-l">Which drinks</p>
+            <div class="dash-seg ad-seg2" role="group" aria-labelledby="ad-which-l">
+              <button type="button" data-ad-chosen="0" aria-pressed="${!d.chosen}">Any drink</button>
+              <button type="button" data-ad-chosen="1" aria-pressed="${d.chosen}">Chosen</button>
+            </div>
+            ${d.chosen ? html`<p class="dash-meta">Chosen: ${chosenIds(b).map((id) => S.menuItem(b.id, id)?.name).filter(Boolean).join(", ")}.</p>` : ""}
+            <p class="ad-offer__label" id="ad-when-l">When</p>
+            <div class="dash-seg ad-seg2" role="group" aria-labelledby="ad-when-l">
+              <button type="button" data-ad-quiet="0" aria-pressed="${!d.quiet}">All day</button>
+              <button type="button" data-ad-quiet="1" aria-pressed="${d.quiet}">Quiet hours, 4–7 pm</button>
+            </div>
+            <div class="ad-read" aria-live="polite">
+              <p class="dash-meta">Members will read</p>
+              <p class="ad-read__line" data-ad-read>${memberLine(preview)}</p>
+              <p class="dash-meta" data-ad-read-counter>At the counter: ${preview.text}.</p>
+            </div>
+            <button type="submit" class="dash-btn dash-btn--ink dash-btn--block" ${changed ? "" : raw("disabled")} data-ad-save>${changed ? "Save offer" : "Saved"}</button>
+          </form>
+          ${paused
+            ? html`<button type="button" class="dash-btn dash-btn--block" data-ad-restore="${b.id}">Restore ${b.name}</button>
+              <p class="dash-meta">${icon("pause", { size: 14 })} Paused. Members pay the menu price at ${b.name}; counters say “Paused by Three Pours”.</p>`
+            : html`<button type="button" class="dash-btn dash-btn--block" data-ad-pause="${b.id}">Pause ${b.name}</button>`}
+          <button type="button" class="dash-btn dash-btn--block" data-ad-tools aria-expanded="${toolsOpen}" aria-controls="ad-tools">${toolsOpen ? "Hide" : "Branches, staff, menu and PINs"}</button>`;
+      }
+      function toolsHtml(id) {
+        const b = S.brand(id);
         const list = S.branches(b.id);
         const single = list.length === 1;
-        return html`<section class="pd-section">
-          ${head("Cafés and branches", "Menus, bands and rates, staff, and executive PINs for every partner.")}
-          <div class="pd-filters">
-            <label class="pd-filter"><span class="t-micro t-faint">Partner</span>
-              <span class="select"><select class="input" data-ad-brand data-fk="brand">${S.partnerBrands().map((x) => html`<option value="${x.id}" ${x.id === b.id ? raw("selected") : ""}>${x.name}${S.branches(x.id).length > 1 ? ` (${S.branches(x.id).length} branches)` : ""}</option>`)}</select></span></label>
-          </div>
+        return html`<section class="pd-section ad-tools" id="ad-tools" aria-labelledby="ad-tools-h">
+          <h2 class="dash-h2" id="ad-tools-h">${b.name}: branches, staff, menu and PINs</h2>
           <div class="pd-card">
             <h3 class="eyebrow">${b.name}${b.plans.length ? " · sells its own plans" : ""}</h3>
-            ${pinCell(`owner:${b.id}`, single ? "Owner and branch executive PIN (one café, one PIN)" : "Brand owner executive PIN (every branch)", `data-ad-reset-owner="${b.id}"`)}
+            ${pinCell(`owner:${b.id}`, single ? "Owner and branch executive PIN (one café, one PIN)" : "Brand owner executive PIN (every branch)", `data-ad-reset-owner="${b.id}"`, single ? b.name : `the ${b.name} owner`)}
             <p class="t-small t-muted num">Limits: ${pl(b.rules.perMemberPerDay, "cup")} per member a day at one branch · ${b.rules.branchCupsPerDay} member cups a day per branch</p>
           </div>
 
@@ -14709,7 +15473,7 @@ export function createContactShadow(THREE, groundY) {
             ${list.map((c) => html`<div class="pd-card">
               <p class="pd-branchrule__name">${branchLabel(c)}</p>
               <p class="t-small t-muted">${S.area(c.area)?.name || ""} · ${c.hours.label} · setup code <span class="num">${c.setupCode}</span></p>
-              ${single ? "" : pinCell(`branch:${c.id}`, "Branch executive PIN (this branch only)", `data-ad-reset-branch="${c.id}"`)}
+              ${single ? "" : pinCell(`branch:${c.id}`, "Branch executive PIN (this branch only)", `data-ad-reset-branch="${c.id}"`, branchLabel(c))}
               <ul class="ad-staff" role="list">${c.staff.map((s) => html`<li><span>${s.name}</span><span class="t-small t-faint">${s.role === "manager" ? "manager" : "counter"} · PIN ••••</span></li>`)}</ul>
             </div>`)}
           </div>
@@ -14729,6 +15493,32 @@ export function createContactShadow(THREE, groundY) {
               </tr>`;
             })}</tbody></table></div>
         </section>`;
+      }
+      /* The Find a café dialog */
+      function paintFind() {
+        const q = ($("[data-ad-find-q]", el)?.value || "").trim().toLowerCase();
+        const { rows } = cafeRows();
+        const hits = rows.filter((r) => !q || r.name.toLowerCase().includes(q) || r.where.toLowerCase().includes(q)
+          || (r.brand && S.branches(r.brand.id).some((c) => (c.branch || c.name).toLowerCase().includes(q) || (S.area(c.area)?.name || "").toLowerCase().includes(q))));
+        $("[data-ad-find-list]", el).innerHTML = (hits.length ? html`${hits.map((r) => html`<li><button type="button" class="ad-find-hit" data-ad-pick="${r.id}" data-ad-find-pick>
+          <strong>${r.name}</strong><span class="dash-meta">${r.where} · ${STATUS[r.status]}</span></button></li>`)}` : html`<li class="dash-meta">No café matches “${q}”.</li>`).s;
+      }
+      /* Pausing asks first, naming the café. */
+      function confirmPause(b) {
+        const dlg = $("[data-ad-confirm]", el);
+        $("#ad-confirm-h", dlg).textContent = `Pause ${b.name}?`;
+        const n = S.branches(b.id).length;
+        $("#ad-confirm-p", dlg).textContent = `Members won’t get the ${b.name} offer, use pack cups or order ahead at ${n > 1 ? `its ${n} branches` : "the café"} until you restore it. They can still pay the menu price at the counter.`;
+        $("[data-ad-confirm-yes]", dlg).textContent = `Pause ${b.name}`;
+        dlg.onclose = () => {
+          if (dlg.returnValue !== "ok") return $(`[data-ad-pause="${b.id}"]`, el)?.focus();
+          A.setListing(b.id, "paused");
+          paint();
+          $(`[data-ad-restore="${b.id}"]`, el)?.focus();
+          ui.toast(`${b.name} is paused. Counters say “Paused by Three Pours”.`);
+        };
+        dlg.returnValue = "";
+        dlg.showModal();
       }
 
       /* Members ---------------------------------------------------------- */
@@ -14860,7 +15650,7 @@ export function createContactShadow(THREE, groundY) {
                 <td class="ad-num num">${fmt.num(r.cups)}</td><td class="ad-num num">${Math.round(S.rateStepAt(r.cafe.id, payMonth).rate * 100)}%</td><td class="ad-num num">${cell(r.cupEarned)}</td><td class="ad-num num">${cell(r.paidNet)}</td>
                 <td class="ad-num num"><strong>${fmt.rs(r.total)}</strong></td>
                 <td>${r.rec ? html`<span class="t-small">Paid ${fmt.longDate(r.rec.paidAt)}${r.rec.ref ? html` · <span class="num">${r.rec.ref}</span>` : ""}</span>`
-                  : html`<button type="button" class="btn btn--secondary btn--compact" data-ad-pay="${r.cafe.id}" data-fk="pay-${r.cafe.id}">Mark paid</button>`}</td>
+                  : html`<button type="button" class="btn btn--secondary btn--compact" data-ad-pay="${r.cafe.id}" data-fk="pay-${r.cafe.id}" aria-label="Mark ${branchLabel(r.cafe)} paid for ${monthLabel(payMonth)}">Mark paid</button>`}</td>
               </tr>`)}
               ${x.rows.length > 1 ? html`<tr class="ad-subtotal"><td>${x.b.name} total</td><td class="ad-num num">${fmt.num(x.cups)}</td><td></td><td></td><td class="ad-num num"><strong>${fmt.rs(x.total)}</strong></td>
                 <td>${x.open.length ? html`<button type="button" class="btn btn--secondary btn--compact" data-ad-paybrand="${x.b.id}" data-fk="paybrand-${x.b.id}">Mark ${x.open.length === x.rows.length ? "all" : `${x.open.length} more`} paid</button>` : html`<span class="t-small">All paid</span>`}</td></tr>` : ""}
@@ -14876,6 +15666,34 @@ export function createContactShadow(THREE, groundY) {
         const t = e.target;
         const sec = t.closest("[data-ad-section]");
         if (sec) return showSection(sec.dataset.adSection);
+        if (t.closest("[data-nav-toggle]")) return setNav(!navOpen);
+        if (t.closest("[data-nav-close]")) { setNav(false); return $("[data-nav-toggle]", el)?.focus(); }
+        const fl = t.closest("[data-ad-filter]");
+        if (fl) { listFilter = fl.dataset.adFilter; paint(); return $(`[data-ad-filter="${listFilter}"]`, el)?.focus(); }
+        const fg = t.closest("[data-ad-filter-go]");
+        if (fg) { listFilter = fg.dataset.adFilterGo; paint(); return $(`[data-ad-filter="${listFilter}"]`, el)?.focus(); }
+        const gp = t.closest("[data-ad-go-payouts]");
+        if (gp) { payMonth = Number(gp.dataset.adGoPayouts); return showSection("payouts"); }
+        const pk = t.closest("[data-ad-pick]");
+        if (pk) {
+          pick = pk.dataset.adPick; draft = null; toolsOpen = false; shownPin = null;
+          if (pk.closest("[data-ad-find]")) $("[data-ad-find]", el).close();
+          if (listFilter !== "all" && !cafeRows().rows.some((r) => r.id === pick && r.status === listFilter)) listFilter = "all";
+          sheetOpen = matchMedia("(max-width: 899px)").matches;
+          paint();
+          return (sheetOpen ? $(".ad-side__name", el) && $("#ad-side [data-ad-pct], #ad-side .ad-side__close", el) : $(`[data-ad-pick="${pick}"]`, el))?.focus();
+        }
+        if (t.closest("[data-ad-sheet-close]")) { sheetOpen = false; paint(); return $(`[data-ad-pick="${pick}"]`, el)?.focus(); }
+        if (t.closest("[data-ad-find-open]")) { const d = $("[data-ad-find]", el); $("[data-ad-find-q]", d).value = ""; paintFind(); d.showModal(); return $("[data-ad-find-q]", d).focus(); }
+        const ch = t.closest("[data-ad-chosen]");
+        if (ch) { draft.chosen = ch.dataset.adChosen === "1"; paint(); return $(`[data-ad-chosen="${ch.dataset.adChosen}"]`, el)?.focus(); }
+        const qu = t.closest("[data-ad-quiet]");
+        if (qu) { draft.quiet = qu.dataset.adQuiet === "1"; paint(); return $(`[data-ad-quiet="${qu.dataset.adQuiet}"]`, el)?.focus(); }
+        const pz = t.closest("[data-ad-pause]");
+        if (pz) return confirmPause(S.brand(pz.dataset.adPause));
+        const rs = t.closest("[data-ad-restore]");
+        if (rs) { const b = S.brand(rs.dataset.adRestore); A.setListing(b.id, "live"); paint(); $(`[data-ad-pause="${b.id}"]`, el)?.focus(); return ui.toast(`${b.name} is live again. Member offers apply at once.`); }
+        if (t.closest("[data-ad-tools]")) { toolsOpen = !toolsOpen; paint(); if (toolsOpen) { sheetOpen = false; $("#ad-tools", el)?.scrollIntoView({ block: "start" }); } return $("[data-ad-tools]", el)?.focus({ preventScroll: true }); }
         if (t.closest("[data-ad-signout]")) { session = null; return renderSignIn(); }
         const om = t.closest("[data-open-member]");
         if (om) { memberId = om.dataset.openMember; adjustErr = ""; if (section !== "members") return showSection("members"); return paint(); }
@@ -14893,6 +15711,19 @@ export function createContactShadow(THREE, groundY) {
       const onInput = (e) => {
         const t = e.target;
         if (t.matches("[data-ad-mq]")) { memberQuery = t.value; return paint(); }
+        if (t.matches("[data-ad-find-q]")) return paintFind();
+        if (t.matches("[data-ad-pct]")) {
+          draft.percent = Number(t.value);
+          const b = S.brand(draft.brandId);
+          const pv = S.memberOffer(b.id, draftOffer(b, draft));
+          const changed = pv.text !== S.memberOffer(b.id).text;
+          $("[data-ad-pct-out]", el).textContent = `${draft.percent}%`;
+          t.setAttribute("aria-valuetext", `${draft.percent}% off`); t.style.setProperty("--v", ((draft.percent - 5) / 25).toFixed(3));
+          $("[data-ad-read]", el).textContent = memberLine(pv);
+          $("[data-ad-read-counter]", el).textContent = `At the counter: ${pv.text}.`;
+          const sv = $("[data-ad-save]", el); sv.disabled = !changed; sv.textContent = changed ? "Save offer" : "Saved";
+          return;
+        }
         if (t.matches('[data-lf="member"]')) { lf.member = t.value; lf.limit = PAGE; return paint(); }
       };
       const onChange = (e) => {
@@ -14920,6 +15751,14 @@ export function createContactShadow(THREE, groundY) {
           session = { at: Date.now() };
           return renderAll();
         }
+        if (f.matches("[data-ad-offer]")) {
+          e.preventDefault();
+          const b = S.brand(draft.brandId);
+          const res = A.setMemberOffer(b.id, draftOffer(b, draft));
+          draft = null; paint();
+          $("[data-ad-pct]", el)?.focus();
+          return ui.toast(`${b.name}: ${res.offer.text}. Members and counters see it now.`);
+        }
         if (f.matches("[data-ad-adjust]")) {
           e.preventDefault();
           const m = S.member(memberId);
@@ -14930,6 +15769,8 @@ export function createContactShadow(THREE, groundY) {
         }
       };
       const onKeydown = (e) => {
+        if (e.key === "Escape" && navOpen) { setNav(false); return $("[data-nav-toggle]", el)?.focus(); }
+        if (e.key === "Escape" && sheetOpen && !e.target.closest?.("dialog")) { sheetOpen = false; paint(); return $(`[data-ad-pick="${pick}"]`, el)?.focus(); }
         const tab = e.target.closest?.("[data-ad-section]");
         if (!tab) return;
         const ids = SECTIONS.map((x) => x.id);
@@ -14953,7 +15794,7 @@ export function createContactShadow(THREE, groundY) {
         store.on("ledger", () => repaint(["members", "ledger", "payouts"])),
         store.on("undo", () => repaint(["members", "ledger", "payouts"])),
         store.on("pickup", () => repaint(["payouts"])),
-        store.on("brand", () => repaint(["cafes", "payouts"])),
+        store.on("brand", () => { if (!el.contains(document.activeElement?.closest?.("[data-ad-offer]"))) repaint(["cafes", "payouts"]); }),
         store.on("snapshot", () => repaint(["members", "ledger", "payouts", "cafes"])),
       ];
 
@@ -17462,6 +18303,7 @@ export function createContactShadow(THREE, groundY) {
   /** The café's offer (or the member's state here) as one line: never a fixed percent. */
   function offerLine(ctx, id) {
     const o = S.memberOffer(id);
+    if (S.listing(id) === "paused") return html`Member offers are paused here for now. Menu prices apply.`;
     if (LCC.onboarding?.signedOut?.()) return html`Members: ${o.short}, one a day.`;
     const m = ctx.member();
     if (S.isFree(m)) return html`${o.short} with the Pass · <a class="po-link" href="#/app/offer">Get the Pass</a>`;
@@ -17469,7 +18311,7 @@ export function createContactShadow(THREE, groundY) {
     if (here.type === "pass") {
       const t = S.passToday();
       if (t.used) return html`Today’s member coffee is used. Back tomorrow.`;
-      return html`${o.short} ${t.limit > 1 ? "for two a day, same visit," : "for one a day"} with your Pass.`;
+      return html`${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText},`} ${t.limit > 1 ? "for two a day, same visit," : "for one a day"} with your Pass.`;
     }
     if (here.type === "mycafes") return here.reserved ? html`${fmt.cups(here.left)} reserved here, of ${here.reserved} this month.` : html`Not in your plan. Your cups are for your cafés.`;
     if (!here.type) return html`No plan yet.`;
@@ -18652,7 +19494,7 @@ export function createContactShadow(THREE, groundY) {
       const brands = [...new Set(S.cafes().filter((c) => c.chainId).map((c) => c.chainId))].map(S.brand);
       const opt = (c, text) => {
         const a = S.pickupAvailable(c.id);
-        const note = a.ok ? "" : a.reason === "paused" ? " · not taking orders" : " · closed";
+        const note = a.ok ? "" : a.reason === "paused" || a.reason === "cafe-paused" ? " · not taking orders" : " · closed";
         return html`<option value="${c.id}" ${c.id === draft.cafeId ? raw("selected") : ""}>${text}${note}</option>`;
       };
       return html`<div class="field">

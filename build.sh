@@ -47,6 +47,7 @@ CSS_FILES=(
   explore.css
   pours.css
   admin.css
+  dash.css
 )
 
 # Inlined as <template id="logo-NAME">; colours come from --logo-* in CSS

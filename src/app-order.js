@@ -326,7 +326,7 @@
       const brands = [...new Set(S.cafes().filter((c) => c.chainId).map((c) => c.chainId))].map(S.brand);
       const opt = (c, text) => {
         const a = S.pickupAvailable(c.id);
-        const note = a.ok ? "" : a.reason === "paused" ? " · not taking orders" : " · closed";
+        const note = a.ok ? "" : a.reason === "paused" || a.reason === "cafe-paused" ? " · not taking orders" : " · closed";
         return html`<option value="${c.id}" ${c.id === draft.cafeId ? raw("selected") : ""}>${text}${note}</option>`;
       };
       return html`<div class="field">
