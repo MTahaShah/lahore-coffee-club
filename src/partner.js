@@ -148,6 +148,7 @@
       let addingStaff = null;            // branch id with the add-staff form open
       let editingPin = null;             // staff id whose PIN is being changed
       LCC.partnerScope = () => session?.brandId || null;
+      store.actions.useSampleNames(true); // invented names here (data.js sampleNames); off again on leaving
 
       const brand = () => S.brand(session.brandId);
       const branches = () => S.branches(session.brandId);
@@ -182,7 +183,7 @@
             <div class="field" data-invalid="${!!err}">
               <label class="field__label" for="pd-pin">Executive PIN</label>
               <input class="input ct-setup__input num" id="pd-pin" name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-describedby="pd-pin-hint pd-pin-err" aria-invalid="${!!err}">
-              <p class="field__hint" id="pd-pin-hint">Six digits. The owner’s PIN opens every branch; a branch’s PIN opens that branch only. Demo: Extraction Coffee owner 999999, Gulberg 911111; Double Shot owner 000000; Drip 111111.</p>
+              <p class="field__hint" id="pd-pin-hint">Six digits. The owner’s PIN opens every branch; a branch’s PIN opens that branch only. Demo: Extraction Coffee owner 999999, Gulberg 911111; Two Rivers Coffee owner 000000; Kiln &amp; Bean 111111.</p>
               <p class="field__error" id="pd-pin-err" role="alert">${err}</p>
             </div>
             <button type="submit" class="btn btn--primary btn--block btn--tall">Sign in</button>
@@ -206,7 +207,7 @@
           <nav class="dsh-nav" id="pd-nav" aria-label="Dashboard">
             <div class="dsh-nav__id">
               ${ui.logo("mark", { cls: "dsh-nav__mark" })}
-              <div><p class="dsh-nav__name">${b.name}</p><p class="dash-meta">${scope() ? branchShort(S.branch(scope())) : branches().length > 1 ? `${branches().length} branches` : S.branch(branches()[0].id).area}</p></div>
+              <div><p class="dsh-nav__name">${b.name}</p><p class="dash-meta">${scope() ? branchShort(S.branch(scope())) : branches().length > 1 ? `${branches().length} branches` : S.area(S.branch(branches()[0].id).area)?.name || ""}</p></div>
             </div>
             ${owner() && branches().length > 1 ? html`<label class="dsh-nav__filter"><span class="dash-meta">Showing</span>
               <span class="select"><select class="input" data-branch-filter><option value="">All branches</option>${branches().map((c) => html`<option value="${c.id}" ${filter === c.id ? raw("selected") : ""}>${branchShort(c)}</option>`)}</select></span></label>` : ""}
@@ -215,7 +216,7 @@
                 ${railIcon(x.id)}<span>${x.label}</span>${x.id === "live" ? html`<span class="dsh-nav__count num" data-reports-count hidden></span>` : ""}</button></li>`)}
             </ul>
             <div class="dsh-nav__foot">
-              <p class="dash-meta">${roleLabel()}${b.featured ? ". Demo data: a sample month, not real sales." : "."}</p>
+              <p class="dash-meta">${roleLabel()}.</p><p class="dash-meta dsh-sample">Sample figures</p>
               ${LCC.sync ? LCC.sync.pill() : ""}
               ${session.fromCounter
                 ? html`<p class="dash-meta">Locks after 5 minutes idle.</p><button type="button" class="dash-pill" data-signout>${icon("lock", { size: 18 })}Lock</button>`
@@ -957,6 +958,7 @@
         if (session?.fromCounter) session = null;
         LCC.partnerScope = null;
         offs.forEach((off) => off());
+        store.actions.useSampleNames(false);
         el.removeEventListener("click", onClick);
         el.removeEventListener("change", onChange);
         el.removeEventListener("submit", onSubmit);

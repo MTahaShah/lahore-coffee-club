@@ -44,24 +44,23 @@
     };
 
     /** What this drink costs the member: the Pass's member price, or what a cup covers. */
-    const coverLine = (p) => (LCC.onboarding?.signedOut?.() ? `Members: ${S.memberOffer(b.id).short}, one a day` : S.isPass()
-      ? `Member offer: ${S.memberOffer(b.id).short} with ${S.passTier().name}${S.passToday().used ? " tomorrow; today it’s full price" : ", at the counter"}.`
+    const coverLine = (p) => (LCC.onboarding?.signedOut?.() ? S.offerMemberLine(b.id, { who: "guest" }) : S.isPass()
+      ? (S.passToday().used ? "Today’s member coffee is used; this one is full price." : S.offerMemberLine(b.id, { limit: S.passToday().limit }))
       : p.included ? "Included in your cup." : `Cup + ${fmt.rs(p.topUp)}. Your cups cover up to ${fmt.rs(cover)}; you pay the difference at the till.`);
 
     /* ---------------- Your cups ---------------- */
     function cupsText() {
       // Signed out ("Look around first"): the plain offer, nobody's cups (Explore pass)
-      if (LCC.onboarding?.signedOut?.()) return html`<p class="tp-row__title">Members: ${S.memberOffer(b.id).short}</p>
+      if (LCC.onboarding?.signedOut?.()) return html`<p class="tp-row__title">${S.offerMemberLine(b.id, { who: "guest" })}</p>
           <p class="tp-row__line">One a day at any of the ${S.branches(b.id).length} branches. Sign in to see yours.</p>`;
       const m = ctx.member();
-      if (S.isFree(m)) return html`<p class="tp-row__title">${S.memberOffer(b.id).percent}% off with the Pass</p>
+      if (S.isFree(m)) return html`<p class="tp-row__title">${S.offerMemberLine(b.id, { who: "free" })}</p>
           <p class="tp-row__line"><a class="po-link" href="#/app/offer">Get the Pass</a></p>`;
       const { opt, here } = cups();
       if (S.isPass()) {
         const t = S.passToday();
-        const offer = S.memberOffer(b.id);
         return html`<p class="tp-row__title num">${t.used ? "Today’s member coffee is used" : t.limit > 1 ? `${t.left} of ${t.limit} member coffees left today` : "Today’s member coffee: available"}</p>
-          <p class="tp-row__line">${S.planLabel(m)} · ${t.used ? "Back tomorrow; another one today is full price." : `Your member offer here: ${offer.text}, at any of the ${S.branches(b.id).length} branches. ${b.name} sets it.`}</p>`;
+          <p class="tp-row__line">${S.planLabel(m)} · ${t.used ? "Back tomorrow; another one today is full price." : `${S.offerMemberLine(b.id, { limit: t.limit })} Any of the ${S.branches(b.id).length} branches; ${b.name} sets it.`}</p>`;
       }
       if (!opt) {
         return html`<p class="tp-row__title">${m.plan ? `No cups for ${b.name} on your plan.` : "No plan yet."}</p>

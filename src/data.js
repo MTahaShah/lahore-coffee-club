@@ -700,23 +700,30 @@
     return { branchId: cafeId, staffId: staff[h % 5 === 0 ? 2 : h % 2].id, method: METHODS[(h >>> 3) % METHODS.length] };
   };
   const drinkCredits = (cafeId, drinkId) => cafeById[cafeId].drinks.find((d) => d.id === drinkId).credits;
-  function redeem(m, cafeId, drinkId, at, firstVisit = false) {
+  function redeem(m, cafeId, drinkId, at, firstVisit = false, cycle = m.cycle) {
     const credits = drinkCredits(cafeId, drinkId);
     const id = `s${seq++}`;
-    ledger.push({ id, type: "redeem", memberId: m.id, cafeId, cups: -credits, credits, drinkId, firstVisit, at, cycle: m.cycle, ...served(cafeId, id) });
+    ledger.push({ id, type: "redeem", memberId: m.id, cafeId, cups: -credits, credits, drinkId, firstVisit, at, cycle, ...served(cafeId, id) });
   }
   /** A cup at a brand branch: one cup, the drink as served (hot or iced), its
       counter price and any top-up the member paid at the till. */
   const dsItem = (drinkId) => DS.menu.find((d) => d.id === drinkId);
-  function brandRedeem(m, cafeId, drinkId, temp, at, firstVisit = false) {
+  function brandRedeem(m, cafeId, drinkId, temp, at, firstVisit = false, cycle = m.cycle) {
     const d = dsItem(drinkId);
     const t = temp === "iced" ? (d.iced != null ? "iced" : "hot") : (d.hot != null ? "hot" : "iced");
     const price = d[t];
     const id = `s${seq++}`;
     const cover = band(tiers.find((x) => x.id === m.plan?.tierId)?.maxBand || "classic");
     ledger.push({ id, type: "redeem", memberId: m.id, cafeId, brandId: DS.id, cups: -1, credits: 1, drinkId, temp: t, price,
-      topUp: Math.max(0, price - cover.maxPrice), band: cover.id, firstVisit, at, cycle: m.cycle, ...served(cafeId, id) });
+      topUp: Math.max(0, price - cover.maxPrice), band: cover.id, firstVisit, at, cycle, ...served(cafeId, id) });
   }
+  /* The month so far, spread over every day (Dashboards fixes): the same
+     number of cups as ten full days, so totals stay as they were, at a
+     steadier pace with no jump when this cycle began 9 days ago. Days
+     before that are an earlier pack (cycle "_prev"); they count for the
+     café's month (rate step, payout) but not for anyone's balance.     */
+  const SPAN = Math.max(10, today.getDate());
+  const PACE = 10 / SPAN;
 
   /* Mumtaz’s earlier months --------------------------------------------
      She joined three months before this cycle on a Classic 16 pack a
@@ -863,34 +870,39 @@
      2 a day per café, cup packs one a day at any café.                                                         */
   (function generateMonth() {
     const left = {};      // memberId -> pool left (explorer) or { cafeId: left } (mycafes)
+    const leftPrev = {};  // the same for the earlier pack (days before this cycle)
     const usedHere = {};  // memberId -> { cafeId: cups this cycle }
     regulars.forEach((m) => {
       left[m.id] = m.plan.type === "explorer" ? tierCups(m.plan.tierId) : { ...m.plan.allocation };
+      leftPrev[m.id] = m.plan.type === "explorer" ? tierCups(m.plan.tierId) : { ...m.plan.allocation };
       usedHere[m.id] = {};
     });
+    let L = left;
     const canUse = (m, cafeId, credits, today) => {
       if ((today[m.id]?.[cafeId] || 0) + credits > rules.dailyLimitPerCafe) return false;
-      if (m.plan.type === "mycafes") return (left[m.id][cafeId] || 0) >= credits;
+      if (m.plan.type === "mycafes") return (L[m.id][cafeId] || 0) >= credits;
       // Cup packs: no per-café limit, one pack cup a day at any café
       const todayAll = Object.values(today[m.id] || {}).reduce((n, x) => n + x, 0);
-      return left[m.id] >= credits && todayAll + credits <= PLAN_CONFIG.packDailyLimit;
+      return L[m.id] >= credits && todayAll + credits <= PLAN_CONFIG.packDailyLimit;
     };
     const use = (m, cafeId, credits, today) => {
-      if (m.plan.type === "mycafes") left[m.id][cafeId] -= credits; else left[m.id] -= credits;
+      if (m.plan.type === "mycafes") L[m.id][cafeId] -= credits; else L[m.id] -= credits;
       usedHere[m.id][cafeId] = (usedHere[m.id][cafeId] || 0) + credits;
       today[m.id] = today[m.id] || {};
       today[m.id][cafeId] = (today[m.id][cafeId] || 0) + credits;
     };
-    for (let d = 9; d >= 0; d--) {
+    for (let d = SPAN - 1; d >= 0; d--) {
       const dayStart = startOfToday - d * DAY;
       const isToday = d === 0;
+      const prev = d > 9; // before this cycle began: an earlier pack
+      L = prev ? leftPrev : left;
       const todayUse = {};
       cafes.filter((c) => !isChain(c)).forEach((cafe) => {
         const hand = isToday ? (handToday[cafe.id] || []) : [];
         const handCups = hand.reduce((n, s) => n + drinkCredits(cafe.id, s.drinkId), 0);
         // A normal day wobbles around the café’s average
-        let target = Math.max(0, Math.round(cafe.avgDailyCups * (0.75 + rand() * 0.5)) - handCups);
-        if (isToday) target = Math.max(0, cafe.avgDailyCups - handCups); // fixed, so today looks the same all day
+        let target = Math.max(0, Math.round(cafe.avgDailyCups * PACE * (0.75 + rand() * 0.5)) - handCups);
+        if (isToday) target = Math.max(0, Math.round(cafe.avgDailyCups * PACE) - handCups); // fixed, so today looks the same all day
         const oneCup = cafe.drinks.filter((x) => x.credits === 1);
         const twoCup = cafe.drinks.filter((x) => x.credits > 1);
         const rows = hand.map((s) => ({ m: byId[s.memberId], drinkId: s.drinkId, firstVisit: !!s.firstVisit }));
@@ -907,7 +919,7 @@
         }
         for (let i = rows.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [rows[i], rows[j]] = [rows[j], rows[i]]; }
         const times = dayTimes(cafe, dayStart, rows.length, isToday);
-        rows.forEach((r, i) => redeem(r.m, cafe.id, r.drinkId, times[i], r.firstVisit));
+        rows.forEach((r, i) => redeem(r.m, cafe.id, r.drinkId, times[i], r.firstVisit, prev ? `${r.m.cycle}_prev` : r.m.cycle));
       });
     }
   })();
@@ -936,13 +948,16 @@
   });
   (function generateBrandMonth() {
     const branches = cafes.filter((c) => c.brandId === DS.id);
-    const left = Object.fromEntries(dsRegulars.map((m) => [m.id, tierCups(m.plan.tierId)]));
-    for (let d = 9; d >= 0; d--) {
+    const leftNow = Object.fromEntries(dsRegulars.map((m) => [m.id, tierCups(m.plan.tierId)]));
+    const leftPrev = Object.fromEntries(dsRegulars.map((m) => [m.id, tierCups(m.plan.tierId)]));
+    for (let d = SPAN - 1; d >= 0; d--) {
       const dayStart = startOfToday - d * DAY;
       const isToday = d === 0;
+      const prev = d > 9; // before this cycle began: an earlier pack
+      const left = prev ? leftPrev : leftNow;
       const todayUse = {};
       branches.forEach((cafe) => {
-        const target = isToday ? cafe.avgDailyCups : Math.round(cafe.avgDailyCups * (0.75 + rand() * 0.5));
+        const target = isToday ? Math.round(cafe.avgDailyCups * PACE) : Math.round(cafe.avgDailyCups * PACE * (0.75 + rand() * 0.5));
         const rows = [];
         let guard = 0;
         while (rows.length < target && guard++ < 600) {
@@ -958,7 +973,7 @@
           rows.push({ m, drinkId, temp, first });
         }
         const times = dayTimes(cafe, dayStart, rows.length, isToday);
-        rows.forEach((r, i) => brandRedeem(r.m, cafe.id, r.drinkId, r.temp, times[i], r.first));
+        rows.forEach((r, i) => brandRedeem(r.m, cafe.id, r.drinkId, r.temp, times[i], r.first, prev ? `${r.m.cycle}_prev` : r.m.cycle));
       });
     }
   })();
@@ -1005,10 +1020,10 @@
     let n = 0;
     cafes.forEach((cafe) => {
       const pool = cafe.brandId === DS.id ? dsRegulars : regulars;
-      for (let d = 9; d >= 0; d--) {
+      for (let d = SPAN - 1; d >= 0; d--) {
         const dayStart = startOfToday - d * DAY;
         if (dayStart < monthStart.getTime()) continue;
-        const count = Math.round(cafe.avgDailyCups * (0.15 + rnd() * 0.15));
+        const count = Math.round(cafe.avgDailyCups * PACE * (0.15 + rnd() * 0.3));
         const times = dayTimes(cafe, dayStart, count, d === 0).filter((t) => t < now - 15 * MIN);
         times.forEach((at) => {
           const m = pool[Math.floor(rnd() * pool.length)];
@@ -1475,7 +1490,18 @@
   cafes.forEach((c) => { c.photo = PHOTOS[c.id] || null; });
   comingSoon.forEach((c) => { c.photo = PHOTOS[c.id] || null; });
 
+  /* Sample names (Dashboards fixes): the owner's dashboard and Admin show
+     invented names for the real cafés (Extraction Coffee keeps its own), so
+     their figures can't be read as a real café's sales. [name, monogram].
+     The member app and the counter keep the real names.                  */
+  const sampleNames = {
+    drip: ["Kiln & Bean", "KB"], artisan: ["Noon Café", "NC"], kite: ["Slow Pour", "SP"], thirdculture: ["Ember Coffee Co.", "EC"],
+    brewtique: ["Third Floor", "TF"], housespecialty: ["Quiet Hours", "QH"], blank: ["Maple Roastery", "MR"], nofilter: ["Grind & Grain", "GG"],
+    retrograde: ["Brass & Bloom", "BB"], zyah: ["Juniper House", "JH"], luna: ["Willow Lane", "WL"], doubleshot: ["Two Rivers Coffee", "TR"],
+    slab: ["Stone Mill", "SM"], sixthree: ["Half Moon Roasters", "HM"],
+  };
   LCC.data = {
+    sampleNames,
     seededAt: now,
     rules,
     BANDS,

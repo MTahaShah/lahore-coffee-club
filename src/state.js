@@ -89,6 +89,8 @@
   // A status only moves forward; the finished ones never change again (so sync can't undo them)
   const PICKUP_RANK = { placed: 0, preparing: 1, ready: 2, collected: 3, cancelled: 3, rejected: 3 };
   const stepCache = { len: -1, map: new Map() }; // rate steps per branch and month, cleared when the ledger grows
+  let sampleOn = false;      // sample names showing (the owner's dashboard and Admin)
+  const real = new WeakMap(); // the real names while sample names show
   const liveAcks = new Map(); // "key|member" -> latest change in this session (for join snapshots)
   const ackAt = {};           // "key|member" -> time of the latest change seen (newest wins, undo included)
   const NUM_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -222,7 +224,7 @@
     const b = state.brands[brandId];
     if (!b) return null;
     const branches = select.branches(brandId).map((c) => ({
-      id: c.id, brandId, name: c.name, branch: c.branch || null, short: c.short || null, label: c.label || null, pinName: c.pinName || null,
+      id: c.id, brandId, ...(real.get(c) || { name: c.name, label: c.label || null, pinName: c.pinName || null }), branch: c.branch || null, short: c.short || null,
       area: c.area, x: c.x, y: c.y, hours: c.hours, staff: c.staff, setupCode: c.setupCode, added: !!c.added,
       executivePin: c.executivePin || null, payouts: state.partner[c.id]?.payouts || [],
       ...(c.added ? { price: c.price, tags: c.tags, blurb: c.blurb, distanceKm: c.distanceKm, busyByHour: c.busyByHour, avgDailyCups: c.avgDailyCups, status: c.status, statusUpdatedAt: c.statusUpdatedAt } : {}),
@@ -244,7 +246,9 @@
         state.cafeOrder.push(x.id);
         state.partner[x.id] = { payoutDay: 5, payouts: [] };
       }
-      Object.assign(c, { name: x.name, branch: x.branch, short: x.short, label: x.label, pinName: x.pinName, hours: clone(x.hours), staff: clone(x.staff), setupCode: x.setupCode });
+      const names = { name: x.name, label: x.label, pinName: x.pinName };
+      if (real.get(c)) real.set(c, names); else Object.assign(c, names); // sample names stay on screen
+      Object.assign(c, { branch: x.branch, short: x.short, hours: clone(x.hours), staff: clone(x.staff), setupCode: x.setupCode });
       if (x.executivePin) c.executivePin = x.executivePin;
       if (Array.isArray(x.payouts)) state.partner[x.id] = { ...(state.partner[x.id] || { payoutDay: 5 }), payouts: clone(x.payouts) };
     });
@@ -945,8 +949,9 @@
       const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
       const hoursText = o.hours === "all day" || !o.hours ? "all day" : `${fmt.clock(toMin(o.hours.from))} – ${fmt.clock(toMin(o.hours.to))}`;
       const some = Array.isArray(o.appliesTo);
-      const what = some ? (o.appliesTo.length === 1 ? (b?.menu.find((d) => d.id === o.appliesTo[0])?.name || "one drink") : `${o.appliesTo.length} drinks`) : "coffee";
-      return { ...o, brandId: b?.id || null, custom: !!own, hoursText, what, discount: o.percent / 100,
+      const one = some && o.appliesTo.length === 1 ? (b?.menu.find((d) => d.id === o.appliesTo[0])?.name || "one drink") : null;
+      const what = some ? (one || `${o.appliesTo.length} chosen drinks`) : "any drink";
+      return { ...o, brandId: b?.id || null, custom: !!own, hoursText, what, one, count: some ? o.appliesTo.length : null, discount: o.percent / 100,
         text: `${o.percent}% off ${what}${hoursText === "all day" ? ", all day" : `, ${hoursText}`}`, short: `${o.percent}% off ${what}` };
     },
     /** Whether Three Pours has the café live or paused (Admin, Dashboards pass): "live" | "paused".
@@ -955,6 +960,21 @@
     listing(id) {
       const b = state.brands[id] || select.brandFor(id);
       return b?.listing || "live";
+    },
+    /** What a Pass member reads about a café's offer (the café and brand pages, and
+        Admin's "Members will read"): "20% off one drink a day with your Pass."
+        limit: drinks a day (Plus: 2, same visit). draft: an unsaved offer.
+        who: "pass" (a Pass member), "free" (a free account: "… with the Pass"),
+        "guest" (signed out: "Members: …"); the same words for everyone. */
+    offerMemberLine(id, { limit = 1, draft = null, who = "pass" } = {}) {
+      const o = select.memberOffer(id, draft);
+      const n = limit > 1 ? "two" : "one";
+      const what = o.one ? `${o.one}, ${n} a day` : o.count ? `${n} of ${o.count} chosen drinks a day` : `${n} drink${limit > 1 ? "s" : ""} a day`;
+      const when = o.hoursText === "all day" ? "" : `, ${o.hoursText}`;
+      const core = `${o.percent}% off ${what}${limit > 1 ? ", same visit" : ""}${when}`;
+      if (who === "guest") return `Members: ${core}.`;
+      if (who === "free") return `${core} with the Pass.`;
+      return `${core} with your Pass.`;
     },
     /** The share off this drink at this branch right now (0 when the offer doesn't cover it). */
     offerDiscount(branchId, drinkId = null, at = Date.now()) {
@@ -3020,6 +3040,45 @@
       b.memberOffer = { percent, appliesTo, hours };
       touchBrand(brandId);
       return { ok: true, offer: select.memberOffer(brandId) };
+    },
+    /** Sample names on (the owner's dashboard and Admin) or off (everywhere else).
+        Swaps the display names of every brand, branch and listed café for the
+        invented ones in data.js sampleNames; brandConfig still sends the real ones. */
+    useSampleNames(on) {
+      if (!!on === sampleOn) return;
+      sampleOn = !!on;
+      const SN = LCC.data.sampleNames || {};
+      const swap = (obj, key, fields) => {
+        if (!obj || !SN[key]) return;
+        if (on) { real.set(obj, Object.fromEntries(fields.map((f) => [f, obj[f]]))); }
+        const keep = real.get(obj);
+        if (!keep) return;
+        if (!on) { Object.assign(obj, keep); real.delete(obj); return; }
+        const [nm, mono] = SN[key];
+        fields.forEach((f) => { if (typeof obj[f] === "string") obj[f] = f === "monogram" ? mono : obj[f].split(keep.name || nm).join(nm); });
+        obj.name = nm;
+      };
+      Object.values(state.brands).forEach((b) => {
+        const orig = b.name;
+        swap(b, b.id, ["name", "monogram", "menuNote"]);
+        if (b.account && SN[b.id]) {
+          if (on) { real.set(b.account, { label: b.account.label }); b.account.label = b.account.label.split(orig).join(SN[b.id][0]); }
+          else if (real.get(b.account)) { Object.assign(b.account, real.get(b.account)); real.delete(b.account); }
+        }
+      });
+      Object.values(state.cafes).forEach((c) => {
+        const key = c.brandId || c.id;
+        if (!SN[key]) return;
+        if (on) {
+          const brandName = real.get(state.brands[key])?.name || c.name;
+          real.set(c, { name: c.name, label: c.label, pinName: c.pinName });
+          const nm = SN[key][0];
+          c.name = c.name.split(brandName).join(nm);
+          if (c.label) c.label = c.label.split(brandName).join(nm);
+          if (c.pinName) c.pinName = c.pinName.replace(/^[A-Z]{2} · /, `${SN[key][1]} · `);
+        } else if (real.get(c)) { Object.assign(c, real.get(c)); real.delete(c); }
+      });
+      (LCC.data.comingSoon || []).forEach((c) => swap(c, c.id, ["name"]));
     },
     /** Three Pours Admin pauses or restores a café (every branch of the brand). In memory only. */
     setListing(brandId, listing) {

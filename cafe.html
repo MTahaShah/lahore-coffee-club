@@ -5022,6 +5022,10 @@ a.tp-row, button.tp-row { cursor: pointer; }
   .ct .ct-counter[data-view="find"] .ct-charge { display: none; }
   .ct .ct-counter[data-view="done"] .ct-panel, .ct .ct-counter[data-view="done"] .ct-charge { order: -1; }
 }
+.dsh-sample { font-weight: 600; color: var(--ink); }
+.ct .ct-done, .ct .ct-done__main { text-align: left; justify-content: flex-start; align-items: flex-start; }
+.ct .ct-done .check-draw { margin: 0; }
+.ct .ct-done { display: flex; justify-items: start; padding: 20px; }
 
 </style>
 </head>
@@ -6601,23 +6605,30 @@ export function createContactShadow(THREE, groundY) {
     return { branchId: cafeId, staffId: staff[h % 5 === 0 ? 2 : h % 2].id, method: METHODS[(h >>> 3) % METHODS.length] };
   };
   const drinkCredits = (cafeId, drinkId) => cafeById[cafeId].drinks.find((d) => d.id === drinkId).credits;
-  function redeem(m, cafeId, drinkId, at, firstVisit = false) {
+  function redeem(m, cafeId, drinkId, at, firstVisit = false, cycle = m.cycle) {
     const credits = drinkCredits(cafeId, drinkId);
     const id = `s${seq++}`;
-    ledger.push({ id, type: "redeem", memberId: m.id, cafeId, cups: -credits, credits, drinkId, firstVisit, at, cycle: m.cycle, ...served(cafeId, id) });
+    ledger.push({ id, type: "redeem", memberId: m.id, cafeId, cups: -credits, credits, drinkId, firstVisit, at, cycle, ...served(cafeId, id) });
   }
   /** A cup at a brand branch: one cup, the drink as served (hot or iced), its
       counter price and any top-up the member paid at the till. */
   const dsItem = (drinkId) => DS.menu.find((d) => d.id === drinkId);
-  function brandRedeem(m, cafeId, drinkId, temp, at, firstVisit = false) {
+  function brandRedeem(m, cafeId, drinkId, temp, at, firstVisit = false, cycle = m.cycle) {
     const d = dsItem(drinkId);
     const t = temp === "iced" ? (d.iced != null ? "iced" : "hot") : (d.hot != null ? "hot" : "iced");
     const price = d[t];
     const id = `s${seq++}`;
     const cover = band(tiers.find((x) => x.id === m.plan?.tierId)?.maxBand || "classic");
     ledger.push({ id, type: "redeem", memberId: m.id, cafeId, brandId: DS.id, cups: -1, credits: 1, drinkId, temp: t, price,
-      topUp: Math.max(0, price - cover.maxPrice), band: cover.id, firstVisit, at, cycle: m.cycle, ...served(cafeId, id) });
+      topUp: Math.max(0, price - cover.maxPrice), band: cover.id, firstVisit, at, cycle, ...served(cafeId, id) });
   }
+  /* The month so far, spread over every day (Dashboards fixes): the same
+     number of cups as ten full days, so totals stay as they were, at a
+     steadier pace with no jump when this cycle began 9 days ago. Days
+     before that are an earlier pack (cycle "_prev"); they count for the
+     café's month (rate step, payout) but not for anyone's balance.     */
+  const SPAN = Math.max(10, today.getDate());
+  const PACE = 10 / SPAN;
 
   /* Mumtaz’s earlier months --------------------------------------------
      She joined three months before this cycle on a Classic 16 pack a
@@ -6764,34 +6775,39 @@ export function createContactShadow(THREE, groundY) {
      2 a day per café, cup packs one a day at any café.                                                         */
   (function generateMonth() {
     const left = {};      // memberId -> pool left (explorer) or { cafeId: left } (mycafes)
+    const leftPrev = {};  // the same for the earlier pack (days before this cycle)
     const usedHere = {};  // memberId -> { cafeId: cups this cycle }
     regulars.forEach((m) => {
       left[m.id] = m.plan.type === "explorer" ? tierCups(m.plan.tierId) : { ...m.plan.allocation };
+      leftPrev[m.id] = m.plan.type === "explorer" ? tierCups(m.plan.tierId) : { ...m.plan.allocation };
       usedHere[m.id] = {};
     });
+    let L = left;
     const canUse = (m, cafeId, credits, today) => {
       if ((today[m.id]?.[cafeId] || 0) + credits > rules.dailyLimitPerCafe) return false;
-      if (m.plan.type === "mycafes") return (left[m.id][cafeId] || 0) >= credits;
+      if (m.plan.type === "mycafes") return (L[m.id][cafeId] || 0) >= credits;
       // Cup packs: no per-café limit, one pack cup a day at any café
       const todayAll = Object.values(today[m.id] || {}).reduce((n, x) => n + x, 0);
-      return left[m.id] >= credits && todayAll + credits <= PLAN_CONFIG.packDailyLimit;
+      return L[m.id] >= credits && todayAll + credits <= PLAN_CONFIG.packDailyLimit;
     };
     const use = (m, cafeId, credits, today) => {
-      if (m.plan.type === "mycafes") left[m.id][cafeId] -= credits; else left[m.id] -= credits;
+      if (m.plan.type === "mycafes") L[m.id][cafeId] -= credits; else L[m.id] -= credits;
       usedHere[m.id][cafeId] = (usedHere[m.id][cafeId] || 0) + credits;
       today[m.id] = today[m.id] || {};
       today[m.id][cafeId] = (today[m.id][cafeId] || 0) + credits;
     };
-    for (let d = 9; d >= 0; d--) {
+    for (let d = SPAN - 1; d >= 0; d--) {
       const dayStart = startOfToday - d * DAY;
       const isToday = d === 0;
+      const prev = d > 9; // before this cycle began: an earlier pack
+      L = prev ? leftPrev : left;
       const todayUse = {};
       cafes.filter((c) => !isChain(c)).forEach((cafe) => {
         const hand = isToday ? (handToday[cafe.id] || []) : [];
         const handCups = hand.reduce((n, s) => n + drinkCredits(cafe.id, s.drinkId), 0);
         // A normal day wobbles around the café’s average
-        let target = Math.max(0, Math.round(cafe.avgDailyCups * (0.75 + rand() * 0.5)) - handCups);
-        if (isToday) target = Math.max(0, cafe.avgDailyCups - handCups); // fixed, so today looks the same all day
+        let target = Math.max(0, Math.round(cafe.avgDailyCups * PACE * (0.75 + rand() * 0.5)) - handCups);
+        if (isToday) target = Math.max(0, Math.round(cafe.avgDailyCups * PACE) - handCups); // fixed, so today looks the same all day
         const oneCup = cafe.drinks.filter((x) => x.credits === 1);
         const twoCup = cafe.drinks.filter((x) => x.credits > 1);
         const rows = hand.map((s) => ({ m: byId[s.memberId], drinkId: s.drinkId, firstVisit: !!s.firstVisit }));
@@ -6808,7 +6824,7 @@ export function createContactShadow(THREE, groundY) {
         }
         for (let i = rows.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [rows[i], rows[j]] = [rows[j], rows[i]]; }
         const times = dayTimes(cafe, dayStart, rows.length, isToday);
-        rows.forEach((r, i) => redeem(r.m, cafe.id, r.drinkId, times[i], r.firstVisit));
+        rows.forEach((r, i) => redeem(r.m, cafe.id, r.drinkId, times[i], r.firstVisit, prev ? `${r.m.cycle}_prev` : r.m.cycle));
       });
     }
   })();
@@ -6837,13 +6853,16 @@ export function createContactShadow(THREE, groundY) {
   });
   (function generateBrandMonth() {
     const branches = cafes.filter((c) => c.brandId === DS.id);
-    const left = Object.fromEntries(dsRegulars.map((m) => [m.id, tierCups(m.plan.tierId)]));
-    for (let d = 9; d >= 0; d--) {
+    const leftNow = Object.fromEntries(dsRegulars.map((m) => [m.id, tierCups(m.plan.tierId)]));
+    const leftPrev = Object.fromEntries(dsRegulars.map((m) => [m.id, tierCups(m.plan.tierId)]));
+    for (let d = SPAN - 1; d >= 0; d--) {
       const dayStart = startOfToday - d * DAY;
       const isToday = d === 0;
+      const prev = d > 9; // before this cycle began: an earlier pack
+      const left = prev ? leftPrev : leftNow;
       const todayUse = {};
       branches.forEach((cafe) => {
-        const target = isToday ? cafe.avgDailyCups : Math.round(cafe.avgDailyCups * (0.75 + rand() * 0.5));
+        const target = isToday ? Math.round(cafe.avgDailyCups * PACE) : Math.round(cafe.avgDailyCups * PACE * (0.75 + rand() * 0.5));
         const rows = [];
         let guard = 0;
         while (rows.length < target && guard++ < 600) {
@@ -6859,7 +6878,7 @@ export function createContactShadow(THREE, groundY) {
           rows.push({ m, drinkId, temp, first });
         }
         const times = dayTimes(cafe, dayStart, rows.length, isToday);
-        rows.forEach((r, i) => brandRedeem(r.m, cafe.id, r.drinkId, r.temp, times[i], r.first));
+        rows.forEach((r, i) => brandRedeem(r.m, cafe.id, r.drinkId, r.temp, times[i], r.first, prev ? `${r.m.cycle}_prev` : r.m.cycle));
       });
     }
   })();
@@ -6906,10 +6925,10 @@ export function createContactShadow(THREE, groundY) {
     let n = 0;
     cafes.forEach((cafe) => {
       const pool = cafe.brandId === DS.id ? dsRegulars : regulars;
-      for (let d = 9; d >= 0; d--) {
+      for (let d = SPAN - 1; d >= 0; d--) {
         const dayStart = startOfToday - d * DAY;
         if (dayStart < monthStart.getTime()) continue;
-        const count = Math.round(cafe.avgDailyCups * (0.15 + rnd() * 0.15));
+        const count = Math.round(cafe.avgDailyCups * PACE * (0.15 + rnd() * 0.3));
         const times = dayTimes(cafe, dayStart, count, d === 0).filter((t) => t < now - 15 * MIN);
         times.forEach((at) => {
           const m = pool[Math.floor(rnd() * pool.length)];
@@ -7376,7 +7395,18 @@ export function createContactShadow(THREE, groundY) {
   cafes.forEach((c) => { c.photo = PHOTOS[c.id] || null; });
   comingSoon.forEach((c) => { c.photo = PHOTOS[c.id] || null; });
 
+  /* Sample names (Dashboards fixes): the owner's dashboard and Admin show
+     invented names for the real cafés (Extraction Coffee keeps its own), so
+     their figures can't be read as a real café's sales. [name, monogram].
+     The member app and the counter keep the real names.                  */
+  const sampleNames = {
+    drip: ["Kiln & Bean", "KB"], artisan: ["Noon Café", "NC"], kite: ["Slow Pour", "SP"], thirdculture: ["Ember Coffee Co.", "EC"],
+    brewtique: ["Third Floor", "TF"], housespecialty: ["Quiet Hours", "QH"], blank: ["Maple Roastery", "MR"], nofilter: ["Grind & Grain", "GG"],
+    retrograde: ["Brass & Bloom", "BB"], zyah: ["Juniper House", "JH"], luna: ["Willow Lane", "WL"], doubleshot: ["Two Rivers Coffee", "TR"],
+    slab: ["Stone Mill", "SM"], sixthree: ["Half Moon Roasters", "HM"],
+  };
   LCC.data = {
+    sampleNames,
     seededAt: now,
     rules,
     BANDS,
@@ -7501,6 +7531,8 @@ export function createContactShadow(THREE, groundY) {
   // A status only moves forward; the finished ones never change again (so sync can't undo them)
   const PICKUP_RANK = { placed: 0, preparing: 1, ready: 2, collected: 3, cancelled: 3, rejected: 3 };
   const stepCache = { len: -1, map: new Map() }; // rate steps per branch and month, cleared when the ledger grows
+  let sampleOn = false;      // sample names showing (the owner's dashboard and Admin)
+  const real = new WeakMap(); // the real names while sample names show
   const liveAcks = new Map(); // "key|member" -> latest change in this session (for join snapshots)
   const ackAt = {};           // "key|member" -> time of the latest change seen (newest wins, undo included)
   const NUM_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -7634,7 +7666,7 @@ export function createContactShadow(THREE, groundY) {
     const b = state.brands[brandId];
     if (!b) return null;
     const branches = select.branches(brandId).map((c) => ({
-      id: c.id, brandId, name: c.name, branch: c.branch || null, short: c.short || null, label: c.label || null, pinName: c.pinName || null,
+      id: c.id, brandId, ...(real.get(c) || { name: c.name, label: c.label || null, pinName: c.pinName || null }), branch: c.branch || null, short: c.short || null,
       area: c.area, x: c.x, y: c.y, hours: c.hours, staff: c.staff, setupCode: c.setupCode, added: !!c.added,
       executivePin: c.executivePin || null, payouts: state.partner[c.id]?.payouts || [],
       ...(c.added ? { price: c.price, tags: c.tags, blurb: c.blurb, distanceKm: c.distanceKm, busyByHour: c.busyByHour, avgDailyCups: c.avgDailyCups, status: c.status, statusUpdatedAt: c.statusUpdatedAt } : {}),
@@ -7656,7 +7688,9 @@ export function createContactShadow(THREE, groundY) {
         state.cafeOrder.push(x.id);
         state.partner[x.id] = { payoutDay: 5, payouts: [] };
       }
-      Object.assign(c, { name: x.name, branch: x.branch, short: x.short, label: x.label, pinName: x.pinName, hours: clone(x.hours), staff: clone(x.staff), setupCode: x.setupCode });
+      const names = { name: x.name, label: x.label, pinName: x.pinName };
+      if (real.get(c)) real.set(c, names); else Object.assign(c, names); // sample names stay on screen
+      Object.assign(c, { branch: x.branch, short: x.short, hours: clone(x.hours), staff: clone(x.staff), setupCode: x.setupCode });
       if (x.executivePin) c.executivePin = x.executivePin;
       if (Array.isArray(x.payouts)) state.partner[x.id] = { ...(state.partner[x.id] || { payoutDay: 5 }), payouts: clone(x.payouts) };
     });
@@ -8357,8 +8391,9 @@ export function createContactShadow(THREE, groundY) {
       const toMin = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + (m || 0); };
       const hoursText = o.hours === "all day" || !o.hours ? "all day" : `${fmt.clock(toMin(o.hours.from))} – ${fmt.clock(toMin(o.hours.to))}`;
       const some = Array.isArray(o.appliesTo);
-      const what = some ? (o.appliesTo.length === 1 ? (b?.menu.find((d) => d.id === o.appliesTo[0])?.name || "one drink") : `${o.appliesTo.length} drinks`) : "coffee";
-      return { ...o, brandId: b?.id || null, custom: !!own, hoursText, what, discount: o.percent / 100,
+      const one = some && o.appliesTo.length === 1 ? (b?.menu.find((d) => d.id === o.appliesTo[0])?.name || "one drink") : null;
+      const what = some ? (one || `${o.appliesTo.length} chosen drinks`) : "any drink";
+      return { ...o, brandId: b?.id || null, custom: !!own, hoursText, what, one, count: some ? o.appliesTo.length : null, discount: o.percent / 100,
         text: `${o.percent}% off ${what}${hoursText === "all day" ? ", all day" : `, ${hoursText}`}`, short: `${o.percent}% off ${what}` };
     },
     /** Whether Three Pours has the café live or paused (Admin, Dashboards pass): "live" | "paused".
@@ -8367,6 +8402,21 @@ export function createContactShadow(THREE, groundY) {
     listing(id) {
       const b = state.brands[id] || select.brandFor(id);
       return b?.listing || "live";
+    },
+    /** What a Pass member reads about a café's offer (the café and brand pages, and
+        Admin's "Members will read"): "20% off one drink a day with your Pass."
+        limit: drinks a day (Plus: 2, same visit). draft: an unsaved offer.
+        who: "pass" (a Pass member), "free" (a free account: "… with the Pass"),
+        "guest" (signed out: "Members: …"); the same words for everyone. */
+    offerMemberLine(id, { limit = 1, draft = null, who = "pass" } = {}) {
+      const o = select.memberOffer(id, draft);
+      const n = limit > 1 ? "two" : "one";
+      const what = o.one ? `${o.one}, ${n} a day` : o.count ? `${n} of ${o.count} chosen drinks a day` : `${n} drink${limit > 1 ? "s" : ""} a day`;
+      const when = o.hoursText === "all day" ? "" : `, ${o.hoursText}`;
+      const core = `${o.percent}% off ${what}${limit > 1 ? ", same visit" : ""}${when}`;
+      if (who === "guest") return `Members: ${core}.`;
+      if (who === "free") return `${core} with the Pass.`;
+      return `${core} with your Pass.`;
     },
     /** The share off this drink at this branch right now (0 when the offer doesn't cover it). */
     offerDiscount(branchId, drinkId = null, at = Date.now()) {
@@ -10432,6 +10482,45 @@ export function createContactShadow(THREE, groundY) {
       b.memberOffer = { percent, appliesTo, hours };
       touchBrand(brandId);
       return { ok: true, offer: select.memberOffer(brandId) };
+    },
+    /** Sample names on (the owner's dashboard and Admin) or off (everywhere else).
+        Swaps the display names of every brand, branch and listed café for the
+        invented ones in data.js sampleNames; brandConfig still sends the real ones. */
+    useSampleNames(on) {
+      if (!!on === sampleOn) return;
+      sampleOn = !!on;
+      const SN = LCC.data.sampleNames || {};
+      const swap = (obj, key, fields) => {
+        if (!obj || !SN[key]) return;
+        if (on) { real.set(obj, Object.fromEntries(fields.map((f) => [f, obj[f]]))); }
+        const keep = real.get(obj);
+        if (!keep) return;
+        if (!on) { Object.assign(obj, keep); real.delete(obj); return; }
+        const [nm, mono] = SN[key];
+        fields.forEach((f) => { if (typeof obj[f] === "string") obj[f] = f === "monogram" ? mono : obj[f].split(keep.name || nm).join(nm); });
+        obj.name = nm;
+      };
+      Object.values(state.brands).forEach((b) => {
+        const orig = b.name;
+        swap(b, b.id, ["name", "monogram", "menuNote"]);
+        if (b.account && SN[b.id]) {
+          if (on) { real.set(b.account, { label: b.account.label }); b.account.label = b.account.label.split(orig).join(SN[b.id][0]); }
+          else if (real.get(b.account)) { Object.assign(b.account, real.get(b.account)); real.delete(b.account); }
+        }
+      });
+      Object.values(state.cafes).forEach((c) => {
+        const key = c.brandId || c.id;
+        if (!SN[key]) return;
+        if (on) {
+          const brandName = real.get(state.brands[key])?.name || c.name;
+          real.set(c, { name: c.name, label: c.label, pinName: c.pinName });
+          const nm = SN[key][0];
+          c.name = c.name.split(brandName).join(nm);
+          if (c.label) c.label = c.label.split(brandName).join(nm);
+          if (c.pinName) c.pinName = c.pinName.replace(/^[A-Z]{2} · /, `${SN[key][1]} · `);
+        } else if (real.get(c)) { Object.assign(c, real.get(c)); real.delete(c); }
+      });
+      (LCC.data.comingSoon || []).forEach((c) => swap(c, c.id, ["name"]));
     },
     /** Three Pours Admin pauses or restores a café (every branch of the brand). In memory only. */
     setListing(brandId, listing) {
@@ -14297,6 +14386,7 @@ export function createContactShadow(THREE, groundY) {
       let addingStaff = null;            // branch id with the add-staff form open
       let editingPin = null;             // staff id whose PIN is being changed
       LCC.partnerScope = () => session?.brandId || null;
+      store.actions.useSampleNames(true); // invented names here (data.js sampleNames); off again on leaving
 
       const brand = () => S.brand(session.brandId);
       const branches = () => S.branches(session.brandId);
@@ -14331,7 +14421,7 @@ export function createContactShadow(THREE, groundY) {
             <div class="field" data-invalid="${!!err}">
               <label class="field__label" for="pd-pin">Executive PIN</label>
               <input class="input ct-setup__input num" id="pd-pin" name="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-describedby="pd-pin-hint pd-pin-err" aria-invalid="${!!err}">
-              <p class="field__hint" id="pd-pin-hint">Six digits. The owner’s PIN opens every branch; a branch’s PIN opens that branch only. Demo: Extraction Coffee owner 999999, Gulberg 911111; Double Shot owner 000000; Drip 111111.</p>
+              <p class="field__hint" id="pd-pin-hint">Six digits. The owner’s PIN opens every branch; a branch’s PIN opens that branch only. Demo: Extraction Coffee owner 999999, Gulberg 911111; Two Rivers Coffee owner 000000; Kiln &amp; Bean 111111.</p>
               <p class="field__error" id="pd-pin-err" role="alert">${err}</p>
             </div>
             <button type="submit" class="btn btn--primary btn--block btn--tall">Sign in</button>
@@ -14355,7 +14445,7 @@ export function createContactShadow(THREE, groundY) {
           <nav class="dsh-nav" id="pd-nav" aria-label="Dashboard">
             <div class="dsh-nav__id">
               ${ui.logo("mark", { cls: "dsh-nav__mark" })}
-              <div><p class="dsh-nav__name">${b.name}</p><p class="dash-meta">${scope() ? branchShort(S.branch(scope())) : branches().length > 1 ? `${branches().length} branches` : S.branch(branches()[0].id).area}</p></div>
+              <div><p class="dsh-nav__name">${b.name}</p><p class="dash-meta">${scope() ? branchShort(S.branch(scope())) : branches().length > 1 ? `${branches().length} branches` : S.area(S.branch(branches()[0].id).area)?.name || ""}</p></div>
             </div>
             ${owner() && branches().length > 1 ? html`<label class="dsh-nav__filter"><span class="dash-meta">Showing</span>
               <span class="select"><select class="input" data-branch-filter><option value="">All branches</option>${branches().map((c) => html`<option value="${c.id}" ${filter === c.id ? raw("selected") : ""}>${branchShort(c)}</option>`)}</select></span></label>` : ""}
@@ -14364,7 +14454,7 @@ export function createContactShadow(THREE, groundY) {
                 ${railIcon(x.id)}<span>${x.label}</span>${x.id === "live" ? html`<span class="dsh-nav__count num" data-reports-count hidden></span>` : ""}</button></li>`)}
             </ul>
             <div class="dsh-nav__foot">
-              <p class="dash-meta">${roleLabel()}${b.featured ? ". Demo data: a sample month, not real sales." : "."}</p>
+              <p class="dash-meta">${roleLabel()}.</p><p class="dash-meta dsh-sample">Sample figures</p>
               ${LCC.sync ? LCC.sync.pill() : ""}
               ${session.fromCounter
                 ? html`<p class="dash-meta">Locks after 5 minutes idle.</p><button type="button" class="dash-pill" data-signout>${icon("lock", { size: 18 })}Lock</button>`
@@ -15106,6 +15196,7 @@ export function createContactShadow(THREE, groundY) {
         if (session?.fromCounter) session = null;
         LCC.partnerScope = null;
         offs.forEach((off) => off());
+        store.actions.useSampleNames(false);
         el.removeEventListener("click", onClick);
         el.removeEventListener("change", onChange);
         el.removeEventListener("submit", onSubmit);
@@ -15174,7 +15265,6 @@ export function createContactShadow(THREE, groundY) {
   const QUIET = { from: "16:00", to: "19:00" };
   const chosenIds = (b) => b.menu.filter((d) => d.section === "Espresso").map((d) => d.id);
   /** What a Pass member reads on the café page (app-cafes.js offerLine, the same words). */
-  const memberLine = (o) => `${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText},`} for one a day with your Pass.`;
   const SOON = () => (LCC.data && LCC.data.comingSoon) || [];
   const TYPE_LABEL = {
     purchase: "Purchase", redeem: "Redeem", hold: "Hold (pickup)", release: "Release", cancel: "Cancel", undo: "Undo",
@@ -15230,6 +15320,7 @@ export function createContactShadow(THREE, groundY) {
       const lf = { brand: "", branch: "", member: "", type: "", staff: "", from: "", to: "", limit: PAGE }; // ledger filters
       let payMonth = monthStart(0);
       LCC.partnerScope = null; // admin sees every brand's messages
+      store.actions.useSampleNames(true); // invented names here (data.js sampleNames); off again on leaving
 
       /* Sign in --------------------------------------------------------- */
       function renderSignIn(err = "") {
@@ -15275,7 +15366,7 @@ export function createContactShadow(THREE, groundY) {
                 ${navIcon(x.icon)}<span>${x.label}</span>${x.id === "cafes" ? html`<span class="dsh-nav__count num">${S.partnerBrands().length + SOON().length}</span>` : ""}</button></li>`)}
             </ul>
             <div class="dsh-nav__foot">
-              <p class="dash-meta num">${S.partnerBrands().length} partners · ${S.cafes().length} branches · ${members().length} members. Demo data.</p>
+              <p class="dash-meta num">${S.partnerBrands().length} partners · ${S.cafes().length} branches · ${members().length} members.</p><p class="dash-meta dsh-sample">Sample figures</p>
               ${LCC.sync ? LCC.sync.pill() : ""}
               <button type="button" class="dash-pill" data-ad-signout>Sign out</button>
             </div>
@@ -15445,7 +15536,7 @@ export function createContactShadow(THREE, groundY) {
             </div>
             <div class="ad-read" aria-live="polite">
               <p class="dash-meta">Members will read</p>
-              <p class="ad-read__line" data-ad-read>${memberLine(preview)}</p>
+              <p class="ad-read__line" data-ad-read>${S.offerMemberLine(b.id, { draft: draftOffer(b, d) })}</p>
               <p class="dash-meta" data-ad-read-counter>At the counter: ${preview.text}.</p>
             </div>
             <button type="submit" class="dash-btn dash-btn--ink dash-btn--block" ${changed ? "" : raw("disabled")} data-ad-save>${changed ? "Save offer" : "Saved"}</button>
@@ -15569,7 +15660,7 @@ export function createContactShadow(THREE, groundY) {
             <p class="t-small t-muted">Adds a new <strong>adjust</strong> entry to this cycle. Nothing is edited or deleted. Use a minus for cups taken off.</p>
             <div class="ad-adjust__fields">
               <label class="field"><span class="field__label">Cups</span><input class="input num" name="cups" type="number" step="1" min="-30" max="30" value="1" required></label>
-              <label class="field ad-grow"><span class="field__label">Reason (required)</span><input class="input" name="reason" maxlength="140" placeholder="Machine down at Drip, cup not served" required></label>
+              <label class="field ad-grow"><span class="field__label">Reason (required)</span><input class="input" name="reason" maxlength="140" placeholder="Machine down at the café, cup not served" required></label>
               <button type="submit" class="btn btn--primary">Add entry</button>
             </div>
             <p class="cv-error" role="alert">${adjustErr}</p>
@@ -15719,7 +15810,7 @@ export function createContactShadow(THREE, groundY) {
           const changed = pv.text !== S.memberOffer(b.id).text;
           $("[data-ad-pct-out]", el).textContent = `${draft.percent}%`;
           t.setAttribute("aria-valuetext", `${draft.percent}% off`); t.style.setProperty("--v", ((draft.percent - 5) / 25).toFixed(3));
-          $("[data-ad-read]", el).textContent = memberLine(pv);
+          $("[data-ad-read]", el).textContent = S.offerMemberLine(b.id, { draft: draftOffer(b, draft) });
           $("[data-ad-read-counter]", el).textContent = `At the counter: ${pv.text}.`;
           const sv = $("[data-ad-save]", el); sv.disabled = !changed; sv.textContent = changed ? "Save offer" : "Saved";
           return;
@@ -15801,6 +15892,7 @@ export function createContactShadow(THREE, groundY) {
       renderAll();
       return () => {
         offs.forEach((off) => off());
+        store.actions.useSampleNames(false);
         el.removeEventListener("click", onClick);
         el.removeEventListener("input", onInput);
         el.removeEventListener("change", onChange);
@@ -18304,14 +18396,14 @@ export function createContactShadow(THREE, groundY) {
   function offerLine(ctx, id) {
     const o = S.memberOffer(id);
     if (S.listing(id) === "paused") return html`Member offers are paused here for now. Menu prices apply.`;
-    if (LCC.onboarding?.signedOut?.()) return html`Members: ${o.short}, one a day.`;
+    if (LCC.onboarding?.signedOut?.()) return html`${S.offerMemberLine(id, { who: "guest" })}`;
     const m = ctx.member();
-    if (S.isFree(m)) return html`${o.short} with the Pass · <a class="po-link" href="#/app/offer">Get the Pass</a>`;
+    if (S.isFree(m)) return html`${S.offerMemberLine(id, { who: "free" })} <a class="po-link" href="#/app/offer">Get the Pass</a>`;
     const here = S.cafeBalance(m.id, id);
     if (here.type === "pass") {
       const t = S.passToday();
       if (t.used) return html`Today’s member coffee is used. Back tomorrow.`;
-      return html`${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText},`} ${t.limit > 1 ? "for two a day, same visit," : "for one a day"} with your Pass.`;
+      return html`${S.offerMemberLine(id, { limit: t.limit })}`;
     }
     if (here.type === "mycafes") return here.reserved ? html`${fmt.cups(here.left)} reserved here, of ${here.reserved} this month.` : html`Not in your plan. Your cups are for your cafés.`;
     if (!here.type) return html`No plan yet.`;
@@ -18476,24 +18568,23 @@ export function createContactShadow(THREE, groundY) {
     };
 
     /** What this drink costs the member: the Pass's member price, or what a cup covers. */
-    const coverLine = (p) => (LCC.onboarding?.signedOut?.() ? `Members: ${S.memberOffer(b.id).short}, one a day` : S.isPass()
-      ? `Member offer: ${S.memberOffer(b.id).short} with ${S.passTier().name}${S.passToday().used ? " tomorrow; today it’s full price" : ", at the counter"}.`
+    const coverLine = (p) => (LCC.onboarding?.signedOut?.() ? S.offerMemberLine(b.id, { who: "guest" }) : S.isPass()
+      ? (S.passToday().used ? "Today’s member coffee is used; this one is full price." : S.offerMemberLine(b.id, { limit: S.passToday().limit }))
       : p.included ? "Included in your cup." : `Cup + ${fmt.rs(p.topUp)}. Your cups cover up to ${fmt.rs(cover)}; you pay the difference at the till.`);
 
     /* ---------------- Your cups ---------------- */
     function cupsText() {
       // Signed out ("Look around first"): the plain offer, nobody's cups (Explore pass)
-      if (LCC.onboarding?.signedOut?.()) return html`<p class="tp-row__title">Members: ${S.memberOffer(b.id).short}</p>
+      if (LCC.onboarding?.signedOut?.()) return html`<p class="tp-row__title">${S.offerMemberLine(b.id, { who: "guest" })}</p>
           <p class="tp-row__line">One a day at any of the ${S.branches(b.id).length} branches. Sign in to see yours.</p>`;
       const m = ctx.member();
-      if (S.isFree(m)) return html`<p class="tp-row__title">${S.memberOffer(b.id).percent}% off with the Pass</p>
+      if (S.isFree(m)) return html`<p class="tp-row__title">${S.offerMemberLine(b.id, { who: "free" })}</p>
           <p class="tp-row__line"><a class="po-link" href="#/app/offer">Get the Pass</a></p>`;
       const { opt, here } = cups();
       if (S.isPass()) {
         const t = S.passToday();
-        const offer = S.memberOffer(b.id);
         return html`<p class="tp-row__title num">${t.used ? "Today’s member coffee is used" : t.limit > 1 ? `${t.left} of ${t.limit} member coffees left today` : "Today’s member coffee: available"}</p>
-          <p class="tp-row__line">${S.planLabel(m)} · ${t.used ? "Back tomorrow; another one today is full price." : `Your member offer here: ${offer.text}, at any of the ${S.branches(b.id).length} branches. ${b.name} sets it.`}</p>`;
+          <p class="tp-row__line">${S.planLabel(m)} · ${t.used ? "Back tomorrow; another one today is full price." : `${S.offerMemberLine(b.id, { limit: t.limit })} Any of the ${S.branches(b.id).length} branches; ${b.name} sets it.`}</p>`;
       }
       if (!opt) {
         return html`<p class="tp-row__title">${m.plan ? `No cups for ${b.name} on your plan.` : "No plan yet."}</p>

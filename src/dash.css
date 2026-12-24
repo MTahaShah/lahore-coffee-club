@@ -340,3 +340,7 @@
   .ct .ct-counter[data-view="find"] .ct-charge { display: none; }
   .ct .ct-counter[data-view="done"] .ct-panel, .ct .ct-counter[data-view="done"] .ct-charge { order: -1; }
 }
+.dsh-sample { font-weight: 600; color: var(--ink); }
+.ct .ct-done, .ct .ct-done__main { text-align: left; justify-content: flex-start; align-items: flex-start; }
+.ct .ct-done .check-draw { margin: 0; }
+.ct .ct-done { display: flex; justify-items: start; padding: 20px; }

@@ -52,7 +52,6 @@
   const QUIET = { from: "16:00", to: "19:00" };
   const chosenIds = (b) => b.menu.filter((d) => d.section === "Espresso").map((d) => d.id);
   /** What a Pass member reads on the café page (app-cafes.js offerLine, the same words). */
-  const memberLine = (o) => `${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText},`} for one a day with your Pass.`;
   const SOON = () => (LCC.data && LCC.data.comingSoon) || [];
   const TYPE_LABEL = {
     purchase: "Purchase", redeem: "Redeem", hold: "Hold (pickup)", release: "Release", cancel: "Cancel", undo: "Undo",
@@ -108,6 +107,7 @@
       const lf = { brand: "", branch: "", member: "", type: "", staff: "", from: "", to: "", limit: PAGE }; // ledger filters
       let payMonth = monthStart(0);
       LCC.partnerScope = null; // admin sees every brand's messages
+      store.actions.useSampleNames(true); // invented names here (data.js sampleNames); off again on leaving
 
       /* Sign in --------------------------------------------------------- */
       function renderSignIn(err = "") {
@@ -153,7 +153,7 @@
                 ${navIcon(x.icon)}<span>${x.label}</span>${x.id === "cafes" ? html`<span class="dsh-nav__count num">${S.partnerBrands().length + SOON().length}</span>` : ""}</button></li>`)}
             </ul>
             <div class="dsh-nav__foot">
-              <p class="dash-meta num">${S.partnerBrands().length} partners · ${S.cafes().length} branches · ${members().length} members. Demo data.</p>
+              <p class="dash-meta num">${S.partnerBrands().length} partners · ${S.cafes().length} branches · ${members().length} members.</p><p class="dash-meta dsh-sample">Sample figures</p>
               ${LCC.sync ? LCC.sync.pill() : ""}
               <button type="button" class="dash-pill" data-ad-signout>Sign out</button>
             </div>
@@ -323,7 +323,7 @@
             </div>
             <div class="ad-read" aria-live="polite">
               <p class="dash-meta">Members will read</p>
-              <p class="ad-read__line" data-ad-read>${memberLine(preview)}</p>
+              <p class="ad-read__line" data-ad-read>${S.offerMemberLine(b.id, { draft: draftOffer(b, d) })}</p>
               <p class="dash-meta" data-ad-read-counter>At the counter: ${preview.text}.</p>
             </div>
             <button type="submit" class="dash-btn dash-btn--ink dash-btn--block" ${changed ? "" : raw("disabled")} data-ad-save>${changed ? "Save offer" : "Saved"}</button>
@@ -447,7 +447,7 @@
             <p class="t-small t-muted">Adds a new <strong>adjust</strong> entry to this cycle. Nothing is edited or deleted. Use a minus for cups taken off.</p>
             <div class="ad-adjust__fields">
               <label class="field"><span class="field__label">Cups</span><input class="input num" name="cups" type="number" step="1" min="-30" max="30" value="1" required></label>
-              <label class="field ad-grow"><span class="field__label">Reason (required)</span><input class="input" name="reason" maxlength="140" placeholder="Machine down at Drip, cup not served" required></label>
+              <label class="field ad-grow"><span class="field__label">Reason (required)</span><input class="input" name="reason" maxlength="140" placeholder="Machine down at the café, cup not served" required></label>
               <button type="submit" class="btn btn--primary">Add entry</button>
             </div>
             <p class="cv-error" role="alert">${adjustErr}</p>
@@ -597,7 +597,7 @@
           const changed = pv.text !== S.memberOffer(b.id).text;
           $("[data-ad-pct-out]", el).textContent = `${draft.percent}%`;
           t.setAttribute("aria-valuetext", `${draft.percent}% off`); t.style.setProperty("--v", ((draft.percent - 5) / 25).toFixed(3));
-          $("[data-ad-read]", el).textContent = memberLine(pv);
+          $("[data-ad-read]", el).textContent = S.offerMemberLine(b.id, { draft: draftOffer(b, draft) });
           $("[data-ad-read-counter]", el).textContent = `At the counter: ${pv.text}.`;
           const sv = $("[data-ad-save]", el); sv.disabled = !changed; sv.textContent = changed ? "Save offer" : "Saved";
           return;
@@ -679,6 +679,7 @@
       renderAll();
       return () => {
         offs.forEach((off) => off());
+        store.actions.useSampleNames(false);
         el.removeEventListener("click", onClick);
         el.removeEventListener("input", onInput);
         el.removeEventListener("change", onChange);

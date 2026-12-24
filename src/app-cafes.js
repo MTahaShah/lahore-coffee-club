@@ -919,14 +919,14 @@
   function offerLine(ctx, id) {
     const o = S.memberOffer(id);
     if (S.listing(id) === "paused") return html`Member offers are paused here for now. Menu prices apply.`;
-    if (LCC.onboarding?.signedOut?.()) return html`Members: ${o.short}, one a day.`;
+    if (LCC.onboarding?.signedOut?.()) return html`${S.offerMemberLine(id, { who: "guest" })}`;
     const m = ctx.member();
-    if (S.isFree(m)) return html`${o.short} with the Pass · <a class="po-link" href="#/app/offer">Get the Pass</a>`;
+    if (S.isFree(m)) return html`${S.offerMemberLine(id, { who: "free" })} <a class="po-link" href="#/app/offer">Get the Pass</a>`;
     const here = S.cafeBalance(m.id, id);
     if (here.type === "pass") {
       const t = S.passToday();
       if (t.used) return html`Today’s member coffee is used. Back tomorrow.`;
-      return html`${o.short}${o.hoursText === "all day" ? "" : `, ${o.hoursText},`} ${t.limit > 1 ? "for two a day, same visit," : "for one a day"} with your Pass.`;
+      return html`${S.offerMemberLine(id, { limit: t.limit })}`;
     }
     if (here.type === "mycafes") return here.reserved ? html`${fmt.cups(here.left)} reserved here, of ${here.reserved} this month.` : html`Not in your plan. Your cups are for your cafés.`;
     if (!here.type) return html`No plan yet.`;

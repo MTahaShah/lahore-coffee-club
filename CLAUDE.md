@@ -428,6 +428,25 @@ three stay Cortado in every flavour (the Matcha attribute is only set on
 - Destructive actions name their target: "Pause Drip", "Remove Bilal",
   "Reset Drip’s PIN", "Pause Gulberg for 30 minutes", Mark paid labelled
   with branch and month.
+- Dashboard fixes (after prompt 3): the owner's dashboard and Admin show
+  invented names for the real cafés (`data.js` `sampleNames`: Drip is Kiln
+  & Bean, Double Shot is Two Rivers Coffee (TR), Artisan Noon Café, Kite
+  Slow Pour, Third Culture Ember Coffee Co., Brewtique Third Floor, House
+  Specialty Quiet Hours, Blank Maple Roastery, No Filter Grind & Grain,
+  Retrograde Brass & Bloom, Zyah Juniper House, Luna Willow Lane, Slab
+  Stone Mill, 6.3 Half Moon Roasters); Extraction Coffee keeps its name.
+  `actions.useSampleNames(on)` swaps the names while #/partner or #/admin
+  is mounted and restores them on leaving (`brandConfig` still sends the
+  real ones; the counter and member app keep real names). Both sidebars
+  say "Sample figures". The seed spreads background cups over the whole
+  month (`SPAN`, `PACE` in data.js: the same number of cups as ten full
+  days, days before the cycle began are an earlier pack, cycle "_prev"),
+  so there is no jump on day 15. Offer wording: "any drink" when the offer
+  covers every drink ("20% off any drink, all day"); the member line is
+  one function, `select.offerMemberLine(id, { limit, draft })` ("20% off
+  one drink a day with your Pass."), used by the café and brand pages and
+  Admin's "Members will read"; `who: "free"` reads "… with the Pass." and
+  `who: "guest"` (signed out) "Members: 20% off one drink a day."
 - Left out (no data or no function behind them): statements as files,
   "Invite a café", refunds to approve, the picture's Office plans,
   Settings, Audit log and Gatherings / Payments / Statements nav items, a
